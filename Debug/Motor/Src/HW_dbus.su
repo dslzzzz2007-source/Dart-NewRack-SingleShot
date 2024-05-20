@@ -1,0 +1,3 @@
+../Motor/Src/HW_dbus.c:51:6:Dbus_Init	4	static
+../Motor/Src/HW_dbus.c:78:6:Dbus_UART_IRQHandler	16	static
+../Motor/Src/HW_dbus.c:130:6:Dbus_Data_Process	16	static

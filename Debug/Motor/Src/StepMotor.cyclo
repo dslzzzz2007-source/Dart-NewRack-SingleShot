@@ -1,0 +1,3 @@
+../Motor/Src/StepMotor.c:22:6:Motor_YAW_Init	1
+../Motor/Src/StepMotor.c:27:6:Control	8
+../Motor/Src/StepMotor.c:43:6:Control_YAW	4

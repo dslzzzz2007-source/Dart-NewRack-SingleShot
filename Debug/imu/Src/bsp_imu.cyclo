@@ -1,0 +1,17 @@
+../imu/Src/bsp_imu.c:53:7:inv_sqrt	1
+../imu/Src/bsp_imu.c:79:9:mpu_write_byte	1
+../imu/Src/bsp_imu.c:97:9:mpu_read_byte	1
+../imu/Src/bsp_imu.c:115:9:mpu_read_bytes	1
+../imu/Src/bsp_imu.c:133:13:ist_reg_write_by_mpu	1
+../imu/Src/bsp_imu.c:154:16:ist_reg_read_by_mpu	1
+../imu/Src/bsp_imu.c:174:13:mpu_master_i2c_auto_read_config	1
+../imu/Src/bsp_imu.c:214:9:ist8310_init	6
+../imu/Src/bsp_imu.c:281:6:ist8310_get_data	1
+../imu/Src/bsp_imu.c:293:6:mpu_get_data	1
+../imu/Src/bsp_imu.c:329:9:mpu_set_gyro_fsr	1
+../imu/Src/bsp_imu.c:341:9:mpu_set_accel_fsr	1
+../imu/Src/bsp_imu.c:354:9:mpu_device_init	2
+../imu/Src/bsp_imu.c:391:6:mpu_offset_call	2
+../imu/Src/bsp_imu.c:424:6:init_quaternion	13
+../imu/Src/bsp_imu.c:585:6:imu_ahrs_update	4
+../imu/Src/bsp_imu.c:688:6:imu_attitude_update	1

@@ -1,0 +1,1947 @@
+{
+	"artifacts" : 
+	[
+		{
+			"path" : "dartrack1.elf"
+		}
+	],
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_executable",
+			"add_link_options",
+			"target_link_libraries",
+			"add_compile_options",
+			"add_definitions",
+			"target_include_directories"
+		],
+		"files" : 
+		[
+			"CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 159,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 81,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 120,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 123,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 124,
+				"parent" : 0
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 166,
+				"parent" : 0
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 167,
+				"parent" : 0
+			},
+			{
+				"command" : 3,
+				"file" : 0,
+				"line" : 80,
+				"parent" : 0
+			},
+			{
+				"command" : 3,
+				"file" : 0,
+				"line" : 92,
+				"parent" : 0
+			},
+			{
+				"command" : 3,
+				"file" : 0,
+				"line" : 93,
+				"parent" : 0
+			},
+			{
+				"command" : 3,
+				"file" : 0,
+				"line" : 97,
+				"parent" : 0
+			},
+			{
+				"command" : 3,
+				"file" : 0,
+				"line" : 111,
+				"parent" : 0
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 115,
+				"parent" : 0
+			},
+			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 162,
+				"parent" : 0
+			},
+			{
+				"command" : 5,
+				"file" : 0,
+				"line" : 163,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -std=gnu11"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mfloat-abi=hard"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mfpu=fpv4-sp-d16"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mcpu=cortex-m4"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mthumb"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mthumb-interwork"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-ffunction-sections"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fdata-sections"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fno-common"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fmessage-length=0"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "-Og"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "-g"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 13,
+					"define" : "DEBUG"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "STM32F427xx"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "USE_HAL_DRIVER"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "__CC_ASM"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Src"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Startup"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Source"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Source/Templates"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Include"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Src"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks/Src"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Cholesky"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/CholmodSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AVX"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AVX512"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AltiVec"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/CUDA"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/Default"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/GPU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/HIP/hcc"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/MSA"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/NEON"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SSE"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SVE"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SYCL"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/ZVector"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/functors"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/products"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/util"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Eigenvalues"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Geometry"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Geometry/arch"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Householder"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/IterativeLinearSolvers"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Jacobi"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/KLUSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/LU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/LU/arch"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/MetisSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/OrderingMethods"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/PaStiXSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/PardisoSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/QR"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SPQRSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SVD"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseCholesky"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseCore"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseLU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseQR"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/StlSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SuperLUSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/UmfPackSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/misc"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/plugins"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Dsp/CMSIS-DSP-1.14.2/Include/dsp"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Dsp/CMSIS-DSP-1.14.2/Include"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/ahrs/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/base"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/filter/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/fsm/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/ik_solver/chassis/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/observer/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/bsp/tick"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/buzzer/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/imu/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/laser/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/motor/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/referee/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/remote_control/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/servo/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/tools/inc"
+				}
+			],
+			"language" : "C",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					1
+				],
+				"standard" : "11"
+			},
+			"sourceIndexes" : 
+			[
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16,
+				17,
+				18,
+				19,
+				20
+			]
+		},
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mfloat-abi=hard"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mfpu=fpv4-sp-d16"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mcpu=cortex-m4"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mthumb"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mthumb-interwork"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-ffunction-sections"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fdata-sections"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fno-common"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fmessage-length=0"
+				},
+				{
+					"backtrace" : 11,
+					"fragment" : "-x"
+				},
+				{
+					"backtrace" : 11,
+					"fragment" : "assembler-with-cpp"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "-Og"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "-g"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 13,
+					"define" : "DEBUG"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "STM32F427xx"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "USE_HAL_DRIVER"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "__CC_ASM"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Src"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Startup"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Source"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Source/Templates"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Include"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Src"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks/Src"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Cholesky"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/CholmodSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AVX"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AVX512"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AltiVec"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/CUDA"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/Default"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/GPU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/HIP/hcc"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/MSA"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/NEON"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SSE"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SVE"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SYCL"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/ZVector"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/functors"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/products"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/util"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Eigenvalues"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Geometry"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Geometry/arch"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Householder"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/IterativeLinearSolvers"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Jacobi"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/KLUSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/LU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/LU/arch"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/MetisSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/OrderingMethods"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/PaStiXSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/PardisoSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/QR"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SPQRSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SVD"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseCholesky"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseCore"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseLU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseQR"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/StlSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SuperLUSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/UmfPackSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/misc"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/plugins"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Dsp/CMSIS-DSP-1.14.2/Include/dsp"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Dsp/CMSIS-DSP-1.14.2/Include"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/ahrs/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/base"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/filter/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/fsm/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/ik_solver/chassis/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/observer/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/bsp/tick"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/buzzer/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/imu/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/laser/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/motor/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/referee/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/remote_control/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/servo/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/tools/inc"
+				}
+			],
+			"language" : "ASM",
+			"sourceIndexes" : 
+			[
+				21
+			]
+		},
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -std=gnu++17"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mfloat-abi=hard"
+				},
+				{
+					"backtrace" : 8,
+					"fragment" : "-mfpu=fpv4-sp-d16"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mcpu=cortex-m4"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mthumb"
+				},
+				{
+					"backtrace" : 9,
+					"fragment" : "-mthumb-interwork"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-ffunction-sections"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fdata-sections"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fno-common"
+				},
+				{
+					"backtrace" : 10,
+					"fragment" : "-fmessage-length=0"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "-Og"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "-g"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 13,
+					"define" : "DEBUG"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "STM32F427xx"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "USE_HAL_DRIVER"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "__CC_ASM"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Src"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Core/Startup"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Source"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Device/ST/STM32F4xx/Source/Templates"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/CMSIS/Include"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/Drivers/STM32F4xx_HAL_Driver/Src"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks/Inc"
+				},
+				{
+					"backtrace" : 14,
+					"path" : "D:/stm32cubeIDE/dartrack1/tasks/Src"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Cholesky"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/CholmodSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AVX"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AVX512"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/AltiVec"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/CUDA"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/Default"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/GPU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/HIP/hcc"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/MSA"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/NEON"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SSE"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SVE"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/SYCL"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/arch/ZVector"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/functors"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/products"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Core/util"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Eigenvalues"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Geometry"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Geometry/arch"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Householder"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/IterativeLinearSolvers"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/Jacobi"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/KLUSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/LU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/LU/arch"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/MetisSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/OrderingMethods"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/PaStiXSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/PardisoSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/QR"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SPQRSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SVD"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseCholesky"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseCore"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseLU"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SparseQR"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/StlSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/SuperLUSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/UmfPackSupport"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/misc"
+				},
+				{
+					"backtrace" : 15,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Eigen3/Eigen/src/plugins"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Dsp/CMSIS-DSP-1.14.2/Include/dsp"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/Third_Party/Dsp/CMSIS-DSP-1.14.2/Include"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/ahrs/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/base"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/filter/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/fsm/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/ik_solver/chassis/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/observer/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/bsp/tick"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/buzzer/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/imu/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/laser/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/motor/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/referee/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/remote_control/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/devices/servo/inc"
+				},
+				{
+					"backtrace" : 15,
+					"isSystem" : true,
+					"path" : "D:/stm32cubeIDE/dartrack1/HW-Components/tools/inc"
+				}
+			],
+			"language" : "CXX",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					1
+				],
+				"standard" : "17"
+			},
+			"sourceIndexes" : 
+			[
+				34,
+				35,
+				36,
+				37,
+				38,
+				39,
+				40,
+				41,
+				42,
+				43,
+				44,
+				45
+			]
+		}
+	],
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 6,
+			"id" : "drivers::@6890427a1f51a3e7e1df"
+		}
+	],
+	"id" : "dartrack1.elf::@6890427a1f51a3e7e1df",
+	"link" : 
+	{
+		"commandFragments" : 
+		[
+			{
+				"fragment" : "-g",
+				"role" : "flags"
+			},
+			{
+				"fragment" : "",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 2,
+				"fragment" : "-mfloat-abi=hard",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 2,
+				"fragment" : "-mfpu=fpv4-sp-d16",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 3,
+				"fragment" : "-Wl,-gc-sections,--print-memory-usage,-Map=D:/stm32cubeIDE/dartrack1/build/dartrack1.map",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 4,
+				"fragment" : "-mcpu=cortex-m4",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 4,
+				"fragment" : "-mthumb",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 4,
+				"fragment" : "-mthumb-interwork",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 5,
+				"fragment" : "-T",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 5,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/STM32F427IIHX_FLASH.ld",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 6,
+				"fragment" : "libdrivers.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/Third_Party/Dsp/libhwcomponents_third_party_dsp.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/algorithms/ahrs/libhwcomponents_algorithms_ahrs.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/algorithms/controller/libhwcomponents_algorithms_controller.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/algorithms/filter/libhwcomponents_algorithms_filter.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/algorithms/fsm/libhwcomponents_algorithms_fsm.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/algorithms/ik_solver/chassis/libhwcomponents_algorithms_ik_solver_chassis.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/algorithms/observer/libhwcomponents_algorithms_observer.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/bsp/tick/libhwcomponents_bsp_tick.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/buzzer/libhwcomponents_devices_buzzer.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/imu/libhwcomponents_devices_imu.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/laser/libhwcomponents_devices_laser.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/motor/libhwcomponents_devices_motor.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/referee/libhwcomponents_devices_referee.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/remote_control/libhwcomponents_devices_remote_control.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/servo/libhwcomponents_devices_servo.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/tools/libhwcomponents_tools.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/Third_Party/Dsp/libhwcomponents_third_party_dsp.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 7,
+				"fragment" : "D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/bsp/tick/libhwcomponents_bsp_tick.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 6,
+				"fragment" : "libdrivers.a",
+				"role" : "libraries"
+			}
+		],
+		"language" : "CXX"
+	},
+	"name" : "dartrack1.elf",
+	"nameOnDisk" : "dartrack1.elf",
+	"paths" : 
+	{
+		"build" : ".",
+		"source" : "."
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Header Files",
+			"sourceIndexes" : 
+			[
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				22,
+				23,
+				24,
+				25,
+				26,
+				27,
+				28,
+				29,
+				30,
+				31,
+				32,
+				33
+			]
+		},
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				9,
+				10,
+				11,
+				12,
+				13,
+				14,
+				15,
+				16,
+				17,
+				18,
+				19,
+				20,
+				34,
+				35,
+				36,
+				37,
+				38,
+				39,
+				40,
+				41,
+				42,
+				43,
+				44,
+				45
+			]
+		},
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				21,
+				46
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/can.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/dma.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/gpio.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/main.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/spi.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/stm32f4xx_hal_conf.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/stm32f4xx_it.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/tim.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "Core/Inc/usart.h",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/can.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/dma.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/gpio.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/main.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/spi.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/stm32f4xx_hal_msp.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/stm32f4xx_it.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/syscalls.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/sysmem.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/system_stm32f4xx.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/tim.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "Core/Src/usart.c",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 1,
+			"path" : "Core/Startup/startup_stm32f427iihx.s",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/buzzer_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/control_pose_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/control_rubberband_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/laser_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/launch_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/light_receive_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/motor_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/rc_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/referee_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/reload_dart_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/servo_task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "tasks/Inc/task.hpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/buzzer_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/control_pose_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/control_rubberband_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/laser_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/launch_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/light_receive_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/motor_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/rc_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/referee_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/reload_dart_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/servo_task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 2,
+			"path" : "tasks/Src/task.cpp",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"path" : "STM32F427IIHX_FLASH.ld",
+			"sourceGroupIndex" : 2
+		}
+	],
+	"type" : "EXECUTABLE"
+}
