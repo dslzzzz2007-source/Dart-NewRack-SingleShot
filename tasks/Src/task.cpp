@@ -1,8 +1,8 @@
 /*
  * @Author: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
  * @Date: 2024-01-20 20:05:39
- * @LastEditors: error: error: git config user.name & please set dead value or install git && error: git config user.email & please set dead value or install git & please set dead value or install git
- * @LastEditTime: 2024-05-17 23:25:12
+ * @LastEditors: “zzn6” 1752136422@qq.com
+ * @LastEditTime: 2024-05-22 17:23:03
  * @FilePath: \dartrack1\launch\Src\task.cpp
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -87,8 +87,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
  			HAL_GPIO_WritePin(GPIOE, GPIO_PIN_11,GPIO_PIN_RESET);
 		}
 		//BuzzerTask();
-		GameTest4_Auto();
-		if(shoot_flag==0){
+		//GameTest4_Auto();
+		if(launch_flag==0){
 			if(rc_ptr->rc_l_switch()==3){
 				if(rc_ptr->rc_r_switch()==1){
 					ControlYAW();
@@ -133,8 +133,8 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 				if((rc_ptr->rc_lh()>0.8)&&(rc_ptr->rc_lv()<-0.8)&&(rc_ptr->rc_rh()<-0.8)&&(rc_ptr->rc_rv()<-0.8)){
 					launch_count++;
 					if(launch_count>=1*FREQUENCE){
-						//launch_flag=1;
-						shoot_flag=1;
+						launch_flag=1;
+						//shoot_flag=1;
 					}
 				}
 				else{
@@ -149,7 +149,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 			else if(rc_ptr->rc_r_switch()==3){
 				//ServoSetAngle(60);
 				//GameTest4_Manual();
-				// GameTest4_Auto();
+				GameTest4_Auto();
 			}
 			//LaunchTest4();
 			else if(rc_ptr->rc_r_switch()==2){
@@ -423,10 +423,10 @@ void GameTest4_Manual(void){
 
 //比赛模式,自动发射，2固定+2随机
 void GameTest4_Auto(void){
-	if(shoot_flag==1){
+	if(launch_flag==1){
 		if(control_pose_flag==0){
 			//在发射第三四发前，通过自瞄得到的与目标的偏差角，进行线性预测得到2006应该转到的角度
-			if(launch_dart_num==2&&m2006_predicted_flag==0){
+			if(launch_dart_num==2){
 				m2006_predicted_position=m2006_initial_position+predicted_yaw/0.01147f*2.5f*ruler_to_2006position/10.0f;//-280mm->-0.01183rad,280mm->0.01111rad取平均值
 				m2006_fourth_position=m2006_predicted_position+2.5f*ruler_to_2006position/10.0f;
 				m2006_predicted_flag=1;
@@ -449,7 +449,7 @@ void GameTest4_Auto(void){
 		}
 	}
 	else if(launch_dart_num==2){
-		m2006_predicted_flag=0;
+		//m2006_predicted_flag=0;
 		control_pose_flag=0;//在发射完两发后的间隔时间内，将两个变量重新置0，以便发射第三发前可以继续自瞄，同时可以预测2006角度
 		launch_interval_time++;
 		if(launch_interval_time>25*FREQUENCE){
@@ -458,7 +458,7 @@ void GameTest4_Auto(void){
 		if((launch_second_round_flag==1)&&(greenlight_detected_flag==1)&&(com_status_info.game_progress==rfr::CompStage::kCompStageOngoing)){
 			shoot_wait_count++;
 			if(shoot_wait_count>0.1*FREQUENCE){
-				shoot_flag=1;
+				launch_flag=1;
 			}
 		}
 	}
@@ -466,7 +466,7 @@ void GameTest4_Auto(void){
 	if((com_status_info.game_progress==rfr::CompStage::kCompStageOngoing)&&(greenlight_detected_flag==1)&&(launch_dart_num==0)){
 		shoot_wait_count++;
 		if(shoot_wait_count>0.1*FREQUENCE){
-			shoot_flag=1;
+			launch_flag=1;
 		}
 	}
 }

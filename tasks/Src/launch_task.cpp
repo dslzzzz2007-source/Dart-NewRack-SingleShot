@@ -9,11 +9,14 @@
 #include "reload_dart_task.hpp"
 #include "referee_task.hpp"
 #include "control_pose_task.hpp"
+#include "pid.hpp"
 
 #define TOTAL_RAD 49.20//42.80//从最上面拉到最下面电机输出端转过的角度
 #define TOTAL_PULLDOWN_TIME 2.2f//期望下拉花费的时间，单位：s
 #define TOTAL_PULLUP_TIME 1.7f//期望上拉花费的时间，单位：s
 // #define FREQUENCE 500.0f//程序调用PID的频率
+
+namespace pid = hello_world::pid;
 
 //static const float target_speed= 4.76;//下拉速度rad/s,对应10cm/s,r=2.1cm
 static const float kDeltaDownRad=TOTAL_RAD/(TOTAL_PULLDOWN_TIME*FREQUENCE);//程序每次进tim中断后增加的角度（用于下拉时的位置控制）
@@ -81,6 +84,83 @@ float integral_3[2]={0,0};
 float previous_error_2[2]={0,0};
 float integral_2[2]={0,0};
 
+//M3508下拉位控外环参数(得出期望速度)
+const pid::BasicPidParams params_3508_pulldown1={
+	.auto_reset = false,
+	//.across0 = pid::Arocss0Type::kArocss0None,
+	.kp = 0.06,
+	.ki = 0.002,
+	.kd = 0,
+	.max_interval_ms = 10,
+	.setpoint_ramping   = pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+	.dead_band          = pid::DeadBand(false, -0.001f, 0.001f),
+	.inte_anti_windup = pid::InteAntiWindup(false,-10,10),
+	.inte_trapezoidal   = pid::InteTrapezoidal(false),
+	.diff_filter        = pid::DiffFilter(false, -0.1f, 0.1f, 0.5f),
+	.diff_previous      = pid::DiffPrevious(false, 0.5f),
+	.out_limit = pid::OutLimit(false,-48,48),
+};
+
+//M3508下拉位控内环参数(得出期望电流)
+const pid::BasicPidParams params_3508_pulldown2={
+	.auto_reset = false,
+	//.across0 = pid::Arocss0Type::kArocss0None,
+	.kp = 75,
+	.ki = 0.5,
+	.kd = 0,
+	.max_interval_ms = 10,
+	.setpoint_ramping   = pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+	.dead_band          = pid::DeadBand(false, -0.001f, 0.001f),
+	.inte_anti_windup = pid::InteAntiWindup(false,-10,10),
+	.inte_trapezoidal   = pid::InteTrapezoidal(false),
+	.diff_filter        = pid::DiffFilter(false, -0.1f, 0.1f, 0.5f),
+	.diff_previous      = pid::DiffPrevious(false, 0.5f),
+	.out_limit = pid::OutLimit(true,-15000,15000),
+};
+
+//M3508上拉位控外环参数(得出期望速度)
+const pid::BasicPidParams params_3508_pullup1={
+	.auto_reset = false,
+	//.across0 = pid::Arocss0Type::kArocss0None,
+	.kp = 0.05,
+	.ki = 0,
+	.kd = 0,
+	.max_interval_ms = 10,
+	.setpoint_ramping   = pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+	.dead_band          = pid::DeadBand(false, -0.001f, 0.001f),
+	.inte_anti_windup = pid::InteAntiWindup(false,-10,10),
+	.inte_trapezoidal   = pid::InteTrapezoidal(false),
+	.diff_filter        = pid::DiffFilter(false, -0.1f, 0.1f, 0.5f),
+	.diff_previous      = pid::DiffPrevious(false, 0.5f),
+	.out_limit = pid::OutLimit(false,-48,48),
+};
+
+//M3508上拉位控内环参数(得出期望电流)
+const pid::BasicPidParams params_3508_pullup2={
+	.auto_reset = false,
+	//.across0 = pid::Arocss0Type::kArocss0None,
+	.kp = 75,
+	.ki = 0.5,
+	.kd = 0,
+	.max_interval_ms = 10,
+	.setpoint_ramping   = pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+	.dead_band          = pid::DeadBand(false, -0.001f, 0.001f),
+	.inte_anti_windup = pid::InteAntiWindup(false,-10,10),
+	.inte_trapezoidal   = pid::InteTrapezoidal(false),
+	.diff_filter        = pid::DiffFilter(false, -0.1f, 0.1f, 0.5f),
+	.diff_previous      = pid::DiffPrevious(false, 0.5f),
+	.out_limit = pid::OutLimit(true,-15000,15000),
+};
+
+pid::BasicPid pid_3508_pulldown1(params_3508_pulldown1);//下拉位控外环pid
+pid::BasicPid pid_3508_pulldown2(params_3508_pulldown2);//下拉位控内环pid（速度pid）
+pid::BasicPid pid_3508_pullup1(params_3508_pullup1);//上拉位控外环pid
+pid::BasicPid pid_3508_pullup2(params_3508_pullup2);//上拉位控内环pid（速度pid）
+pid::BasicPid::Datas debug_datas_down1;//下拉位控外环data
+pid::BasicPid::Datas debug_datas_down2;//下拉位控内环data
+pid::BasicPid::Datas debug_datas_up1;//上拉位控外环data
+pid::BasicPid::Datas debug_datas_up2;//上拉位控内环data
+
 static void PullPID(float pulldown_speed,uint8_t pid_params_state);
 static void PullPID2(uint8_t pid_params_state);
 static void PullPID3(uint8_t pid_params_state);
@@ -88,6 +168,8 @@ static void PullDown(void);
 static void PullUp(void);
 //static void PullUpFirstDart(void);
 static void Launch(void);
+static void M3508SpeedPID(uint8_t pid_params_state);
+static void M3508PositionPID(uint8_t pid_params_state);
 
 //上拉时如果两侧没有到位，可以通过遥控器手动复位，为开环控制
 void Test(void){
@@ -703,7 +785,7 @@ void LaunchSecondDart(void){
 				//control_pose_flag=0;
 				launch_count=0;
 				launch_flag=0;
-				shoot_flag=0;
+				//shoot_flag=0;
 				shoot_wait_count=0;
 			}
 		}
@@ -804,7 +886,7 @@ void LaunchFourthDart(void){
 				//control_pose_flag=0;
 				launch_count=0;
 				launch_flag=0;
-				shoot_flag=0;
+				//shoot_flag=0;
 				shoot_wait_count=0;
 			}
 		}
@@ -872,8 +954,9 @@ static void PullUp(void){
 		}
 	}
 	PullPID2(2);
+	//M3508PositionPID(2);
 	PullPID3(2);
-	//M2006PID();
+	//M3508SpeedPID(2);
 	if(launch_stage==LAUNCH){
 		m3508_1_disable_flag=0;
 		m3508_2_disable_flag=0;
@@ -881,6 +964,10 @@ static void PullUp(void){
 		previous_error_3[0]=previous_error_3[1]=0;
 		integral_2[0]=integral_2[1]=0;
 		integral_3[0]=integral_3[1]=0;
+		pid_3508_pulldown1.reset();
+		pid_3508_pulldown2.reset();
+		pid_3508_pullup1.reset();
+		pid_3508_pullup2.reset();
 	}
 }
 
@@ -903,8 +990,9 @@ static void PullDown(void){
 		}
 	}
 	PullPID2(1);
+	//M3508PositionPID(1);
 	PullPID3(1);
-	//M2006PID();
+	//M3508SpeedPID(1);
 	if(launch_stage==PULLUP){
 		m3508_1_disable_flag=0;
 		m3508_2_disable_flag=0;
@@ -912,6 +1000,10 @@ static void PullDown(void){
 		previous_error_3[0]=previous_error_3[1]=0;
 		integral_2[0]=integral_2[1]=0;
 		integral_3[0]=integral_3[1]=0;
+		pid_3508_pulldown1.reset();
+		pid_3508_pulldown2.reset();
+		pid_3508_pullup1.reset();
+		pid_3508_pullup2.reset();
 	}
 }
 
@@ -1095,20 +1187,6 @@ static void PullPID3(uint8_t pid_params_state)
 		}
 	}
 
-	// if(pid_params_state==1){
-	// 	feedback_current_error=fabs(M3508_state_1.feedback_current+M3508_state_2.feedback_current);
-	// 	if(fabs(M3508_state_1.feedback_current)>fabs(M3508_state_2.feedback_current)){
-	// 		if(i==1){
-	// 			result_3[i]+=current_k*feedback_current_error;
-	// 		}
-	// 	}
-	// 	else {
-	// 		if(i==0){
-	// 		result_3[i]-=current_k*feedback_current_error;
-	// 		}
-	// 	}
-	// }
-
     if(result_3[i]>=15000.0)
     {
         result_3[i]=15000.0;
@@ -1120,6 +1198,139 @@ static void PullPID3(uint8_t pid_params_state)
 
     m3508_current[i]=(int16_t)(result_3[i]);
 	}
+	uint8_t tx_data[8]={0};
+	tx_data[0]=(uint8_t)(m3508_current[0]>>8);
+	tx_data[1]=(uint8_t)m3508_current[0];
+	tx_data[2]=(uint8_t)(m3508_current[1]>>8);
+	tx_data[3]=(uint8_t)m3508_current[1];
+	tx_data[4]=(uint8_t)(m2006_current>>8);
+	tx_data[5]=(uint8_t)m2006_current;
+	CAN_SendMsg(&hcan1,0x200,tx_data,8);
+}
+
+static void M3508PositionPID(uint8_t pid_params_state){
+    //由于两个电机镜像放置,error的处理会不同
+    for(int i=0;i<2;i++)
+    {
+		if(i==0){
+			//error_2[i]=-1500*(target_rad-m3508_angle[i]);
+			if(pid_params_state==1){
+				//result_2[i]=PID_2.kp1*error_2[i]+PID_2.ki1*integral_2[i]+PID_2.kd1*derivative_2[i];
+				float ref = -1500*target_rad; 
+				float fdb = -1500*m3508_angle[i]; 
+				float out =0; 
+				// 不使用前馈值进行计算
+				pid_3508_pulldown1.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+				debug_datas_down1=pid_3508_pulldown1.datas();
+				m3508_angle_speed[i]=(debug_datas_down1.out);
+				//m2006_current=-(debug_datas_2006_2.out);//正电流往上
+			}
+			else if(pid_params_state==2){
+				//result_2[i]=PID_2.kp2*error_2[i]+PID_2.ki2*integral_2[i]+PID_2.kd2*derivative_2[i];
+				float ref =-1500*target_rad; 
+				float fdb = -1500*m3508_angle[i]; 
+				float out =0; 
+				// 不使用前馈值进行计算
+				pid_3508_pullup1.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+				debug_datas_up1=pid_3508_pullup1.datas();
+				m3508_angle_speed[i]=(debug_datas_up1.out);
+			}
+		}
+		else{
+			//error_2[i]=1500*(target_rad-m3508_angle[i]);
+			if(pid_params_state==1){
+				//result_2[i]=PID_2.kp1*error_2[i]+PID_2.ki1*integral_2[i]+PID_2.kd1*derivative_2[i];
+				float ref =1500*target_rad; 
+				float fdb= 1500*m3508_angle[i]; 
+				float out =0; 
+				// 不使用前馈值进行计算
+				pid_3508_pulldown1.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+				debug_datas_down1=pid_3508_pulldown1.datas();
+				m3508_angle_speed[i]=(debug_datas_down1.out);
+				//m2006_current=-(debug_datas_2006_2.out);//正电流往上
+			}
+			else if(pid_params_state==2){
+				//result_2[i]=PID_2.kp2*error_2[i]+PID_2.ki2*integral_2[i]+PID_2.kd2*derivative_2[i];
+				float ref =1500*target_rad; 
+				float fdb= 1500*m3508_angle[i]; 
+				float out =0; 
+				// 不使用前馈值进行计算
+				pid_3508_pullup1.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+				debug_datas_up1=pid_3508_pullup1.datas();
+				m3508_angle_speed[i]=(debug_datas_up1.out);
+			}
+		}
+		// m3508_angle_speed[i]=result_2[i];
+    }
+}
+
+static void M3508SpeedPID(uint8_t pid_params_state){
+    //由于之前外环已经做过取负的处理，因此此处两边error的处理相同
+    for(int i=0;i<2;i++)
+    {
+
+    //error_3[i]=m3508_angle_speed[i]*kReductionRatio/kMotorRadius-angle_velocity_3[i];
+		float result_3[2];
+		float ref =m3508_angle_speed[i]*kReductionRatio/kMotorRadius; 
+		float fdb= m3508_velocity[i]; 
+		float out =0; 
+	// // 不使用前馈值进行计算
+	// pid_3508_pullup1.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+	// debug_datas_up1=pid_3508_pullup1.datas();
+	// m3508_angle_speed[i]=1500*(debug_datas_up1.out);
+
+		if(pid_params_state==1){
+			if(i==0){
+				if(m3508_1_disable_flag==0){
+					//result_3[i]=PID_3.kp1*error_3[i]+PID_3.ki1*integral_3[i]+PID_3.kd1*derivative_3[i];
+					pid_3508_pulldown2.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+					debug_datas_down2=pid_3508_pulldown2.datas();
+					result_3[i]=(debug_datas_down2.out);
+				}
+				else {
+					result_3[i]=0;
+				}
+			}
+			if(i==1){
+				if(m3508_2_disable_flag==0){
+					//result_3[i]=PID_3.kp1*error_3[i]+PID_3.ki1*integral_3[i]+PID_3.kd1*derivative_3[i];
+					pid_3508_pulldown2.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+					debug_datas_down2=pid_3508_pulldown2.datas();
+					result_3[i]=(debug_datas_down2.out);
+				}
+				else {
+					result_3[i]=0;
+				}
+			}
+		}
+		else if(pid_params_state==2){
+			if(i==0){
+				if(m3508_1_disable_flag==0){
+					//result_3[i]=PID_3.kp1*error_3[i]+PID_3.ki1*integral_3[i]+PID_3.kd1*derivative_3[i];
+					pid_3508_pullup2.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+					debug_datas_up2=pid_3508_pullup2.datas();
+					result_3[i]=(debug_datas_up2.out);
+				}
+				else {
+					result_3[i]=0;
+				}
+			}
+			if(i==1){
+				if(m3508_2_disable_flag==0){
+					//result_3[i]=PID_3.kp1*error_3[i]+PID_3.ki1*integral_3[i]+PID_3.kd1*derivative_3[i];
+					pid_3508_pullup2.calc(&ref, &fdb, nullptr, &out);//，error≈ref-fdb
+					debug_datas_up2=pid_3508_pullup2.datas();
+					result_3[i]=(debug_datas_up2.out);
+				}
+				else {
+					result_3[i]=0;
+				}
+			}
+		}
+
+		m3508_current[i]=(int16_t)(result_3[i]);
+	}
+
 	uint8_t tx_data[8]={0};
 	tx_data[0]=(uint8_t)(m3508_current[0]>>8);
 	tx_data[1]=(uint8_t)m3508_current[0];

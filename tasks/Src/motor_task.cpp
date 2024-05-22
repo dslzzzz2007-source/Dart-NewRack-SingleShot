@@ -27,6 +27,7 @@ const uint32_t kM3508TxId = 0x200;  // 电机控制报文 ID
 
 float m3508_angle [2];//3508当前角度
 float m2006_angle;//M2006输出端角度，rad
+float m3508_velocity[2];//3508输入端角速度（乘了减速比19的，带正负号）
 float m2006_velocity;//M2006输出端角速度，rad/s
 // float m2006_feedback_current;
 uint8_t m3508_set_zeropoint_flag=0;//指示两个3508是否已经全部设为零点，0表示还未设为零点
@@ -179,6 +180,8 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
       //motor_ptr_2->decode(rx_data, rx_header.StdId);
       m3508_angle[0]=motor_ptr->angle();
       m3508_angle[1]=motor_ptr_2->angle();
+      m3508_velocity[0]=(motor_ptr->vel())*(-19);
+      m3508_velocity[1]=(motor_ptr_2->vel())*19;
       m2006_angle=motor_ptr_3->angle();
       m2006_velocity=motor_ptr_3->vel();
       //m2006_feedback_current=motor_ptr_3->curr();
@@ -202,7 +205,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
         /* 帧头校验 */
       else if (rx_header.StdId == kM3508RxId2) {
         int16_t raw_angle = (rx_data[0] << 8) | rx_data[1];
-       M3508_state_2.angle = raw_angle * kRaw2RadCoff;
+        M3508_state_2.angle = raw_angle * kRaw2RadCoff;
 
         int16_t angular_velocity_rpm = (rx_data[2] << 8) | rx_data[3];
         float angular_velocity = angular_velocity_rpm * kRpm2RadpsCoff;

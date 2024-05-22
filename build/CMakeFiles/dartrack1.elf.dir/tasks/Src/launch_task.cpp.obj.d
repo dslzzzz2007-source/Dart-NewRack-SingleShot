@@ -229,4 +229,21 @@ CMakeFiles/dartrack1.elf.dir/tasks/Src/launch_task.cpp.obj: \
  D:/stm32cubeIDE/dartrack1/HW-Components/devices/referee/inc/rfr_pkg/rfr_pkg_0x0305_inter_map_robot_to_client.hpp \
  D:/stm32cubeIDE/dartrack1/HW-Components/devices/referee/inc/rfr_pkg/rfr_pkg_0x0306_inter_custom_kb_ctrler.hpp \
  D:/stm32cubeIDE/dartrack1/HW-Components/devices/referee/inc/rfr_pkg/rfr_pkg_0x0307_inter_robot_traj.hpp \
- D:/stm32cubeIDE/dartrack1/tasks/Inc/control_pose_task.hpp
+ D:/stm32cubeIDE/dartrack1/tasks/Inc/control_pose_task.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/basic_pid.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/base/controller_base.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_setpoint_ramping.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_core.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_dead_band.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_period_sub.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_inte_anti_windup.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_inte_changing_rate.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_inte_separation.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_inte_trapezoidal.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_diff_filter.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_diff_previous.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/pid_opt/pid_opt_outlimit.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/algorithms/controller/pid/inc/multi_nodes_pid.hpp \
+ D:/stm32cubeIDE/dartrack1/HW-Components/tools/inc/assert.hpp

@@ -40,6 +40,7 @@ extern MotorState_t M3508_state_1;
 extern MotorState_t M3508_state_2;
 extern MotorState_t M2006_state;
 extern float m3508_angle [2];
+extern float m3508_velocity[2];
 extern float m2006_angle;
 extern float m2006_velocity;
 
