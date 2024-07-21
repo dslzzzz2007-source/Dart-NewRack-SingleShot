@@ -1,0 +1,139 @@
+/**
+ *******************************************************************************
+ * @file      : main_fsm.hpp
+ * @brief     : 主要状态机
+ * @history   :
+ *  Version     Date            Author          Note
+ *  V0.9.0      yyyy-mm-dd      Immortal-Fates        1. <note>
+ *******************************************************************************
+ * @attention :
+ *******************************************************************************
+ *  Copyright (c) 2024 Hello World Team, Zhejiang University.
+ *  All Rights Reserved.
+ *******************************************************************************
+ */
+/* Define to prevent recursive inclusion -------------------------------------*/
+#ifndef DART_COMPONENTS_MAIN_FSM_HPP_
+#define DART_COMPONENTS_MAIN_FSM_HPP_
+
+/* Includes ------------------------------------------------------------------*/
+#include <cstdint>
+
+#include "DT7.hpp"
+#include "belt_fsm.hpp"
+#include "buzzer.hpp"
+#include "can.h"
+#include "dart_comm.hpp"
+#include "fsm.hpp"
+#include "motor.hpp"
+#include "referee.hpp"
+#include "rfr_official_pkgs.hpp"
+#include "screw_fsm.hpp"
+#include "shoot_fsm.hpp"
+
+namespace hw_buzzer = hello_world::buzzer;
+namespace hw_motor = hello_world::motor;
+namespace hw_rc = hello_world::remote_control;
+namespace hw_comm = hello_world::comm;
+namespace hw_rfr = hello_world::referee;
+
+namespace dart
+{
+/* Exported macro ------------------------------------------------------------*/
+/* Exported constants --------------------------------------------------------*/
+/* Exported types ------------------------------------------------------------*/
+
+struct MainCmd {
+};
+class MainFsm : public dart::Fsm
+{
+   public:
+    typedef dart::DartComm DartComm;
+    typedef dart::MainCmd Cmd;
+    typedef dart::BeltFsm BeltFsm;
+    typedef dart::ScrewFsm ScrewFsm;
+    typedef dart::ShootFsm ShootFsm;
+    typedef hw_rfr::Referee Rfr;
+    typedef hw_buzzer::Buzzer Buzzer;
+    typedef hw_motor::Motor Motor;
+    typedef hw_rc::DT7 DT7;
+    enum WorkingMode : uint8_t {
+        kWorkingModeStandby,  ///< 待机
+    };
+
+    virtual std::string getWorkingModeStr() const
+    {
+        if (working_mode_ == WorkingMode::kWorkingModeStandby)
+            return "Standing By";
+        return "ErrWM";
+    };
+    explicit MainFsm() = default;
+    ~MainFsm() = default;
+    static MainFsm* getInstance()
+    {
+        static MainFsm main_fsm_ins;
+        return &main_fsm_ins;
+    }
+
+    //* 状态机主要接口函数 *//
+    void update();
+    void genCmd();
+    void run();
+    void reset();
+
+    //* 注册组件指针 *//
+    void registerDartComm(DartComm* dart_comm_ptr);
+    void registerRc(DT7* rc_ptr);
+    void registerRfr(Rfr* rfr_ptr);
+    void registerBuzzer(Buzzer* buzzer_ptr);
+    void registerBeltFsm(BeltFsm* belt_fsm_ptr);
+    void registerScrewFsm(ScrewFsm* screw_fsm_ptr);
+    void registerShootFsm(ShootFsm* shoot_fsm_ptr);
+
+   private:
+    //*  数据更新和工作状态更新，由 update 函数调用 *//
+    void updateData();
+    void updateRfrData();
+    void updateWorkState();
+    void updateWorkingMode();
+    void updateWorkingStep();
+    //* 生成指令 *//
+
+    //* 手动控制 *//
+
+    // 各工作状态任务执行函数
+    void runOnDead();
+    void runOnResurrection();
+    void runOnWorking();
+
+    // 发送通讯组件数据函数
+
+    // 在update中更新的数据
+    Cmd cmd_, last_cmd_;  ///< 主要指令
+    Cmd custom_cmd_;
+    WorkingMode working_mode_ = WorkingMode::kWorkingModeStandby;       ///< 工作模式
+    WorkingMode last_working_mode_ = WorkingMode::kWorkingModeStandby;  ///< 上一次工作模式
+    uint8_t working_step_ = 0;                                          ///< 工作步骤
+    uint32_t work_tick_ = 0;                                            ///< 记录模块的运行时间，单位为 ms 【reset 无效】
+
+    uint8_t rfr_tx_data_[255] = {0};  ///< 机器人交互数据包发送缓存
+    size_t rfr_tx_data_len_ = 0;      ///< 机器人交互数据包发送缓存长度
+
+    // 主要模块指针
+    Rfr* rfr_ptr_ = nullptr;
+    DT7* rc_ptr_ = nullptr;
+    BeltFsm* belt_fsm_ptr_ = nullptr;
+    ScrewFsm* screw_fsm_ptr_ = nullptr;
+    ShootFsm* shoot_fsm_ptr_ = nullptr;
+    // 无通信功能指针
+    Buzzer* buzzer_ptr_ = nullptr;
+
+    // 既发送又接收数据的组件指针
+    DartComm* dart_comm_ptr_ = nullptr;
+};
+
+/* Exported variables --------------------------------------------------------*/
+/* Exported function prototypes ----------------------------------------------*/
+
+}  // namespace dart
+#endif /* ENGINEER_CANOPY_ENGINEER_COMPONENTS_MAIN_FSM_HPP_ */

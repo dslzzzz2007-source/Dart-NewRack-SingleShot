@@ -1,0 +1,226 @@
+/**
+ *******************************************************************************
+ * @file      : main_fsm.cpp
+ * @brief     :
+ * @history   :
+ *  Version     Date            Author          Note
+ *  V0.9.0      yyyy-mm-dd      Immortal-Fates        1. <note>
+ *******************************************************************************
+ * @attention :
+ *******************************************************************************
+ *  Copyright (c) 2024 Hello World Team, Zhejiang University.
+ *  All Rights Reserved.
+ *******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
+#include "main_fsm.hpp"
+
+#include "basic_configs.hpp"
+namespace dart
+{
+/* Private macro -------------------------------------------------------------*/
+/* Private constants ---------------------------------------------------------*/
+/* Private types -------------------------------------------------------------*/
+/* Private variables ---------------------------------------------------------*/
+/* External variables --------------------------------------------------------*/
+/* Private function prototypes -----------------------------------------------*/
+/* External functions prototypes---------------------------------------------------------*/
+#pragma region update functions
+
+void MainFsm::update()
+{
+    updateData();
+
+    updateWorkState();
+    updateWorkingMode();
+    updateWorkingStep();
+}
+
+//  数据更新和工作状态更新，由 update 函数调用
+void MainFsm::updateData()
+{
+    work_tick_ = getCurrentTickMs();
+    updateRfrData();
+}
+void MainFsm::updateRfrData()
+{
+}
+void MainFsm::updateWorkState()
+{
+    static float resurrection_tick = 0;
+    WorkState current_state = work_state_;
+    if (current_state == WorkState::kWorkStateDead) {
+        // 主控板程序在跑就意味着有电，所以直接从死亡状态进入复活状态
+        current_state = WorkState::kWorkStateResurrection;
+    } else if (current_state == WorkState::kWorkStateResurrection) {
+        // 工程无复活模式，直接进入工作状态
+        resurrection_tick += kCtrlPeriod;
+        if (resurrection_tick >= 1.5f)  // 1s
+        {
+            current_state = WorkState::kWorkStateWorking;
+        }
+    } else if (current_state == WorkState::kWorkStateWorking) {
+        // 工作状态下，保持当前状态
+    } else {
+        // 其他状态，认为是死亡状态
+        current_state = WorkState::kWorkStateDead;
+    }
+    work_state_ = current_state;
+}
+
+/**
+ * @brief       更新工作模式和工作步骤
+ * @arg         None
+ * @retval       None
+ * @note        None
+ */
+void MainFsm::updateWorkingMode()
+{
+}
+/**
+ * @brief       update working_step_
+ * @arg         None
+ * @retval       None
+ * @note        None
+ */
+void MainFsm::updateWorkingStep()
+{
+    if (last_working_mode_ != working_mode_) {
+        working_step_ = 0;
+        return;
+    }
+}
+
+/**
+ *
+ * @brief       更新指令
+ * @arg         None
+ * @retval       None
+ * @note        None
+ */
+void MainFsm::genCmd()
+{
+    last_cmd_ = cmd_;
+}
+
+#pragma endregion
+
+#pragma region run functions
+void MainFsm::run()
+{
+    if (work_state_ == WorkState::kWorkStateDead) {
+        runOnDead();
+    } else if (work_state_ == WorkState::kWorkStateResurrection) {
+        runOnResurrection();
+    } else if (work_state_ == WorkState::kWorkStateWorking) {
+        runOnWorking();
+    } else {
+        runOnDead();
+    }
+}
+
+void MainFsm::runOnDead()
+{
+    // 电机上电自动进入复活状态
+    HW_ASSERT(belt_fsm_ptr_ != nullptr, "Belt FSM pointer is null", belt_fsm_ptr_);
+    belt_fsm_ptr_->reset();
+    belt_fsm_ptr_->update();
+
+    HW_ASSERT(screw_fsm_ptr_ != nullptr, "Screw FSM pointer is null", screw_fsm_ptr_);
+    screw_fsm_ptr_->reset();
+    screw_fsm_ptr_->update();
+
+    HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
+    shoot_fsm_ptr_->reset();
+    shoot_fsm_ptr_->update();
+}
+void MainFsm::runOnResurrection()
+{
+    // 电机上电自动进入复活状态
+    HW_ASSERT(belt_fsm_ptr_ != nullptr, "Belt FSM pointer is null", belt_fsm_ptr_);
+    belt_fsm_ptr_->reset();
+    belt_fsm_ptr_->update();
+
+    HW_ASSERT(screw_fsm_ptr_ != nullptr, "Screw FSM pointer is null", screw_fsm_ptr_);
+    screw_fsm_ptr_->reset();
+    screw_fsm_ptr_->update();
+
+    HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
+    shoot_fsm_ptr_->reset();
+    shoot_fsm_ptr_->update();
+}
+
+void MainFsm::runOnWorking()
+{
+    HW_ASSERT(buzzer_ptr_ != nullptr, "Buzzer pointer is null", buzzer_ptr_);
+    if (buzzer_ptr_->is_playing()) {
+        buzzer_ptr_->play();
+    }
+
+    HW_ASSERT(belt_fsm_ptr_ != nullptr, "Belt FSM pointer is null", belt_fsm_ptr_);
+    belt_fsm_ptr_->update();
+    belt_fsm_ptr_->genCmd(cmd_.arm_cmd);
+    belt_fsm_ptr_->run();
+
+    HW_ASSERT(screw_fsm_ptr_ != nullptr, "Screw FSM pointer is null", screw_fsm_ptr_);
+    screw_fsm_ptr_->update();
+    screw_fsm_ptr_->genCmd(cmd_.uplift_cmd);
+    screw_fsm_ptr_->run();
+
+    HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
+    shoot_fsm_ptr_->update();
+    shoot_fsm_ptr_->genCmd(cmd_.pump_cmd);
+    shoot_fsm_ptr_->run();
+}
+
+#pragma endregion
+
+#pragma region reset functions
+void MainFsm::reset()
+{
+}
+#pragma endregion
+
+#pragma region register functions
+
+void MainFsm::registerDartComm(DartComm* dart_comm_ptr)
+{
+    HW_ASSERT(dart_comm_ptr != nullptr, "DartComm pointer is nullptr");
+    dart_comm_ptr_ = dart_comm_ptr;
+}
+void MainFsm::registerRfr(Rfr* rfr_ptr)
+{
+    HW_ASSERT(rfr_ptr != nullptr, "Rfr pointer is nullptr");
+    rfr_ptr_ = rfr_ptr;
+}
+void MainFsm::registerBuzzer(Buzzer* buzzer_ptr)
+{
+    HW_ASSERT(buzzer_ptr != nullptr, "Buzzer pointer is nullptr");
+    buzzer_ptr_ = buzzer_ptr;
+}
+void MainFsm::registerRc(DT7* rc_ptr)
+{
+    HW_ASSERT(rc_ptr != nullptr, "RC pointer is nullptr");
+    rc_ptr_ = rc_ptr;
+}
+void MainFsm::registerBeltFsm(BeltFsm* belt_fsm_ptr)
+{
+    HW_ASSERT(belt_fsm_ptr != nullptr, "Belt FSM pointer is nullptr");
+    belt_fsm_ptr_ = belt_fsm_ptr;
+}
+
+void MainFsm::registerScrewFsm(ScrewFsm* screw_fsm_ptr)
+{
+    HW_ASSERT(screw_fsm_ptr != nullptr, "Screw FSM pointer is nullptr");
+    screw_fsm_ptr_ = screw_fsm_ptr;
+}
+
+void MainFsm::registerShootFsm(ShootFsm* shoot_fsm_ptr)
+{
+    HW_ASSERT(shoot_fsm_ptr != nullptr, "Shoot FSM pointer is nullptr");
+    shoot_fsm_ptr_ = shoot_fsm_ptr;
+}
+
+#pragma endregion
+
+}  // namespace dart

@@ -1,0 +1,47 @@
+/**
+ *******************************************************************************
+ * @file      : basic_configs.hpp
+ * @brief     :
+ * @history   :
+ *  Version     Date            Author          Note
+ *  V0.9.0      yyyy-mm-dd      Immortal-Fates        1. <note>
+ *******************************************************************************
+ * @attention :
+ *******************************************************************************
+ *  Copyright (c) 2024 Hello World Team, Zhejiang University.
+ *  All Rights Reserved.
+ *******************************************************************************
+ */
+/* Define to prevent recursive inclusion -------------------------------------*/
+#ifndef DART_CONFIGS_BASIC_CONFIGS_HPP_
+#define DART_CONFIGS_BASIC_CONFIGS_HPP_
+
+/* Includes ------------------------------------------------------------------*/
+#include "can.h"
+#include "gpio.h"
+#include "stm32f4xx_hal.h"
+#include "usart.h"
+
+/* Exported macro ------------------------------------------------------------*/
+/* Exported constants --------------------------------------------------------*/
+static const float kCtrlPeriod = 0.002f;  ///< 控制周期，单位 s;
+
+static const uint32_t kMotorOfflineTickThres = 50;   ///< 电机离线检测阈值，单位 ms
+static const uint32_t kRfrOfflineTickThres = 1000;   ///< 裁判系统离线检测阈值，单位 ms
+static const uint32_t kCommOfflineTickThres = 1000;  ///< 两板离线检测阈值，单位 ms
+
+static const int kRfrDmaRxMax = 255;            // 裁判系统接收最大长度
+static const int kInterEngineerCmdLength = 19;  ///< 指令长度
+
+static UART_HandleTypeDef* const referee_uart_ptr = &huart6;
+static UART_HandleTypeDef* const rc_uart_ptr = &huart1;
+
+static const uint32_t kReviveTime = 10000u;
+
+const uint8_t kCanBufLen = 8;
+
+/* Exported types ------------------------------------------------------------*/
+/* Exported variables --------------------------------------------------------*/
+/* Exported function prototypes ----------------------------------------------*/
+
+#endif /* ENGINEER_CANOPY_ENGINEER_CONFIGS_BASIC_CONFIGS_HPP_ */
