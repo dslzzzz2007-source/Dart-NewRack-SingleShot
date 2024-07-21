@@ -1,2 +1,0 @@
-arm-none-eabi-ar qc D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/referee/libhwcomponents_devices_referee.a CMakeFiles/hwcomponents_devices_referee.dir/src/rfr_crc.cpp.obj CMakeFiles/hwcomponents_devices_referee.dir/src/rfr_decoder.cpp.obj CMakeFiles/hwcomponents_devices_referee.dir/src/rfr_encoder.cpp.obj CMakeFiles/hwcomponents_devices_referee.dir/src/rfr_pkg_0x0301_inter_among_robots.cpp.obj
-D:/gcc-arm/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-ranlib.exe D:/stm32cubeIDE/dartrack1/Lib/hwcomponents/devices/referee/libhwcomponents_devices_referee.a
