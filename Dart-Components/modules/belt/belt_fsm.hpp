@@ -131,14 +131,14 @@ class BeltFsm : public dart::Fsm
     ~BeltFsm() = default;
     static BeltFsm* getInstance()
     {
-        static BeltFsm uplift_fsm_ins;
-        return &uplift_fsm_ins;
+        static BeltFsm belt_fsm_ins;
+        return &belt_fsm_ins;
     }
 
     //* 注册函数 *//
     void registerMotor(MotorIdx idx, Motor* motor_ptr);
     void registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr);
-    void registerRepositionPid(MultiNodesPid* reposition_pid_ptr);
+    void registerResetPid(MotorIdx idx, MultiNodesPid* reset_pid_ptr);
 
     //* 运行函数，按顺序定时调用 *//
 
@@ -176,13 +176,13 @@ class BeltFsm : public dart::Fsm
     //* 电机模块 *//
     MultiNodesPid* motor_pids_[kMotorIdxNum] = {nullptr};
     MultiNodesPid::Datas pid_data_[2];
-    MultiNodesPid* reset_pid_[1] = {nullptr};  ///< 同步带复位 PID 控制器
+    MultiNodesPid* reset_pid_[kMotorIdxNum] = {nullptr};  ///< 同步带复位 PID 控制器
     Motor* motors_[kMotorIdxNum] = {nullptr};
 
-    //* 抬升参数 *//
-    float klength2Angle_ = 1.0 / 22.5f;  //
-    const float klengthMax_ = 240.0f;    ///< 最高抬升高度
-    const float klengthMin_ = -20.0f;    ///< 最低抬升高度
+    //* Belt参数 *//
+    float kLength2Angle_ = 1.0 / 17.0f;  //
+    const float kLengthMax_ = -0.1f;     ///< 最高抬升高度
+    const float kLengthMin_ = -800.0f;   ///< 最低抬升高度
     float length_ = 0.0f;                ///< 当前抬升高度
 
     //* 离线检测相关 *//
@@ -192,15 +192,15 @@ class BeltFsm : public dart::Fsm
     /* 复位最大处理时间，超过该时间则认为已经复位，单位 ms */
     uint16_t kResetMaxHandleTickThres_ = 5000;
     uint16_t kResetStuckTickThres_ = 20;  ///< 复位堵转时间阈值，单位 ms
-    float kResetSpd_ = 5.0f;              ///< 复位速度，单位 rad/s
+    float kResetSpd_ = 10.0f;             ///< 复位速度，单位 rad/s
     /* 复位堵转速度百分比阈值，实际转速/期望转速小于该值并持续一段时间认为复位完成 */
     float kResetStuckSpdPctThres_ = 0.1;
-    uint16_t reset_handle_tick_ = 0;  ///< 复位处理时间，单位 ms
-    uint16_t reset_stuck_tick_ = 0;   ///< 复位堵转时间，单位 ms
+    uint16_t reset_handle_tick_[kMotorIdxNum] = {0};  ///< 复位处理时间，单位 ms
+    uint16_t reset_stuck_tick_[kMotorIdxNum] = {0};   ///< 复位堵转时间，单位 ms
 
     //* 堵转相关 */
     /* 堵转电流阈值 */
-    float kStuckCurrThres_[kMotorIdxNum] = {15.0};
+    float kStuckCurrThres_[kMotorIdxNum] = {15.0, 15.0};
     float kStuckTickThres_ = 50;  ///< 堵转检测阈值
     uint16_t stuck_tick_[kMotorIdxNum] = {0};
 
@@ -208,9 +208,10 @@ class BeltFsm : public dart::Fsm
     Cmd cmd_, last_cmd_;
     bool is_init_finished_ = false;   ///< 初始化完成
     bool is_reset_finished_ = false;  ///< 复位完成
-    bool is_stuck_ = false;           ///< 是否堵转
-    bool is_standby_ = false;         ///< 是否待机
-    bool is_at_pos_ = false;          ///< 是否到位
+    bool is_motor_reset_finished_[kMotorIdxNum] = {false, false};
+    bool is_stuck_ = false;    ///< 是否堵转
+    bool is_standby_ = false;  ///< 是否待机
+    bool is_at_pos_ = false;   ///< 是否到位
     BeltWorkingMode work_mode_ = kBeltWorkingModeStandby;
     BeltWorkingMode last_work_mode_ = kBeltWorkingModeStandby;
     ErrorCode error_code_ = ErrorCode(kErrCodeNoErr | kErrCodeOffline);

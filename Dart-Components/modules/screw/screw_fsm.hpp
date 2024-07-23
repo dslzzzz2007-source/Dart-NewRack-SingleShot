@@ -110,7 +110,6 @@ class ScrewFsm : public dart::Fsm
     enum ScrewWorkingMode : uint8_t {
         kScrewWorkingModeStandby,  // 待机状态
         kScrewWorkingModeWorking,  // 工作状态
-        kScrewWorkingModeReset,    // 复位状态
         kScrewWorkingModeStuck,    // 堵转状态
         kScrewWorkingModeOffline,  // 错误状态
         kScrewWorkingModeNum,      // 状态数量
@@ -130,14 +129,13 @@ class ScrewFsm : public dart::Fsm
     ~ScrewFsm() = default;
     static ScrewFsm* getInstance()
     {
-        static ScrewFsm uplift_fsm_ins;
-        return &uplift_fsm_ins;
+        static ScrewFsm screw_fsm_ins;
+        return &screw_fsm_ins;
     }
 
     //* 注册函数 *//
     void registerMotor(MotorIdx idx, Motor* motor_ptr);
     void registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr);
-    void registerRepositionPid(MultiNodesPid* reposition_pid_ptr);
 
     //* 运行函数，按顺序定时调用 *//
 
@@ -149,7 +147,6 @@ class ScrewFsm : public dart::Fsm
 
     //* 状态设置 *//
     void reset(void);
-    void clearResetFlag(void);
     void setStandbyFlag(bool flag);
     bool isAtPos(Cmd& cmd);
 
@@ -168,14 +165,11 @@ class ScrewFsm : public dart::Fsm
 
     void offlineCheck(void);
 
-    void resetCheck(void);
-
     void stuckCheck(void);
 
     //* 电机模块 *//
     MultiNodesPid* motor_pids_[kMotorIdxNum] = {nullptr};
     MultiNodesPid::Datas pid_data_[2];
-    MultiNodesPid* reset_pid_[1] = {nullptr};  ///< 抬升复位 PID 控制器
     Motor* motors_[kMotorIdxNum] = {nullptr};
 
     //* 抬升参数 *//
@@ -187,16 +181,6 @@ class ScrewFsm : public dart::Fsm
     //* 离线检测相关 *//
     bool is_motor_offline_ = true;
 
-    //* 复位相关 *//
-    /* 复位最大处理时间，超过该时间则认为已经复位，单位 ms */
-    uint16_t kResetMaxHandleTickThres_ = 5000;
-    uint16_t kResetStuckTickThres_ = 20;  ///< 复位堵转时间阈值，单位 ms
-    float kResetSpd_ = 5.0f;              ///< 复位速度，单位 rad/s
-    /* 抬升复位堵转速度百分比阈值，实际转速/期望转速小于该值并持续一段时间认为复位完成 */
-    float kResetStuckSpdPctThres_ = 0.1;
-    uint16_t reset_handle_tick_ = 0;  ///< 复位处理时间，单位 ms
-    uint16_t reset_stuck_tick_ = 0;   ///< 复位堵转时间，单位 ms
-
     //* 堵转相关 */
     /* 堵转电流阈值 */
     float kStuckCurrThres_[kMotorIdxNum] = {15.0};
@@ -205,11 +189,10 @@ class ScrewFsm : public dart::Fsm
 
     //* 状态 *//
     Cmd cmd_, last_cmd_;
-    bool is_init_finished_ = false;   ///< 初始化完成
-    bool is_reset_finished_ = false;  ///< 复位完成
-    bool is_stuck_ = false;           ///< 是否堵转
-    bool is_standby_ = false;         ///< 是否待机
-    bool is_at_pos_ = false;          ///< 是否到位
+    bool is_init_finished_ = false;  ///< 初始化完成
+    bool is_stuck_ = false;          ///< 是否堵转
+    bool is_standby_ = false;        ///< 是否待机
+    bool is_at_pos_ = false;         ///< 是否到位
     ScrewWorkingMode work_mode_ = kScrewWorkingModeStandby;
     ScrewWorkingMode last_work_mode_ = kScrewWorkingModeStandby;
     ErrorCode error_code_ = ErrorCode(kErrCodeNoErr | kErrCodeOffline);

@@ -76,6 +76,17 @@ void MainFsm::updateWorkState()
  */
 void MainFsm::updateWorkingMode()
 {
+    switch (rc_ptr_->rc_l_switch()) {
+        case hw_rc::SwitchState::kUp:
+            working_mode_ = WorkingMode::kWorkingModeStandby;
+            break;
+        case hw_rc::SwitchState::kMid:
+            working_mode_ = WorkingMode::kWorkingModeShoot;
+            break;
+
+        default:
+            break;
+    }
 }
 /**
  * @brief       update working_step_
@@ -101,6 +112,23 @@ void MainFsm::updateWorkingStep()
 void MainFsm::genCmd()
 {
     last_cmd_ = cmd_;
+
+    belt_fsm_ptr_->setStandbyFlag(false);
+    screw_fsm_ptr_->setStandbyFlag(false);
+    shoot_fsm_ptr_->setStandbyFlag(false);
+    switch (working_mode_) {
+        case WorkingMode::kWorkingModeStandby:
+            belt_fsm_ptr_->setStandbyFlag(true);
+            screw_fsm_ptr_->setStandbyFlag(true);
+            shoot_fsm_ptr_->setStandbyFlag(true);
+            break;
+        case WorkingMode::kWorkingModeShoot:
+            cmd_.belt_cmd.length = -400.0f;
+            break;
+
+        default:
+            break;
+    }
 }
 
 #pragma endregion
@@ -159,17 +187,17 @@ void MainFsm::runOnWorking()
 
     HW_ASSERT(belt_fsm_ptr_ != nullptr, "Belt FSM pointer is null", belt_fsm_ptr_);
     belt_fsm_ptr_->update();
-    belt_fsm_ptr_->genCmd(cmd_.arm_cmd);
+    belt_fsm_ptr_->genCmd(cmd_.belt_cmd);
     belt_fsm_ptr_->run();
 
     HW_ASSERT(screw_fsm_ptr_ != nullptr, "Screw FSM pointer is null", screw_fsm_ptr_);
     screw_fsm_ptr_->update();
-    screw_fsm_ptr_->genCmd(cmd_.uplift_cmd);
+    screw_fsm_ptr_->genCmd(cmd_.screw_cmd);
     screw_fsm_ptr_->run();
 
     HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
     shoot_fsm_ptr_->update();
-    shoot_fsm_ptr_->genCmd(cmd_.pump_cmd);
+    shoot_fsm_ptr_->genCmd(cmd_.shoot_cmd);
     shoot_fsm_ptr_->run();
 }
 
@@ -219,6 +247,21 @@ void MainFsm::registerShootFsm(ShootFsm* shoot_fsm_ptr)
 {
     HW_ASSERT(shoot_fsm_ptr != nullptr, "Shoot FSM pointer is nullptr");
     shoot_fsm_ptr_ = shoot_fsm_ptr;
+}
+void MainFsm::registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage* team_dart_status_pkg)
+{
+    HW_ASSERT(team_dart_status_pkg != nullptr, "TeamDartStatusPackage pointer is nullptr");
+    team_dart_status_pkg_ = team_dart_status_pkg;
+}
+void MainFsm::registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg)
+{
+    HW_ASSERT(robot_dart_client_cmd_pkg != nullptr, "RobotDartClientCmdPackage pointer is nullptr");
+    robot_dart_client_cmd_pkg_ = robot_dart_client_cmd_pkg;
+}
+void MainFsm::registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg)
+{
+    HW_ASSERT(comp_status_pkg != nullptr, "CompStatusPackage pointer is nullptr");
+    comp_status_pkg_ = comp_status_pkg;
 }
 
 #pragma endregion

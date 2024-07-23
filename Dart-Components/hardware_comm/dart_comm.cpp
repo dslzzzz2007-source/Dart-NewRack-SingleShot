@@ -42,7 +42,13 @@ bool DartComm::encode(size_t& len, uint8_t* data)
 }
 bool DartComm::decode(size_t len, const uint8_t* data)
 {
+    /* 变量检查 */
+#pragma region
+    HW_ASSERT(data, "data is nullptr");
+    HW_ASSERT(len, "len is nullptr");
+#pragma endregion
     if (data == nullptr || len != 8) {
+        decode_fail_cnt_++;
         return false;
     }
 

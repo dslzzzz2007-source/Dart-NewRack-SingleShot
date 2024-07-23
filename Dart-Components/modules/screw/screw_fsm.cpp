@@ -41,14 +41,6 @@ void ScrewFsm::registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr)
     initFinishCheck();
 }
 
-void ScrewFsm::registerRepositionPid(MultiNodesPid* reposition_pid_ptr)
-{
-    HW_ASSERT(reposition_pid_ptr != nullptr, "Reposition PID pointer is nullptr");
-
-    reset_pid_[0] = reposition_pid_ptr;
-    initFinishCheck();
-}
-
 //* 运行函数，按顺序定时调用 *//
 
 void ScrewFsm::update(void)
@@ -81,7 +73,7 @@ void ScrewFsm::ctrl(void)
     pid_data_[0] = motor_pids_[kMotorIdxScrew]->getDatasAt(0);
     pid_data_[1] = motor_pids_[kMotorIdxScrew]->getDatasAt(1);
 
-    if (last_work_mode_ != kScrewWorkingModeReset && last_work_mode_ != kScrewWorkingModeWorking && last_work_mode_ != kScrewWorkingModeStuck) {
+    if (last_work_mode_ != kScrewWorkingModeWorking && last_work_mode_ != kScrewWorkingModeStuck) {
         for (uint8_t i = 0; i < kMotorIdxNum; i++) {
             motor_pids_[i]->reset();
         }
@@ -98,18 +90,6 @@ void ScrewFsm::ctrl(void)
                 motor_pids_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
                 motors_[i]->setInput(out_ls[0]);
             }
-            break;
-        case kScrewWorkingModeReset:
-            for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-                float ref_ls[1] = {kResetSpd_};
-                float fdb_ls[1] = {motors_[i]->vel()};
-                float ffd_ls[1] = {0};
-                float out_ls[1] = {};
-
-                reset_pid_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
-                motors_[i]->setInput(out_ls[0]);
-            }
-
             break;
         case kScrewWorkingModeStandby:
             // 待机模式下，电机不转
@@ -145,17 +125,12 @@ void ScrewFsm::updateData()
     height_ = motors_[kMotorIdxScrew]->angle() / kHeight2Angle_;
     updateIsAtPos();
     switch (work_mode_) {
-        case ScrewWorkingMode::kScrewWorkingModeReset:
-            resetCheck();
-            break;
-
         case ScrewWorkingMode::kScrewWorkingModeStuck:
             // TODO: 堵转后的处理
             // 操作手自己判断
             break;
 
         case ScrewWorkingMode::kScrewWorkingModeStandby:
-            is_reset_finished_ = false;
             break;
 
         case ScrewWorkingMode::kScrewWorkingModeWorking:
@@ -198,8 +173,6 @@ void ScrewFsm::updateWorkingMode()
         work_mode_ = ScrewWorkingMode::kScrewWorkingModeStandby;
     } else if (is_motor_offline_) {
         work_mode_ = ScrewWorkingMode::kScrewWorkingModeOffline;
-    } else if (!is_reset_finished_) {
-        work_mode_ = ScrewWorkingMode::kScrewWorkingModeReset;
     } else if (is_stuck_) {
         work_mode_ = ScrewWorkingMode::kScrewWorkingModeStuck;
     } else
@@ -224,7 +197,6 @@ void ScrewFsm::reset(void)
     ctrl_mode_ = kCtrlModeManual;
     last_ctrl_mode_ = kCtrlModeManual;
 
-    is_reset_finished_ = false;
     is_motor_offline_ = true;
 
     // reset pids
@@ -233,16 +205,8 @@ void ScrewFsm::reset(void)
             motor_pids_[i]->reset();
         }
     }
-
-    if (reset_pid_[0] != nullptr) {
-        reset_pid_[0]->reset();
-    }
 }
 
-void ScrewFsm::clearResetFlag(void)
-{
-    is_reset_finished_ = false;
-}
 void ScrewFsm::setStandbyFlag(bool flag)
 {
     is_standby_ = flag;
@@ -265,11 +229,6 @@ void ScrewFsm::initFinishCheck(void)
         }
     }
 
-    if (reset_pid_[0] == nullptr) {
-        is_init_finished_ = false;
-        return;
-    }
-
     is_init_finished_ = true;
 }
 
@@ -284,38 +243,6 @@ void ScrewFsm::offlineCheck(void)
 
     error_code_ = err_code;
     is_motor_offline_ = (err_code != kErrCodeNoErr);
-}
-
-/**
- * @brief       复位检测
- * @arg         None
- * @retval       None
- * @note       reset mode 下调用
- */
-void ScrewFsm::resetCheck(void)
-{
-    /* 首次进入清空数据 */
-    if (last_work_mode_ != ScrewWorkingMode::kScrewWorkingModeReset) {
-        reset_handle_tick_ = 0;
-        reset_stuck_tick_ = 0;
-    }
-
-    reset_handle_tick_++;
-    // 使用速度判断
-    if (abs(motors_[kMotorIdxScrew]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
-        reset_stuck_tick_++;
-    } else {
-        // 连续堵转
-        reset_stuck_tick_ = 0;
-    }
-
-    if (reset_handle_tick_ > kResetMaxHandleTickThres_ ||
-        reset_stuck_tick_ > kResetStuckTickThres_) {
-        is_reset_finished_ = true;
-        // TODO: 设置高度
-        // 上复位
-        motors_[kMotorIdxScrew]->setAngleValue(kHeightMax_ * kHeight2Angle_);
-    }
 }
 
 void ScrewFsm::stuckCheck(void)

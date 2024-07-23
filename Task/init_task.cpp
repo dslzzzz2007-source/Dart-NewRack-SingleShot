@@ -49,6 +49,10 @@ void InitTask(void)
     PrivatePointerInit();
     MainFsmInit();
     DartCommInit();
+    BeltFsmInit();
+    ScrewFsmInit();
+    ShootFsmInit();
+
     CommInit();
     // 开启定时器，500hz
     HAL_TIM_Base_Start_IT(&htim5);
@@ -79,6 +83,13 @@ static void MainFsmInit()
     main_fsm_ptr->registerBuzzer(CreateBuzzer());
     main_fsm_ptr->registerRc(CreateRc());
     main_fsm_ptr->registerDartComm(CreateDartComm());
+    main_fsm_ptr->registerBeltFsm(CreateBeltFsm());
+    main_fsm_ptr->registerScrewFsm(CreateScrewFsm());
+    main_fsm_ptr->registerShootFsm(CreateShootFsm());
+    // 注册数据包指针
+    main_fsm_ptr->registerTeamDartStatusPkg(CreateTeamDartStatusPackage());
+    main_fsm_ptr->registerRobotDartClientCmdPkg(CreateRobotDartClientCmdPackage());
+    main_fsm_ptr->registerCompStatusPkg(CreateCompStatusPackage());
 }
 
 static void DartCommInit()
@@ -93,6 +104,8 @@ static void BeltFsmInit()
     belt_fsm_ptr->registerMotor(BeltFsm::kMotorIdxBeltRhs, CreateMotorBeltRhs());
     belt_fsm_ptr->registerMotorPid(BeltFsm::kMotorIdxBeltLhs, CreateMotorPidBeltLhs());
     belt_fsm_ptr->registerMotorPid(BeltFsm::kMotorIdxBeltRhs, CreateMotorPidBeltRhs());
+    belt_fsm_ptr->registerResetPid(BeltFsm::kMotorIdxBeltLhs, CreateMotorPidBeltResetLhs());
+    belt_fsm_ptr->registerResetPid(BeltFsm::kMotorIdxBeltRhs, CreateMotorPidBeltResetRhs());
 }
 static void ScrewFsmInit()
 {
@@ -103,6 +116,8 @@ static void ScrewFsmInit()
 static void ShootFsmInit()
 {
     HW_ASSERT(shoot_fsm_ptr != nullptr, "Shoot FSM pointer is nullptr", shoot_fsm_ptr);
+
+    shoot_fsm_ptr->registerServo(ShootFsm::kServoIdxShoot, CreateServoShoot());
 }
 
 static void RfrInit()
@@ -110,7 +125,9 @@ static void RfrInit()
     HW_ASSERT(referee_ptr != nullptr, "Referee mgr pointer is nullptr", referee_ptr);
 
     // TODO: add pkg
-    // referee_ptr->appendRxPkg(CreateInterCustomCtrlerPackage());
+    referee_ptr->appendRxPkg(CreateTeamDartStatusPackage());
+    referee_ptr->appendRxPkg(CreateRobotDartClientCmdPackage());
+    referee_ptr->appendRxPkg(CreateCompStatusPackage());
     rfr_mgr_ptr->addReceiver(referee_ptr);
     rfr_mgr_ptr->startReceive();
 }
@@ -135,6 +152,10 @@ static void CommInit()
     can1_rx_mgr_ptr->addReceiver(CreateMotorBeltLhs());
     can1_rx_mgr_ptr->addReceiver(CreateMotorBeltRhs());
     can1_rx_mgr_ptr->addReceiver(CreateMotorScrew());
+
+    can1_tx_mgr_ptr->addTransmitter(CreateMotorBeltLhs());
+    can1_tx_mgr_ptr->addTransmitter(CreateMotorBeltRhs());
+    can1_tx_mgr_ptr->addTransmitter(CreateMotorScrew());
 
     can1_rx_mgr_ptr->filterInit();
     can1_rx_mgr_ptr->startReceive();

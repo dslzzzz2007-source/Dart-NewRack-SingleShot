@@ -112,7 +112,8 @@ class MainFsm : public dart::Fsm
     typedef hw_motor::Motor Motor;
     typedef hw_rc::DT7 DT7;
     enum WorkingMode : uint8_t {
-        kWorkingModeStandby,  ///< 待机
+        kWorkingModeStandby,  ///< 待机模式
+        kWorkingModeShoot,    ///< 射击模式
     };
 
     virtual std::string getWorkingModeStr() const
@@ -143,6 +144,9 @@ class MainFsm : public dart::Fsm
     void registerBeltFsm(BeltFsm* belt_fsm_ptr);
     void registerScrewFsm(ScrewFsm* screw_fsm_ptr);
     void registerShootFsm(ShootFsm* shoot_fsm_ptr);
+    void registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage* team_dart_status_pkg);
+    void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg);
+    void registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg);
 
    private:
     //*  数据更新和工作状态更新，由 update 函数调用 *//
@@ -181,6 +185,11 @@ class MainFsm : public dart::Fsm
     ShootFsm* shoot_fsm_ptr_ = nullptr;
     // 无通信功能指针
     Buzzer* buzzer_ptr_ = nullptr;
+
+    // 裁判系统包
+    hw_rfr::TeamDartStatusPackage* team_dart_status_pkg_;           ///< 飞镖机器人状态数据包
+    hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg_;  ///< 飞镖机器人客户端命令数据包
+    hw_rfr::CompStatusPackage* comp_status_pkg_;                    ///< 比赛状态数据包
 
     // 既发送又接收数据的组件指针
     DartComm* dart_comm_ptr_ = nullptr;

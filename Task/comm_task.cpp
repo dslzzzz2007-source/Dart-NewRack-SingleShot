@@ -44,9 +44,9 @@ uint8_t tx_comm_buffer[8] = {0};         ///< 用于两板通信
  */
 void CommTask()
 {
-    CreatCan1TxMgr()->addTransmitter(CreateMotorBeltLhs());
-    CreatCan1TxMgr()->addTransmitter(CreateMotorBeltRhs());
-    CreatCan1TxMgr()->addTransmitter(CreateMotorScrew());
+    CreatCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltLhs());
+    CreatCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltRhs());
+    CreatCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorScrew());
 
     CreatCan1TxMgr()->startTransmit();
 }

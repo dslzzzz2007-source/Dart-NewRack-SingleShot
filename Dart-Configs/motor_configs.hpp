@@ -53,7 +53,7 @@ const hw_servo::ServoInfo kServoShoot{
 const hw_motor::OptionalParams kMotorParamsBeltRhs{
     .input_type = hw_motor::InputType::kRaw,
     .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
-    .dir = hw_motor::kDirRev,
+    .dir = hw_motor::kDirFwd,
     /** 是否移除电机自带的减速器 */
     .remove_build_in_reducer = false,
     /** 电机输出端实际角度与规定角度的差值 */
@@ -63,7 +63,7 @@ const hw_motor::OptionalParams kMotorParamsBeltRhs{
 const hw_motor::OptionalParams kMotorParamsBeltLhs{
     .input_type = hw_motor::InputType::kRaw,
     .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
-    .dir = hw_motor::kDirFwd,
+    .dir = hw_motor::kDirRev,
     /** 是否移除电机自带的减速器 */
     .remove_build_in_reducer = false,
     /** 电机输出端实际角度与规定角度的差值 */
@@ -86,31 +86,77 @@ const hw_motor::OptionalParams kMotorParamsScrew{
 //* 电机PID相关配置 *//
 #pragma region pid configs
 
+const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltReset = {
+    {
+        .auto_reset = true,
+        .kp = 600,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -16000.0f, 16000.0f),
+    },
+};
+
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltRhs = {
     {
-        .auto_reset = true,  ///< 是否自动清零
-        .kp = 20.0f,         ///< 比例系数
-        .ki = 0.0f,          ///< 积分系数
-        .kd = 0.0f,          ///< 微分系数
+        .auto_reset = true,
+        .kp = 20,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
         .period_sub = hw_pid::PeriodSub(false, 2 * PI),
-        .inte_anti_windup = hw_pid::InteAntiWindup(true, -16000.0f, 16000.0f),  ///< 积分抗饱和优化器 @see InteAntiWindup
-        .out_limit = hw_pid::OutLimit(true, -100.0f, 100.0f),                   ///< 输出限制 @see OutLimit
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
     },
     {
-
-        .auto_reset = true,  ///< 是否自动清零
-        .kp = 1500.0f,       ///< 比例系数
-        .ki = 0.0f,          ///< 积分系数
-        .kd = 0.0f,          ///< 微分系数
+        .auto_reset = true,
+        .kp = 600,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
         .period_sub = hw_pid::PeriodSub(false, 2 * PI),
-        .inte_anti_windup = hw_pid::InteAntiWindup(true, -3000.0f, 3000.0f),  ///< 积分抗饱和优化器 @see InteAntiWindup
-        .out_limit = hw_pid::OutLimit(true, -15000.0f, 15000.f),              ///< 输出限制 @see OutLimit
-
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -16000.0f, 16000.0f),
     },
 };
 
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltLhs = {
     {
+        .auto_reset = true,
+        .kp = 20,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
+    },
+    {
+        .auto_reset = true,
+        .kp = 600,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -16000.0f, 16000.0f),
+    },
+};
+
+const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
+    {
         .auto_reset = true,  ///< 是否自动清零
         .kp = 20.0f,         ///< 比例系数
         .ki = 0.0f,          ///< 积分系数
@@ -119,20 +165,6 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltLhs = {
         .inte_anti_windup = hw_pid::InteAntiWindup(true, -16000.0f, 16000.0f),  ///< 积分抗饱和优化器 @see InteAntiWindup
         .out_limit = hw_pid::OutLimit(true, -100.0f, 100.0f),                   ///< 输出限制 @see OutLimit
     },
-    {
-
-        .auto_reset = true,  ///< 是否自动清零
-        .kp = 1500.0f,       ///< 比例系数
-        .ki = 0.0f,          ///< 积分系数
-        .kd = 0.0f,          ///< 微分系数
-        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
-        .inte_anti_windup = hw_pid::InteAntiWindup(true, -3000.0f, 3000.0f),  ///< 积分抗饱和优化器 @see InteAntiWindup
-        .out_limit = hw_pid::OutLimit(true, -15000.0f, 15000.f),              ///< 输出限制 @see OutLimit
-
-    },
-};
-
-const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
     {
         .auto_reset = true,  ///< 是否自动清零
         .kp = 3000.0f,       ///< 比例系数
@@ -141,7 +173,9 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
         .period_sub = hw_pid::PeriodSub(false, 2 * PI),
         .inte_anti_windup = hw_pid::InteAntiWindup(true, -3000.0f, 3000.0f),  ///< 积分抗饱和优化器 @see InteAntiWindup
         .out_limit = hw_pid::OutLimit(true, -16000.0f, 16000.0f),
-    }};  ///< 输出限制 @see OutLimit
+    },
+
+};  ///< 输出限制 @see OutLimit
 
 #pragma endregion
 

@@ -41,11 +41,12 @@ void BeltFsm::registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr)
     initFinishCheck();
 }
 
-void BeltFsm::registerRepositionPid(MultiNodesPid* reposition_pid_ptr)
+void BeltFsm::registerResetPid(MotorIdx idx, MultiNodesPid* reset_pid_ptr)
 {
-    HW_ASSERT(reposition_pid_ptr != nullptr, "Reposition PID pointer is nullptr");
+    HW_ASSERT(idx < kMotorIdxNum, "Invalid motor index: %d", idx);
+    HW_ASSERT(reset_pid_ptr != nullptr, "Reset PID pointer is nullptr");
 
-    reset_pid_[0] = reposition_pid_ptr;
+    reset_pid_[idx] = reset_pid_ptr;
     initFinishCheck();
 }
 
@@ -70,10 +71,9 @@ void BeltFsm::run(void)
 void BeltFsm::genCmd(Cmd cmd)
 {
     last_cmd_ = cmd_;
-    cmd.length = hello_world::Bound(cmd.length, klengthMin_, klengthMax_);
+    cmd.length = hello_world::Bound(cmd.length, kLengthMin_, kLengthMax_);
     cmd_ = cmd;
 }
-
 void BeltFsm::ctrl(void)
 {
     HW_ASSERT(is_init_finished_, "Belt is not initialized");
@@ -90,7 +90,7 @@ void BeltFsm::ctrl(void)
         case kBeltWorkingModeWorking:
             // 电机PID控制
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-                float ref_ls[1] = {cmd_.length * klength2Angle_};
+                float ref_ls[1] = {cmd_.length * kLength2Angle_};
                 float fdb_ls[2] = {motors_[i]->angle(), motors_[i]->vel()};
                 float ffd_ls[1] = {0};
                 float out_ls[1] = {};
@@ -101,13 +101,17 @@ void BeltFsm::ctrl(void)
             break;
         case kBeltWorkingModeReset:
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-                float ref_ls[1] = {kResetSpd_};
-                float fdb_ls[1] = {motors_[i]->vel()};
-                float ffd_ls[1] = {0};
-                float out_ls[1] = {};
+                if (is_motor_reset_finished_[i]) {
+                    motors_[i]->setInput(0);
+                } else {
+                    float ref_ls[1] = {kResetSpd_};
+                    float fdb_ls[1] = {motors_[i]->vel()};
+                    float ffd_ls[1] = {0};
+                    float out_ls[1] = {};
 
-                reset_pid_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
-                motors_[i]->setInput(out_ls[0]);
+                    reset_pid_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
+                    motors_[i]->setInput(out_ls[0]);
+                }
             }
 
             break;
@@ -209,6 +213,7 @@ void BeltFsm::updateIsAtPos(void)
     static const float kAtPosThres_[1] = {1.0f};
 
     is_at_pos_ = true;
+    length_ = (motors_[kMotorIdxBeltLhs]->angle() + motors_[kMotorIdxBeltRhs]->angle()) / 2.0f / kLength2Angle_;
     if (abs(length_ - cmd_.length) > kAtPosThres_[0]) {
         is_at_pos_ = false;
     }
@@ -264,9 +269,11 @@ void BeltFsm::initFinishCheck(void)
         }
     }
 
-    if (reset_pid_[0] == nullptr) {
-        is_init_finished_ = false;
-        return;
+    for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+        if (reset_pid_[i] == nullptr) {
+            is_init_finished_ = false;
+            return;
+        }
     }
 
     is_init_finished_ = true;
@@ -295,26 +302,35 @@ void BeltFsm::resetCheck(void)
 {
     /* 首次进入清空数据 */
     if (last_work_mode_ != BeltWorkingMode::kBeltWorkingModeReset) {
-        reset_handle_tick_ = 0;
-        reset_stuck_tick_ = 0;
+        for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+            is_motor_reset_finished_[i] = 0;
+            reset_handle_tick_[i] = 0;
+            reset_stuck_tick_[i] = 0;
+        }
     }
 
-    reset_handle_tick_++;
-    // 使用速度判断
-    if (abs(motors_[kMotorIdxBeltLhs]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
-        reset_stuck_tick_++;
-    } else {
-        // 连续堵转
-        reset_stuck_tick_ = 0;
+    for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+        reset_handle_tick_[i]++;
     }
 
-    if (reset_handle_tick_ > kResetMaxHandleTickThres_ ||
-        reset_stuck_tick_ > kResetStuckTickThres_) {
+    for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+        // 使用速度判断
+        if (abs(motors_[i]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
+            reset_stuck_tick_[i]++;
+        } else {
+            // 连续堵转
+            reset_stuck_tick_[i] = 0;
+        }
+
+        if (reset_handle_tick_[i] > kResetMaxHandleTickThres_ ||
+            reset_stuck_tick_[i] > kResetStuckTickThres_) {
+            is_motor_reset_finished_[i] = true;
+            // 上复位
+            motors_[i]->setAngleValue(0);
+        }
+    }
+    if (is_motor_reset_finished_[0] && is_motor_reset_finished_[1]) {
         is_reset_finished_ = true;
-        // TODO: 设置高度
-        // 上复位
-        motors_[kMotorIdxBeltLhs]->setAngleValue(klengthMax_ * klength2Angle_);
-        motors_[kMotorIdxBeltRhs]->setAngleValue(klengthMax_ * klength2Angle_);
     }
 }
 

@@ -32,6 +32,8 @@ hw_servo::Servo *unique_servo_shoot = nullptr;
 
 hw_pid::MultiNodesPid unique_motor_pid_belt_lhs(kPidTypeCascade, kC620OutLimit, kPidParamsBeltLhs);
 hw_pid::MultiNodesPid unique_motor_pid_belt_rhs(kPidTypeCascade, kC620OutLimit, kPidParamsBeltRhs);
+hw_pid::MultiNodesPid unique_motor_pid_belt_reset_lhs(kPidTypeCascade, kC620OutLimit, kPidParamsBeltReset);
+hw_pid::MultiNodesPid unique_motor_pid_belt_reset_rhs(kPidTypeCascade, kC620OutLimit, kPidParamsBeltReset);
 hw_pid::MultiNodesPid unique_motor_pid_screw(kPidTypeCascade, kC620OutLimit, kPidParamsScrew);
 
 /* External variables --------------------------------------------------------*/
@@ -51,6 +53,8 @@ hw_servo::Servo *CreateServoShoot()
 //* 电机PID实例化 *//
 hw_pid::MultiNodesPid *CreateMotorPidBeltLhs() { return &unique_motor_pid_belt_lhs; }
 hw_pid::MultiNodesPid *CreateMotorPidBeltRhs() { return &unique_motor_pid_belt_rhs; }
+hw_pid::MultiNodesPid *CreateMotorPidBeltResetLhs() { return &unique_motor_pid_belt_reset_lhs; }
+hw_pid::MultiNodesPid *CreateMotorPidBeltResetRhs() { return &unique_motor_pid_belt_reset_rhs; }
 hw_pid::MultiNodesPid *CreateMotorPidScrew() { return &unique_motor_pid_screw; }
 
 /* Private function prototypes -----------------------------------------------*/

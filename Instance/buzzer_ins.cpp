@@ -99,7 +99,7 @@ hw_buzzer::Buzzer* CreateBuzzer(void)
 {
     // method 1: use point
     if (unique_buzzer_ptr == nullptr) {
-        unique_buzzer_ptr = new hw_buzzer::Buzzer(&htim4, TIM_CHANNEL_3, hw_buzzer::PlayConfig::kSinglePlayback, &startup_music);
+        unique_buzzer_ptr = new hw_buzzer::Buzzer(&htim12, TIM_CHANNEL_1, hw_buzzer::PlayConfig::kSinglePlayback, &startup_music);
     }
     return unique_buzzer_ptr;
 }

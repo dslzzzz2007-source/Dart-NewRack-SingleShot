@@ -28,8 +28,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-// #include "bsp_imu.h"
-#include "task.hpp"
+#include "main_task.hpp"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -106,18 +105,7 @@ int main(void)
   MX_TIM12_Init();
   MX_IWDG_Init();
   /* USER CODE BEGIN 2 */
-  TaskInit();
-  //mpu_device_init();
-  //init_quaternion();
-  // CAN_FilterInit(&hcan1);
-  // HAL_CAN_Start(&hcan1);
-  // HAL_CAN_ActivateNotification(&hcan1,CAN_IT_RX_FIFO0_MSG_PENDING);
-  // Motor_YAW_Init();
-  // Dbus_Init();
-  // HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);//舵机PWM
-  // HAL_TIM_Base_Start_IT(&htim5);
-//  HAL_TIM_Base_Start_IT(&htim4);
- // HAL_TIM_Base_Start_IT(&htim2);
+  MainTaskInit();
   /* USER CODE END 2 */
 
   /* Infinite loop */

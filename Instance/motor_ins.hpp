@@ -40,6 +40,8 @@ hw_servo::Servo *CreateServoShoot();
 //* 电机PID实例化 *//
 hw_pid::MultiNodesPid *CreateMotorPidBeltLhs();
 hw_pid::MultiNodesPid *CreateMotorPidBeltRhs();
+hw_pid::MultiNodesPid *CreateMotorPidBeltResetLhs();
+hw_pid::MultiNodesPid *CreateMotorPidBeltResetRhs();
 hw_pid::MultiNodesPid *CreateMotorPidScrew();
 
 #endif /* ENGINEER_CANOPY_INSTANCE_MOTOR_INS_HPP_ */
