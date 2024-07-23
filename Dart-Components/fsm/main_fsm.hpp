@@ -44,6 +44,60 @@ namespace dart
 /* Exported types ------------------------------------------------------------*/
 
 struct MainCmd {
+    BeltCmd belt_cmd;
+    ScrewCmd screw_cmd;
+    ShootCmd shoot_cmd;
+
+    MainCmd& operator=(const MainCmd& other)
+    {
+        if (this != &other) {  // 防止自赋值
+            belt_cmd = other.belt_cmd;
+            screw_cmd = other.screw_cmd;
+            shoot_cmd = other.shoot_cmd;
+        }
+        return *this;
+    }
+    MainCmd operator+(const MainCmd& other) const
+    {
+        return {belt_cmd + other.belt_cmd, screw_cmd + other.screw_cmd, shoot_cmd + other.shoot_cmd};
+    }
+    MainCmd operator-(const MainCmd& other) const
+    {
+        return {belt_cmd - other.belt_cmd, screw_cmd - other.screw_cmd, shoot_cmd - other.shoot_cmd};
+    }
+    MainCmd operator*(float scalar) const
+    {
+        return {belt_cmd * scalar, screw_cmd * scalar, shoot_cmd * scalar};
+    }
+    MainCmd& operator+=(const MainCmd& other)
+    {
+        belt_cmd += other.belt_cmd;
+        screw_cmd += other.screw_cmd;
+        shoot_cmd += other.shoot_cmd;
+        return *this;
+    }
+    MainCmd& operator-=(const MainCmd& other)
+    {
+        belt_cmd -= other.belt_cmd;
+        screw_cmd -= other.screw_cmd;
+        shoot_cmd -= other.shoot_cmd;
+        return *this;
+    }
+    MainCmd& operator*=(float scalar)
+    {
+        belt_cmd *= scalar;
+        screw_cmd *= scalar;
+        shoot_cmd *= scalar;
+        return *this;
+    }
+    bool operator==(const MainCmd& other) const
+    {
+        return belt_cmd == other.belt_cmd && screw_cmd == other.screw_cmd && shoot_cmd == other.shoot_cmd;
+    }
+    bool operator!=(const MainCmd& other) const
+    {
+        return belt_cmd != other.belt_cmd || screw_cmd != other.screw_cmd || shoot_cmd != other.shoot_cmd;
+    }
 };
 class MainFsm : public dart::Fsm
 {

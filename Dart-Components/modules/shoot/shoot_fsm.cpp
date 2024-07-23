@@ -104,7 +104,7 @@ void ShootFsm::ctrl(void)
     switch (working_mode_) {
         case kShootWorkingModeWorking:
             if (servo_time_ == 10) {
-                servos_[kServoIdxPitch]->setAngle(cmd_.pitch);
+                servos_[kServoIdxShoot]->setAngle(cmd_.pitch);
                 servo_time_ = 0;
             } else
                 servo_time_++;
@@ -120,7 +120,7 @@ void ShootFsm::ctrl(void)
                     motors_[i]->setInput(out_ls[0]);
                 } else if (i == kMotorIdxYaw) {
                     float ref_ls[1] = {cmd_.yaw};
-                    float fdb_ls[2] = {motors_[i]->angle(), ref_vel_};
+                    float fdb_ls[2] = {motors_[i]->angle(), motors_[i]->vel()};
                     float ffd_ls[1] = {0};
                     float out_ls[1] = {};
 
@@ -177,32 +177,13 @@ void ShootFsm::setServoAngle(float angle)
     __HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_2, angle / 270 * 2000 + 500);
 }
 
-void ShootFsm::calcTd(void)
-{
-    float ref_vel = 0;
-    float ref_angle = motors_[kMotorIdxYaw]->angle();
-    motor_spd_td_ptr_[kMotorIdxYaw]->calc(&ref_angle, &ref_vel);
-
-    if (isnanf(ref_vel)) {
-        motor_spd_td_ptr_[kMotorIdxYaw]->reset();
-        ref_vel = 0;
-    }
-    ref_vel_ = ref_vel;
-}
 
 //* update函数 *//
 void ShootFsm::updateData()
 {
     offlineCheck();
 
-    // 云台yaw达妙td计算
-    float ref_vel = 0;
     float ref_angle = motors_[kMotorIdxYaw]->angle();
-    motor_spd_td_ptr_[kMotorIdxYaw]->calc(&ref_angle, &ref_vel);
-    if (isnanf(ref_vel)) {
-        motor_spd_td_ptr_[kMotorIdxYaw]->reset();
-        ref_vel = 0;
-    }
 
     height_ = motors_[kMotorIdxUplift]->angle() / kHeight2Angle_;
     switch (working_mode_) {

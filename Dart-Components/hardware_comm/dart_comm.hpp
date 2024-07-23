@@ -59,24 +59,16 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     virtual void clearUpdateFlag(void) { is_update_ = false; };
     virtual void registerUpdateCallback(pUpdateCallback cb) {};
 
-    /// @brief 需要自己转换为WorkingMode
-    uint8_t getLowWorkingMode(void) const { return low_working_mode_; }
-    hw_rc::SwitchState rc_l_switch(void) { return rc_l_switch_; }
-    hw_rc::SwitchState rc_r_switch(void) { return rc_r_switch_; }
     //* update data *//
-    void updateWorkingStep(uint8_t working_step) { working_step_ = working_step; }
 
    private:
     const uint32_t kCanRxID = 0x301;
     const uint32_t kCanTxID = 0x300;
     uint8_t low_working_mode_ = 0;
-    uint8_t working_step_ = 0;
     size_t len_ = 8;
     uint8_t encode_fail_cnt_ = 0;
     uint8_t encode_success_cnt_ = 0;
     OfflineChecker oc_;
-    hw_rc::SwitchState rc_l_switch_ = hw_rc::SwitchState::kErr;
-    hw_rc::SwitchState rc_r_switch_ = hw_rc::SwitchState::kErr;
     bool is_pump_open_ = false;
     bool mouse_l_btn_ = false;
     bool is_ore_catched_ = false;

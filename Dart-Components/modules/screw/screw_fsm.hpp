@@ -180,22 +180,22 @@ class ScrewFsm : public dart::Fsm
 
     //* 抬升参数 *//
     float kHeight2Angle_ = 1.0 / 22.5f;  //
-    const float kHeightMax_ = 240.0f;    ///< 最高抬升高度
-    const float kHeightMin_ = -20.0f;    ///< 最低抬升高度
-    float height_ = 0.0f;                ///< 当前抬升高度
+    const float kHeightMax_ = 240.0f;    ///< 最高长度
+    const float kHeightMin_ = -20.0f;    ///< 最低长度
+    float height_ = 0.0f;                ///< 当前长度
 
     //* 离线检测相关 *//
     bool is_motor_offline_ = true;
 
     //* 复位相关 *//
-    /* 抬升复位最大处理时间，超过该时间则认为已经复位，单位 ms */
+    /* 复位最大处理时间，超过该时间则认为已经复位，单位 ms */
     uint16_t kResetMaxHandleTickThres_ = 5000;
-    uint16_t kResetStuckTickThres_ = 20;  ///< 抬升复位堵转时间阈值，单位 ms
-    float kResetSpd_ = 5.0f;              ///< 抬升复位速度，单位 rad/s
+    uint16_t kResetStuckTickThres_ = 20;  ///< 复位堵转时间阈值，单位 ms
+    float kResetSpd_ = 5.0f;              ///< 复位速度，单位 rad/s
     /* 抬升复位堵转速度百分比阈值，实际转速/期望转速小于该值并持续一段时间认为复位完成 */
     float kResetStuckSpdPctThres_ = 0.1;
-    uint16_t reset_handle_tick_ = 0;  ///< 抬升复位处理时间，单位 ms
-    uint16_t reset_stuck_tick_ = 0;   ///< 抬升复位堵转时间，单位 ms
+    uint16_t reset_handle_tick_ = 0;  ///< 复位处理时间，单位 ms
+    uint16_t reset_stuck_tick_ = 0;   ///< 复位堵转时间，单位 ms
 
     //* 堵转相关 */
     /* 堵转电流阈值 */

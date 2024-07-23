@@ -30,48 +30,48 @@ namespace dart
 /* Exported types ------------------------------------------------------------*/
 union BeltCmd {
     struct {
-        float height;
+        float length;
     };
     float data[1];
 
     BeltCmd& operator=(const BeltCmd& other)
     {
         if (this != &other) {  // 防止自赋值
-            height = other.height;
+            length = other.length;
         }
         return *this;
     }
 
     BeltCmd operator+(const BeltCmd& other) const
     {
-        return {height + other.height};
+        return {length + other.length};
     }
 
     BeltCmd operator-(const BeltCmd& other) const
     {
-        return {height - other.height};
+        return {length - other.length};
     }
 
     BeltCmd operator*(float scalar) const
     {
-        return {height * scalar};
+        return {length * scalar};
     }
 
     BeltCmd& operator+=(const BeltCmd& other)
     {
-        height += other.height;
+        length += other.length;
         return *this;
     }
 
     BeltCmd& operator-=(const BeltCmd& other)
     {
-        height -= other.height;
+        length -= other.length;
         return *this;
     }
 
     BeltCmd& operator*=(float scalar)
     {
-        height *= scalar;
+        length *= scalar;
         return *this;
     }
 
@@ -180,10 +180,10 @@ class BeltFsm : public dart::Fsm
     Motor* motors_[kMotorIdxNum] = {nullptr};
 
     //* 抬升参数 *//
-    float kHeight2Angle_ = 1.0 / 22.5f;  //
-    const float kHeightMax_ = 240.0f;    ///< 最高抬升高度
-    const float kHeightMin_ = -20.0f;    ///< 最低抬升高度
-    float height_ = 0.0f;                ///< 当前抬升高度
+    float klength2Angle_ = 1.0 / 22.5f;  //
+    const float klengthMax_ = 240.0f;    ///< 最高抬升高度
+    const float klengthMin_ = -20.0f;    ///< 最低抬升高度
+    float length_ = 0.0f;                ///< 当前抬升高度
 
     //* 离线检测相关 *//
     bool is_motor_offline_ = true;

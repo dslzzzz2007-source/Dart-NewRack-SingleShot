@@ -70,7 +70,7 @@ void BeltFsm::run(void)
 void BeltFsm::genCmd(Cmd cmd)
 {
     last_cmd_ = cmd_;
-    cmd.height = hello_world::Bound(cmd.height, kHeightMin_, kHeightMax_);
+    cmd.length = hello_world::Bound(cmd.length, klengthMin_, klengthMax_);
     cmd_ = cmd;
 }
 
@@ -90,7 +90,7 @@ void BeltFsm::ctrl(void)
         case kBeltWorkingModeWorking:
             // 电机PID控制
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-                float ref_ls[1] = {cmd_.height * kHeight2Angle_};
+                float ref_ls[1] = {cmd_.length * klength2Angle_};
                 float fdb_ls[2] = {motors_[i]->angle(), motors_[i]->vel()};
                 float ffd_ls[1] = {0};
                 float out_ls[1] = {};
@@ -209,7 +209,7 @@ void BeltFsm::updateIsAtPos(void)
     static const float kAtPosThres_[1] = {1.0f};
 
     is_at_pos_ = true;
-    if (abs(height_ - cmd_.height) > kAtPosThres_[0]) {
+    if (abs(length_ - cmd_.length) > kAtPosThres_[0]) {
         is_at_pos_ = false;
     }
 }
@@ -269,11 +269,6 @@ void BeltFsm::initFinishCheck(void)
         return;
     }
 
-    if (can_tx_mgr_ptr_ == nullptr || can_rx_mgr_ptr_ == nullptr) {
-        is_init_finished_ = false;
-        return;
-    }
-
     is_init_finished_ = true;
 }
 
@@ -306,7 +301,7 @@ void BeltFsm::resetCheck(void)
 
     reset_handle_tick_++;
     // 使用速度判断
-    if (abs(motors_[kMotorIdxBelt]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
+    if (abs(motors_[kMotorIdxBeltLhs]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
         reset_stuck_tick_++;
     } else {
         // 连续堵转
@@ -318,7 +313,8 @@ void BeltFsm::resetCheck(void)
         is_reset_finished_ = true;
         // TODO: 设置高度
         // 上复位
-        motors_[kMotorIdxBelt]->setAngleValue(kHeightMax_ * kHeight2Angle_);
+        motors_[kMotorIdxBeltLhs]->setAngleValue(klengthMax_ * klength2Angle_);
+        motors_[kMotorIdxBeltRhs]->setAngleValue(klengthMax_ * klength2Angle_);
     }
 }
 
