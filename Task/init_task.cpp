@@ -93,6 +93,7 @@ static void MainFsmInit()
     main_fsm_ptr->registerTeamDartStatusPkg(CreateTeamDartStatusPackage());
     main_fsm_ptr->registerRobotDartClientCmdPkg(CreateRobotDartClientCmdPackage());
     main_fsm_ptr->registerCompStatusPkg(CreateCompStatusPackage());
+    main_fsm_ptr->registerArmUart(arm_uart_ptr);
 }
 
 static void DartCommInit()

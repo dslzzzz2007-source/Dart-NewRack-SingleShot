@@ -15,6 +15,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main_fsm.hpp"
 
+#include "arm_configs.hpp"
 #include "basic_configs.hpp"
 namespace dart
 {
@@ -40,7 +41,25 @@ void MainFsm::update()
 void MainFsm::updateData()
 {
     work_tick_ = getCurrentTickMs();
+    updateDartData();
     updateRfrData();
+}
+void MainFsm::updateDartData()
+{
+    static float grab_tick = 0;
+    static const float kGradTick[6] = {1.6f, 0.7, 0.9, 0.6, 0.6, 0.7};
+    if (last_dart_idx_ != dart_idx_) {
+        grab_step_ = 0;
+    }
+
+    if (is_grab_ || grab_step_ <= 5) {
+        grab_tick += kCtrlPeriod;
+        if (grab_tick >= kGradTick[grab_step_])  // 0.5s
+        {
+            grab_step_++;
+            grab_tick = 0;
+        }
+    }
 }
 void MainFsm::updateRfrData()
 {
@@ -178,6 +197,10 @@ void MainFsm::genShootCmd()
             cmd_.shoot_cmd.is_shoot = false;
             break;
     }
+}
+void MainFsm::genArmCmd()
+{
+    HAL_UART_Transmit(arm_huart, (uint8_t*)GetMoveBuff(dart_idx_, grab_step_), sizeof(GetMoveBuff(dart_idx_, grab_step_)), 1);
 }
 
 #pragma endregion
@@ -323,6 +346,11 @@ void MainFsm::registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
     HW_ASSERT(GPIOx != nullptr, "GPIOx pointer is nullptr");
     laser_gpiox_ = GPIOx;
     laser_gpio_pin_ = GPIO_Pin;
+}
+void MainFsm::registerArmUart(UART_HandleTypeDef* huart)
+{
+    HW_ASSERT(huart != nullptr, "UART_HandleTypeDef pointer is nullptr");
+    arm_huart = huart;
 }
 
 #pragma endregion

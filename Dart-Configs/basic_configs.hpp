@@ -38,6 +38,7 @@ static const int kInterEngineerCmdLength = 19;  ///< 指令长度
 static UART_HandleTypeDef* const referee_uart_ptr = &huart6;
 static UART_HandleTypeDef* const rc_uart_ptr = &huart1;
 static UART_HandleTypeDef* const nuc_uart_ptr = &huart7;
+static UART_HandleTypeDef* const arm_uart_ptr = &huart8;
 
 static const uint32_t kReviveTime = 10000u;
 

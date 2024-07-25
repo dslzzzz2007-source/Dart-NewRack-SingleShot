@@ -115,6 +115,13 @@ class MainFsm : public dart::Fsm
         kWorkingModeStandby,  ///< 待机模式
         kWorkingModeShoot,    ///< 射击模式
     };
+    enum DartIdx : uint8_t {
+        kDataIdxDart1,
+        kDataIdxDart2,
+        kDataIdxDart3,
+        kDataIdxDart4,
+        kDataIdxDartNum,
+    };
 
     virtual std::string getWorkingModeStr() const
     {
@@ -148,10 +155,12 @@ class MainFsm : public dart::Fsm
     void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg);
     void registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg);
     void registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin);
+    void registerArmUart(UART_HandleTypeDef* huart);
 
    private:
     //*  数据更新和工作状态更新，由 update 函数调用 *//
     void updateData();
+    void updateDartData();
     void updateRfrData();
     void updateWorkState();
     void updateWorkingMode();
@@ -161,6 +170,7 @@ class MainFsm : public dart::Fsm
     void genScrewCmd();
     void genBeltCmd();
     void genShootCmd();
+    void genArmCmd();
 
     //* 手动控制 *//
     // 各工作状态任务执行函数
@@ -177,6 +187,10 @@ class MainFsm : public dart::Fsm
     WorkingMode last_working_mode_ = WorkingMode::kWorkingModeStandby;  ///< 上一次工作模式
     uint8_t working_step_ = 0;                                          ///< 工作步骤
     uint32_t work_tick_ = 0;                                            ///< 记录模块的运行时间，单位为 ms 【reset 无效】
+    DartIdx dart_idx_ = kDataIdxDart1;                                  ///< 当前需要发射的飞镖id
+    DartIdx last_dart_idx_ = kDataIdxDart1;                             ///< 当前需要发射的飞镖id
+    uint8_t grab_step_ = 0;                                             ///< arm抓取工作步骤
+    bool is_grab_ = false;                                              ///< arm抓取是否完成
 
     uint8_t rfr_tx_data_[255] = {0};  ///< 机器人交互数据包发送缓存
     size_t rfr_tx_data_len_ = 0;      ///< 机器人交互数据包发送缓存长度
@@ -189,6 +203,7 @@ class MainFsm : public dart::Fsm
     ShootFsm* shoot_fsm_ptr_ = nullptr;
     GPIO_TypeDef* laser_gpiox_ = nullptr;
     uint16_t laser_gpio_pin_ = 0;
+    UART_HandleTypeDef* arm_huart = nullptr;
     // 无通信功能指针
     Buzzer* buzzer_ptr_ = nullptr;
 
