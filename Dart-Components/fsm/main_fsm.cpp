@@ -50,6 +50,7 @@ void MainFsm::updateDartData()
     static const float kGradTick[6] = {1.6f, 0.7, 0.9, 0.6, 0.6, 0.7};
     if (last_dart_idx_ != dart_idx_) {
         grab_step_ = 0;
+        last_dart_idx_ = dart_idx_;
     }
 
     if (is_grab_ || grab_step_ <= 5) {
@@ -59,6 +60,21 @@ void MainFsm::updateDartData()
             grab_step_++;
             grab_tick = 0;
         }
+    }
+
+    // TODO: update dart_idx_(for test)
+    switch (rc_ptr_->rc_r_switch()) {
+        case hw_rc::SwitchState::kUp:
+            dart_idx_ = kDataIdxDart1;
+            break;
+        case hw_rc::SwitchState::kMid:
+            dart_idx_ = kDataIdxDart2;
+            break;
+        case hw_rc::SwitchState::kDown:
+            dart_idx_ = kDataIdxDart3;
+            break;
+        default:
+            break;
     }
 }
 void MainFsm::updateRfrData()
@@ -151,6 +167,7 @@ void MainFsm::genCmd()
     genScrewCmd();
     genBeltCmd();
     genShootCmd();
+    genArmCmd();
 }
 
 void MainFsm::genScrewCmd()
@@ -164,19 +181,19 @@ void MainFsm::genScrewCmd()
     }
 
     cmd_.screw_cmd.height += rc_lh * kRc2Height;
-    switch (rc_ptr_->rc_r_switch()) {
-        case hw_rc::SwitchState::kMid:
-            cmd_.screw_cmd.yaw = 0.0;
-            break;
-        case hw_rc::SwitchState::kDown:
-            cmd_.screw_cmd.yaw = 0.0006;
-            break;
-        case hw_rc::SwitchState::kUp:
-            cmd_.screw_cmd.yaw = -0.0006;
-            break;
-        default:
-            break;
-    }
+    // switch (rc_ptr_->rc_r_switch()) {
+    //     case hw_rc::SwitchState::kMid:
+    //         cmd_.screw_cmd.yaw = 0.0;
+    //         break;
+    //     case hw_rc::SwitchState::kDown:
+    //         cmd_.screw_cmd.yaw = 0.0006;
+    //         break;
+    //     case hw_rc::SwitchState::kUp:
+    //         cmd_.screw_cmd.yaw = -0.0006;
+    //         break;
+    //     default:
+    //         break;
+    // }
 }
 void MainFsm::genBeltCmd()
 {
@@ -200,7 +217,14 @@ void MainFsm::genShootCmd()
 }
 void MainFsm::genArmCmd()
 {
-    HAL_UART_Transmit(arm_huart, (uint8_t*)GetMoveBuff(dart_idx_, grab_step_), sizeof(GetMoveBuff(dart_idx_, grab_step_)), 1);
+    static uint8_t *move_buff = nullptr, *last_move_buff = nullptr;
+    if (dart_idx_ < kDataIdxDartNum && grab_step_ < 6) {
+        move_buff = (uint8_t*)GetMoveBuff(dart_idx_, grab_step_);
+    }
+    if (last_move_buff != move_buff) {
+        HAL_UART_Transmit(arm_huart, (uint8_t*)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 10);
+        last_move_buff = move_buff;
+    }
 }
 
 #pragma endregion
