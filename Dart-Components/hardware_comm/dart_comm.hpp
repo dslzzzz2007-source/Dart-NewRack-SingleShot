@@ -71,11 +71,10 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     uint8_t decode_fail_cnt_ = 0;
     uint8_t decode_success_cnt_ = 0;
     OfflineChecker oc_;
-    bool is_pump_open_ = false;
-    bool mouse_l_btn_ = false;
-    bool is_ore_catched_ = false;
-    bool mouse_r_btn_ = false;
+    bool is_greenlight_detected_ = false;
     bool is_update_ = false;
+    float target_yaw_ = 0;
+    float target_pitch_ = 0;
 };
 
 /* Exported variables --------------------------------------------------------*/

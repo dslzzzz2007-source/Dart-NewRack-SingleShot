@@ -28,7 +28,7 @@ MainFsm *main_fsm_ptr = nullptr;
 DT7 *rc_ptr = nullptr;
 CanTxMgr *can1_tx_mgr_ptr = nullptr;
 CanRxMgr *can1_rx_mgr_ptr = nullptr;
-UartRxMgr *rc_mgr_ptr = nullptr, *rfr_mgr_ptr = nullptr;
+UartRxMgr *rc_mgr_ptr = nullptr, *rfr_mgr_ptr = nullptr, *nuc_mgr_ptr = nullptr;
 
 uint8_t rx_rc_buf[kRcRxBufLen] = {0};
 uint8_t rx_rfr_buffer[kRfrDmaRxMax] = {0};
@@ -42,6 +42,7 @@ static void ShootFsmInit();
 static void RfrInit();
 static void DartCommInit();
 static void RcInit();
+static void NucInit();
 static void CommInit();
 /* Exported function prototypes ----------------------------------------------*/
 void InitTask(void)
@@ -73,6 +74,7 @@ static void PrivatePointerInit()
     can1_rx_mgr_ptr = CreatCan1RxMgr();
     rc_mgr_ptr = CreatRcRxMgr();
     rfr_mgr_ptr = CreatRfrRxMgr();
+    nuc_mgr_ptr = CreatNucRxMgr();
 }
 
 static void MainFsmInit()
@@ -86,7 +88,7 @@ static void MainFsmInit()
     main_fsm_ptr->registerBeltFsm(CreateBeltFsm());
     main_fsm_ptr->registerScrewFsm(CreateScrewFsm());
     main_fsm_ptr->registerShootFsm(CreateShootFsm());
-    main_fsm_ptr->registerLaser(kLaserGpio,kLaserPin);
+    main_fsm_ptr->registerLaser(kLaserGpio, kLaserPin);
     // 注册数据包指针
     main_fsm_ptr->registerTeamDartStatusPkg(CreateTeamDartStatusPackage());
     main_fsm_ptr->registerRobotDartClientCmdPkg(CreateRobotDartClientCmdPackage());
@@ -142,12 +144,22 @@ static void RcInit()
     rc_mgr_ptr->startReceive();
 }
 
+static void NucInit()
+{
+    HW_ASSERT(nuc_mgr_ptr != nullptr, "Nuc pointer is nullptr", nuc_mgr_ptr);
+
+    nuc_mgr_ptr->addReceiver(dart_comm_ptr);
+    nuc_mgr_ptr->startReceive();
+}
+
 static void CommInit()
 {
     //* Rc Init *//
     RcInit();
     //* Rfr Init *//
     RfrInit();
+    //* Nuc Init *//
+    NucInit();
 
     //* Can Init *//
     // CAN滤波器初始化+打开

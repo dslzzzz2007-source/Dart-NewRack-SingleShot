@@ -31,11 +31,6 @@ bool DartComm::encode(size_t& len, uint8_t* data)
     HW_ASSERT(len, "len is nullptr");
 #pragma endregion
 
-    if (len < 8) {
-        encode_fail_cnt_++;
-        return false;
-    }
-
     encode_success_cnt_++;
     is_update_ = true;
     return true;
@@ -47,10 +42,17 @@ bool DartComm::decode(size_t len, const uint8_t* data)
     HW_ASSERT(data, "data is nullptr");
     HW_ASSERT(len, "len is nullptr");
 #pragma endregion
-    if (data == nullptr || len != 8) {
+    static const uint8_t kFrameHeader[3] = {0xaa, 0xbb, 0xcc};
+    static const uint8_t kFrameTailer[1] = {0xff};
+
+    if (std::memcmp(data, kFrameHeader, sizeof(kFrameHeader))) {
         decode_fail_cnt_++;
         return false;
     }
+    static const float kRaw2Angle = 12500.0;
+    target_yaw_ = (static_cast<float>((data[3] << 8) | data[4])) / kRaw2Angle;
+    target_pitch_ = (static_cast<float>((data[5] << 8) | data[6])) / kRaw2Angle;
+    is_greenlight_detected_ = static_cast<bool>(data[7]);
 
     decode_success_cnt_++;
 

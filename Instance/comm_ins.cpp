@@ -25,6 +25,7 @@ hw_comm::CanTxMgr *unique_can1_tx_mgr = nullptr;
 hw_comm::CanRxMgr *unique_can1_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rc_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rfr_rx_mgr = nullptr;
+hw_comm::UartRxMgr *unique_nuc_rx_mgr = nullptr;
 /* External variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
 dart::DartComm *CreateDartComm(void)
@@ -64,5 +65,13 @@ hw_comm::UartRxMgr *CreatRfrRxMgr(void)
                                                    kRfrDmaRxMax + 1, kRfrDmaRxMax);
     }
     return unique_rfr_rx_mgr;
+}
+hw_comm::UartRxMgr *CreatNucRxMgr(void)
+{
+    if (unique_nuc_rx_mgr == nullptr) {
+        unique_nuc_rx_mgr = new hw_comm::UartRxMgr(nuc_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
+                                                   kNucRxMax, kNucRxMax);
+    }
+    return unique_nuc_rx_mgr;
 }
 /* Private function prototypes -----------------------------------------------*/

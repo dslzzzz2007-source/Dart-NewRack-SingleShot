@@ -38,4 +38,5 @@ hw_comm::CanRxMgr *CreatCan1RxMgr(void);
 hw_comm::CanTxMgr *CreatCan1TxMgr(void);
 hw_comm::UartRxMgr *CreatRcRxMgr(void);
 hw_comm::UartRxMgr *CreatRfrRxMgr(void);
+hw_comm::UartRxMgr *CreatNucRxMgr(void);
 #endif /* ENGINEER_CANOPY_INSTANCE_COMM_INS_HPP_ */

@@ -32,10 +32,12 @@ static const uint32_t kRfrOfflineTickThres = 1000;   ///< 裁判系统离线检�
 static const uint32_t kCommOfflineTickThres = 1000;  ///< 两板离线检测阈值，单位 ms
 
 static const int kRfrDmaRxMax = 255;            // 裁判系统接收最大长度
+static const int kNucRxMax = 20;                // NUC接收最大长度
 static const int kInterEngineerCmdLength = 19;  ///< 指令长度
 
 static UART_HandleTypeDef* const referee_uart_ptr = &huart6;
 static UART_HandleTypeDef* const rc_uart_ptr = &huart1;
+static UART_HandleTypeDef* const nuc_uart_ptr = &huart7;
 
 static const uint32_t kReviveTime = 10000u;
 
