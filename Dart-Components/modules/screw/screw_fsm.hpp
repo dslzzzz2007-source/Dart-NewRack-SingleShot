@@ -107,6 +107,8 @@ class SteppingMotor
     SteppingMotor() = default;
     ~SteppingMotor() = default;
 
+    //* 更新函数 *//
+    void update();
     //* 注册函数 *//
     void registerMotor(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin, TIM_HandleTypeDef* htim, uint16_t tim_channel);
 
@@ -126,6 +128,7 @@ class SteppingMotor
    private:
     float vel_ = 0;
     float target_angle_ = 0;
+    bool is_at_pos_ = false;
     GPIO_TypeDef* GPIOx_;      ///< 控制串口引脚
     uint16_t GPIO_Pin_;        ///< 控制串口引脚
     TIM_HandleTypeDef* htim_;  ///< 定时器句柄

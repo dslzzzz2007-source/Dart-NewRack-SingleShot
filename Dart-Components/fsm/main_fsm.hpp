@@ -25,6 +25,7 @@
 #include "can.h"
 #include "dart_comm.hpp"
 #include "fsm.hpp"
+#include "gpio.h"
 #include "motor.hpp"
 #include "referee.hpp"
 #include "rfr_official_pkgs.hpp"
@@ -146,6 +147,7 @@ class MainFsm : public dart::Fsm
     void registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage* team_dart_status_pkg);
     void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg);
     void registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg);
+    void registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin);
 
    private:
     //*  数据更新和工作状态更新，由 update 函数调用 *//
@@ -154,13 +156,13 @@ class MainFsm : public dart::Fsm
     void updateWorkState();
     void updateWorkingMode();
     void updateWorkingStep();
+
     //* 生成指令 *//
     void genScrewCmd();
     void genBeltCmd();
     void genShootCmd();
 
     //* 手动控制 *//
-
     // 各工作状态任务执行函数
     void runOnDead();
     void runOnResurrection();
@@ -169,8 +171,8 @@ class MainFsm : public dart::Fsm
     // 发送通讯组件数据函数
 
     // 在update中更新的数据
-    Cmd cmd_, last_cmd_;  ///< 主要指令
-    Cmd custom_cmd_;
+    Cmd cmd_, last_cmd_;                                                ///< 主要指令
+    bool is_laser_on_ = false;                                          ///< 激光是否开启
     WorkingMode working_mode_ = WorkingMode::kWorkingModeStandby;       ///< 工作模式
     WorkingMode last_working_mode_ = WorkingMode::kWorkingModeStandby;  ///< 上一次工作模式
     uint8_t working_step_ = 0;                                          ///< 工作步骤
@@ -185,6 +187,8 @@ class MainFsm : public dart::Fsm
     BeltFsm* belt_fsm_ptr_ = nullptr;
     ScrewFsm* screw_fsm_ptr_ = nullptr;
     ShootFsm* shoot_fsm_ptr_ = nullptr;
+    GPIO_TypeDef* laser_gpiox_ = nullptr;
+    uint16_t laser_gpio_pin_ = 0;
     // 无通信功能指针
     Buzzer* buzzer_ptr_ = nullptr;
 

@@ -86,6 +86,7 @@ static void MainFsmInit()
     main_fsm_ptr->registerBeltFsm(CreateBeltFsm());
     main_fsm_ptr->registerScrewFsm(CreateScrewFsm());
     main_fsm_ptr->registerShootFsm(CreateShootFsm());
+    main_fsm_ptr->registerLaser(kLaserGpio,kLaserPin);
     // 注册数据包指针
     main_fsm_ptr->registerTeamDartStatusPkg(CreateTeamDartStatusPackage());
     main_fsm_ptr->registerRobotDartClientCmdPkg(CreateRobotDartClientCmdPackage());

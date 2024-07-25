@@ -112,6 +112,7 @@ void MainFsm::updateWorkingStep()
 void MainFsm::genCmd()
 {
     last_cmd_ = cmd_;
+    is_laser_on_ = true;
 
     belt_fsm_ptr_->setStandbyFlag(false);
     screw_fsm_ptr_->setStandbyFlag(false);
@@ -135,7 +136,7 @@ void MainFsm::genCmd()
 
 void MainFsm::genScrewCmd()
 {
-    // TODO:测试控制效果
+    // TODO:测试预紧力效果
 
     static const float kRc2Height = 1.0 / 22.5f;
 
@@ -143,7 +144,8 @@ void MainFsm::genScrewCmd()
 }
 void MainFsm::genBeltCmd()
 {
-    cmd_.belt_cmd.length = -400.0f;
+    // cmd_.belt_cmd.length = -400.0f;
+    cmd_.belt_cmd.length = -400.0f * rc_ptr_->rc_lh();
 }
 
 void MainFsm::genShootCmd()
@@ -219,6 +221,12 @@ void MainFsm::runOnWorking()
     shoot_fsm_ptr_->update();
     shoot_fsm_ptr_->genCmd(cmd_.shoot_cmd);
     shoot_fsm_ptr_->run();
+
+    if (is_laser_on_) {
+        HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_SET);
+    } else {
+        HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_RESET);
+    }
 }
 
 #pragma endregion
@@ -282,6 +290,12 @@ void MainFsm::registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg)
 {
     HW_ASSERT(comp_status_pkg != nullptr, "CompStatusPackage pointer is nullptr");
     comp_status_pkg_ = comp_status_pkg;
+}
+void MainFsm::registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
+{
+    HW_ASSERT(GPIOx != nullptr, "GPIOx pointer is nullptr");
+    laser_gpiox_ = GPIOx;
+    laser_gpio_pin_ = GPIO_Pin;
 }
 
 #pragma endregion

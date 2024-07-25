@@ -45,6 +45,9 @@ static GPIO_TypeDef* const kSteppingMotorGpio = GPIOE;
 static const uint16_t kSteppingMotorPin = GPIO_PIN_4;
 static TIM_HandleTypeDef* const kSteppingMotorTim = &htim4;
 static const uint16_t kSteppingMotorTimChannel = TIM_CHANNEL_1;
+
+static GPIO_TypeDef* const kLaserGpio = GPIOG;
+static const uint16_t kLaserPin = GPIO_PIN_13;
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
