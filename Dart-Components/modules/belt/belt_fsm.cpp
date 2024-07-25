@@ -202,6 +202,7 @@ void BeltFsm::updateWorkingMode()
     HW_ASSERT(is_init_finished_, "Arm is not initialized");
 
     last_work_mode_ = work_mode_;
+    // TODO: 此处关掉复位
 
     if (is_standby_) {
         work_mode_ = BeltWorkingMode::kBeltWorkingModeStandby;
@@ -314,6 +315,11 @@ void BeltFsm::resetCheck(void)
             reset_handle_tick_[i] = 0;
             reset_stuck_tick_[i] = 0;
         }
+    }
+    // TODO:关掉复位
+    is_reset_finished_ = true;
+    for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+        motors_[i]->setAngleValue(0);
     }
 
     for (uint8_t i = 0; i < kMotorIdxNum; i++) {

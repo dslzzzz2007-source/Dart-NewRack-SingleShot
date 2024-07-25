@@ -111,6 +111,7 @@ void MainFsm::updateWorkState()
  */
 void MainFsm::updateWorkingMode()
 {
+    last_working_mode_ = working_mode_;
     switch (rc_ptr_->rc_l_switch()) {
         case hw_rc::SwitchState::kUp:
             working_mode_ = WorkingMode::kWorkingModeStandby;
@@ -119,6 +120,9 @@ void MainFsm::updateWorkingMode()
             working_mode_ = WorkingMode::kWorkingModeShoot;
             break;
 
+        case hw_rc::SwitchState::kDown:
+            working_mode_ = WorkingMode::kWorkingModeShoot;
+            break;
         default:
             break;
     }
@@ -132,8 +136,24 @@ void MainFsm::updateWorkingMode()
 void MainFsm::updateWorkingStep()
 {
     if (last_working_mode_ != working_mode_) {
-        working_step_ = 0;
+        working_step_ = kWorkingStepReady;
         return;
+    }
+
+    switch (working_step_) {
+        case kWorkingStepReady:
+            if (rc_ptr_->rc_r_switch() == hw_rc::SwitchState::kDown) {
+                working_step_ = kWorkingStepPulldown;
+            }
+            break;
+        case kWorkingStepPulldown:
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+                working_step_ = kWorkingStepPullup;
+            }
+            break;
+
+        default:
+            break;
     }
 }
 
@@ -167,7 +187,7 @@ void MainFsm::genCmd()
     genScrewCmd();
     genBeltCmd();
     genShootCmd();
-    genArmCmd();
+    // genArmCmd();
 }
 
 void MainFsm::genScrewCmd()
@@ -197,8 +217,22 @@ void MainFsm::genScrewCmd()
 }
 void MainFsm::genBeltCmd()
 {
-    // cmd_.belt_cmd.length = -400.0f;
-    cmd_.belt_cmd.length = -200.0f;
+    static const float kPullDownLength = -830.0f;
+    static const float kPullUpLength = -100.0f;
+
+    switch (working_step_) {
+        case kWorkingStepPulldown:
+            cmd_.belt_cmd.length = kPullDownLength;
+            break;
+
+        case kWorkingStepPullup:
+            cmd_.belt_cmd.length = kPullUpLength;
+            break;
+
+        default:
+            cmd_.belt_cmd.length = kPullUpLength;
+            break;
+    }
 }
 
 void MainFsm::genShootCmd()

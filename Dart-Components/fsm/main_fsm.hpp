@@ -123,6 +123,14 @@ class MainFsm : public dart::Fsm
         kDataIdxDartNum,
     };
 
+    enum WorkingStep : uint8_t {
+        kWorkingStepReady,     ///< 准备状态
+        kWorkingStepPulldown,  ///< 拉下状态
+        kWorkingStepPullup,    ///< 拉起状态
+        kWorkingStepGrab,      ///< 抓取状态
+        kWorkingStepShoot,     ///< 射击状态
+    };
+
     virtual std::string getWorkingModeStr() const
     {
         if (working_mode_ == WorkingMode::kWorkingModeStandby)
@@ -185,7 +193,7 @@ class MainFsm : public dart::Fsm
     bool is_laser_on_ = false;                                          ///< 激光是否开启
     WorkingMode working_mode_ = WorkingMode::kWorkingModeStandby;       ///< 工作模式
     WorkingMode last_working_mode_ = WorkingMode::kWorkingModeStandby;  ///< 上一次工作模式
-    uint8_t working_step_ = 0;                                          ///< 工作步骤
+    WorkingStep working_step_ = kWorkingStepReady;                      ///< 工作步骤
     uint32_t work_tick_ = 0;                                            ///< 记录模块的运行时间，单位为 ms 【reset 无效】
     DartIdx dart_idx_ = kDataIdxDart1;                                  ///< 当前需要发射的飞镖id
     DartIdx last_dart_idx_ = kDataIdxDart1;                             ///< 当前需要发射的飞镖id
