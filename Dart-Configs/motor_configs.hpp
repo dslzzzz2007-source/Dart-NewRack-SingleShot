@@ -104,13 +104,13 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltReset = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltRhs = {
     {
         .auto_reset = true,
-        .kp = 20,
-        .ki = 0.0,
+        .kp = 30,
+        .ki = 0.01,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
         .period_sub = hw_pid::PeriodSub(false, 2 * PI),
-        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
-        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(true, -0.1f, 0.1f),
         .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
         .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
     },
@@ -121,8 +121,8 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltRhs = {
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
         .period_sub = hw_pid::PeriodSub(false, 2 * PI),
-        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
-        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(true, -0.1f, 0.1f),
         .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
         .out_limit = hw_pid::OutLimit(true, -16000.0f, 16000.0f),
     },
@@ -131,12 +131,12 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltRhs = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltLhs = {
     {
         .auto_reset = true,
-        .kp = 20,
-        .ki = 0.0,
+        .kp = 30,
+        .ki = 0.01,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
         .period_sub = hw_pid::PeriodSub(false, 2 * PI),
-        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -0.5f, 0.5f),
         .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
         .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
         .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
@@ -158,7 +158,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltLhs = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
     {
         .auto_reset = true,
-        .kp = 0,
+        .kp = 5.0,
         .ki = 0.0,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
@@ -166,11 +166,11 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
         .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
         .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
         .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
-        .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
+        .out_limit = hw_pid::OutLimit(true, -60.0f, 60.0f),
     },
     {
         .auto_reset = true,
-        .kp = 0,
+        .kp = 2000,
         .ki = 0.0,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
@@ -178,7 +178,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
         .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
         .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
         .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
-        .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
+        .out_limit = hw_pid::OutLimit(true, -10000.0f, 10000.0f),
     },
 
 };  ///< 输出限制 @see OutLimit

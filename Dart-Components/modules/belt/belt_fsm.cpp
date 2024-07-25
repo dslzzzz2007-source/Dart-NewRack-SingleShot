@@ -102,7 +102,13 @@ void BeltFsm::ctrl(void)
         case kBeltWorkingModeReset:
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
                 if (is_motor_reset_finished_[i]) {
-                    motors_[i]->setInput(0);
+                    float ref_ls[1] = {-1};
+                    float fdb_ls[2] = {motors_[i]->angle(), motors_[i]->vel()};
+                    float ffd_ls[1] = {0};
+                    float out_ls[1] = {};
+
+                    motor_pids_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
+                    motors_[i]->setInput(out_ls[0]);
                 } else {
                     float ref_ls[1] = {kResetSpd_};
                     float fdb_ls[1] = {motors_[i]->vel()};
@@ -300,6 +306,7 @@ void BeltFsm::offlineCheck(void)
  */
 void BeltFsm::resetCheck(void)
 {
+    static const float kResetAngle[kMotorIdxNum] = {-0.02, 0};
     /* 首次进入清空数据 */
     if (last_work_mode_ != BeltWorkingMode::kBeltWorkingModeReset) {
         for (uint8_t i = 0; i < kMotorIdxNum; i++) {
@@ -326,7 +333,8 @@ void BeltFsm::resetCheck(void)
             reset_stuck_tick_[i] > kResetStuckTickThres_) {
             is_motor_reset_finished_[i] = true;
             // 上复位
-            motors_[i]->setAngleValue(0);
+
+            motors_[i]->setAngleValue(kResetAngle[i]);
         }
     }
     if (is_motor_reset_finished_[0] && is_motor_reset_finished_[1]) {

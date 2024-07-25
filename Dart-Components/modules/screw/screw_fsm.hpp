@@ -40,60 +40,59 @@ union ScrewCmd {
     {
         if (this != &other) {  // 防止自赋值
             height = other.height;
+            yaw = other.yaw;
         }
         return *this;
     }
 
     ScrewCmd operator+(const ScrewCmd& other) const
     {
-        return {height + other.height};
+        return {height + other.height, yaw + other.yaw};
     }
 
     ScrewCmd operator-(const ScrewCmd& other) const
     {
-        return {height - other.height};
+        return {height - other.height, yaw - other.yaw};
     }
 
     ScrewCmd operator*(float scalar) const
     {
-        return {height * scalar};
+        return {height * scalar, yaw * scalar};
+    }
+
+    ScrewCmd operator/(float scalar) const
+    {
+        return {height / scalar, yaw / scalar};
     }
 
     ScrewCmd& operator+=(const ScrewCmd& other)
     {
         height += other.height;
+        yaw += other.yaw;
         return *this;
     }
 
     ScrewCmd& operator-=(const ScrewCmd& other)
     {
         height -= other.height;
+        yaw -= other.yaw;
         return *this;
     }
 
     ScrewCmd& operator*=(float scalar)
     {
         height *= scalar;
+        yaw *= scalar;
         return *this;
     }
 
-    // 比较是否相等
     bool operator==(const ScrewCmd& other) const
     {
-        if (data[0] != other.data[0]) {
+        if (data[0] != other.data[0] || data[1] != other.data[1]) {
             return false;  // 如果有任何一个不相等，返回 false
         }
         return true;  // 全部相等，返回 true
     }
-
-    // 比较是否不等
-    bool operator!=(const ScrewCmd& other) const
-    {
-        return !(*this == other);  // 直接使用已定义的 == 操作符
-    }
-
-    // 定义一个友元函数允许标量先乘
-    friend ScrewCmd operator*(float scalar, const ScrewCmd& cmd);
 };
 
 inline ScrewCmd operator*(float scalar, const ScrewCmd& cmd)
@@ -216,10 +215,8 @@ class ScrewFsm : public dart::Fsm
     SteppingMotor* stepping_motors_[kSteppingMotorIdxNum] = {nullptr};
 
     //* 预警参数 *//
-    float kHeight2Angle_ = 1.0 / 22.5f;
-    const float kHeightMax_ = 240.0f;  ///< 最高长度
-    const float kHeightMin_ = -20.0f;  ///< 最低长度
-    float height_ = 0.0f;              ///< 当前长度
+    float kHeight2Angle_ = 2.0 / 2 * PI;
+    float height_ = 0.0f;  ///< 当前长度
 
     //* 离线检测相关 *//
     bool is_motor_offline_ = true;

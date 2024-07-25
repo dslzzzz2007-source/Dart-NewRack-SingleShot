@@ -137,20 +137,47 @@ void MainFsm::genCmd()
 void MainFsm::genScrewCmd()
 {
     // TODO:测试预紧力效果
+    static const float kRc2Height = 20.0 * kCtrlPeriod;
 
-    static const float kRc2Height = 1.0 / 22.5f;
+    float rc_lh = rc_ptr_->rc_lh();
+    if (rc_lh < 0.1 && rc_lh > -0.1) {
+        rc_lh = 0.0;
+    }
 
-    cmd_.screw_cmd.height += rc_ptr_->rc_lv() * kRc2Height;
+    cmd_.screw_cmd.height += rc_lh * kRc2Height;
+    switch (rc_ptr_->rc_r_switch()) {
+        case hw_rc::SwitchState::kMid:
+            cmd_.screw_cmd.yaw = 0.0;
+            break;
+        case hw_rc::SwitchState::kDown:
+            cmd_.screw_cmd.yaw = 0.0006;
+            break;
+        case hw_rc::SwitchState::kUp:
+            cmd_.screw_cmd.yaw = -0.0006;
+            break;
+        default:
+            break;
+    }
 }
 void MainFsm::genBeltCmd()
 {
     // cmd_.belt_cmd.length = -400.0f;
-    cmd_.belt_cmd.length = -400.0f * rc_ptr_->rc_lh();
+    cmd_.belt_cmd.length = -200.0f;
 }
 
 void MainFsm::genShootCmd()
 {
-    cmd_.shoot_cmd.is_shoot = true;
+    switch (rc_ptr_->rc_l_switch()) {
+        case hw_rc::SwitchState::kMid:
+            cmd_.shoot_cmd.is_shoot = true;
+            break;
+        case hw_rc::SwitchState::kDown:
+            cmd_.shoot_cmd.is_shoot = false;
+            break;
+        default:
+            cmd_.shoot_cmd.is_shoot = false;
+            break;
+    }
 }
 
 #pragma endregion
