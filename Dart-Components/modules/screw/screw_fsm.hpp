@@ -1,7 +1,7 @@
 /**
  *******************************************************************************
- * @file      : uplift.hpp
- * @brief     :
+ * @file      : screw.hpp
+ * @brief     : 发射舵机+步进电机
  * @history   :
  *  Version     Date            Author          Note
  *  V0.9.0      yyyy-mm-dd      Immortal-Fates        1. <note>
@@ -21,6 +21,7 @@
 #include "fsm.hpp"
 #include "motor.hpp"
 #include "pid.hpp"
+#include "tim.h"
 
 namespace hw_comm = hello_world::comm;
 namespace dart
@@ -31,8 +32,9 @@ namespace dart
 union ScrewCmd {
     struct {
         float height;
+        float yaw;
     };
-    float data[1];
+    float data[2];
 
     ScrewCmd& operator=(const ScrewCmd& other)
     {
@@ -99,6 +101,38 @@ inline ScrewCmd operator*(float scalar, const ScrewCmd& cmd)
     return cmd * scalar;
 }
 
+class SteppingMotor
+{
+   public:
+    SteppingMotor() = default;
+    ~SteppingMotor() = default;
+
+    //* 注册函数 *//
+    void registerMotor(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin, TIM_HandleTypeDef* htim, uint16_t tim_channel);
+
+    //* 状态设置 *//
+    void setVel(float vel)
+    {
+        vel_ = vel;
+    }
+    void setTargetAngle(float angle)
+    {
+        target_angle_ = angle;
+    }
+
+    //* 控制函数 *//
+    void ctrl();
+
+   private:
+    float vel_ = 0;
+    float target_angle_ = 0;
+    GPIO_TypeDef* GPIOx_;      ///< 控制串口引脚
+    uint16_t GPIO_Pin_;        ///< 控制串口引脚
+    TIM_HandleTypeDef* htim_;  ///< 定时器句柄
+    uint16_t tim_channel_;     ///< 定时器通道
+    uint32_t output_freq_;     ///< 期望输出频率
+};
+
 class ScrewFsm : public dart::Fsm
 {
    public:
@@ -119,6 +153,10 @@ class ScrewFsm : public dart::Fsm
         kMotorIdxScrew = 0,
         kMotorIdxNum,
     };
+    enum SteppingMotorIdx : uint8_t {
+        kSteppingMotorIdxYaw = 0,
+        kSteppingMotorIdxNum,
+    };
 
     enum ErrorCode {
         kErrCodeNoErr = 0,         ///< 无错误
@@ -136,6 +174,7 @@ class ScrewFsm : public dart::Fsm
     //* 注册函数 *//
     void registerMotor(MotorIdx idx, Motor* motor_ptr);
     void registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr);
+    void registerSteppingMotor(SteppingMotorIdx idx, SteppingMotor* motor_ptr);
 
     //* 运行函数，按顺序定时调用 *//
 
@@ -171,12 +210,13 @@ class ScrewFsm : public dart::Fsm
     MultiNodesPid* motor_pids_[kMotorIdxNum] = {nullptr};
     MultiNodesPid::Datas pid_data_[2];
     Motor* motors_[kMotorIdxNum] = {nullptr};
+    SteppingMotor* stepping_motors_[kSteppingMotorIdxNum] = {nullptr};
 
-    //* 抬升参数 *//
-    float kHeight2Angle_ = 1.0 / 22.5f;  //
-    const float kHeightMax_ = 240.0f;    ///< 最高长度
-    const float kHeightMin_ = -20.0f;    ///< 最低长度
-    float height_ = 0.0f;                ///< 当前长度
+    //* 预警参数 *//
+    float kHeight2Angle_ = 1.0 / 22.5f;
+    const float kHeightMax_ = 240.0f;  ///< 最高长度
+    const float kHeightMin_ = -20.0f;  ///< 最低长度
+    float height_ = 0.0f;              ///< 当前长度
 
     //* 离线检测相关 *//
     bool is_motor_offline_ = true;
@@ -203,4 +243,4 @@ class ScrewFsm : public dart::Fsm
 
 }  // namespace dart
 
-#endif /* dart_CANOPY_dart_COMPONENTS_CANOPY_UPLIFT_FSM_HPP_ */
+#endif /* DART_COMPONENTS_SCREW_FSM_HPP_ */

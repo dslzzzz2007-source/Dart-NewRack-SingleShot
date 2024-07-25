@@ -87,7 +87,6 @@ struct MainCmd {
     {
         belt_cmd *= scalar;
         screw_cmd *= scalar;
-        shoot_cmd *= scalar;
         return *this;
     }
     bool operator==(const MainCmd& other) const
@@ -156,6 +155,9 @@ class MainFsm : public dart::Fsm
     void updateWorkingMode();
     void updateWorkingStep();
     //* 生成指令 *//
+    void genScrewCmd();
+    void genBeltCmd();
+    void genShootCmd();
 
     //* 手动控制 *//
 

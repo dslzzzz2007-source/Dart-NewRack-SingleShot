@@ -56,22 +56,25 @@ void ShootFsm::run(void)
 void ShootFsm::genCmd(Cmd cmd)
 {
     last_cmd_ = cmd_;
-    cmd.height = hello_world::Bound(cmd.height + last_cmd_.height, kHeightMin_, kHeightMax_);
     cmd_ = cmd;
 }
 
 void ShootFsm::ctrl(void)
 {
     HW_ASSERT(is_init_finished_, "Shoot is not initialized");
+    static const float kServoShootAngle = 150.0;  // 扳机下拉，发射
+    static const float kServoReadyAngle = 0.0;    // 扳机复位
+
+    //   uint16_t num_CCR = ARR * 0.075 + angle * 200 / 180; // CCR=150->0°,CCR=250->90°,CCR=50->-90°
 
     switch (working_mode_) {
         case kShootWorkingModeWorking:
             servos_[kServoIdxShoot]->enable();
-            if (servo_time_ == 10) {
-                servos_[kServoIdxShoot]->setAngle(cmd_.pitch);
-                servo_time_ = 0;
-            } else
-                servo_time_++;
+            if (cmd_.is_shoot) {
+                servos_[kServoIdxShoot]->setAngle(kServoShootAngle);
+            } else {
+                servos_[kServoIdxShoot]->setAngle(kServoReadyAngle);
+            }
             break;
 
         case kShootWorkingModeStandby:
@@ -82,12 +85,6 @@ void ShootFsm::ctrl(void)
             servos_[kServoIdxShoot]->disable();
             break;
     }
-}
-
-void ShootFsm::setServoAngle(float angle)
-{
-    // TODO
-    servos_[0]->setAngle(-90.0);
 }
 
 //* update函数 *//

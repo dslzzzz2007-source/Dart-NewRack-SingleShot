@@ -123,12 +123,32 @@ void MainFsm::genCmd()
             shoot_fsm_ptr_->setStandbyFlag(true);
             break;
         case WorkingMode::kWorkingModeShoot:
-            cmd_.belt_cmd.length = -400.0f;
             break;
 
         default:
             break;
     }
+    genScrewCmd();
+    genBeltCmd();
+    genShootCmd();
+}
+
+void MainFsm::genScrewCmd()
+{
+    // TODO:测试控制效果
+
+    static const float kRc2Height = 1.0 / 22.5f;
+
+    cmd_.screw_cmd.height += rc_ptr_->rc_lv() * kRc2Height;
+}
+void MainFsm::genBeltCmd()
+{
+    cmd_.belt_cmd.length = -400.0f;
+}
+
+void MainFsm::genShootCmd()
+{
+    cmd_.shoot_cmd.is_shoot = true;
 }
 
 #pragma endregion

@@ -15,6 +15,8 @@
 /* Includes ------------------------------------------------------------------*/
 #include "screw_fsm.hpp"
 
+#include "stm32f4xx_ll_tim.h"
+
 namespace dart
 {
 /* Private macro -------------------------------------------------------------*/
@@ -23,6 +25,36 @@ namespace dart
 /* Private variables ---------------------------------------------------------*/
 /* External variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
+void SteppingMotor::ctrl()
+{
+    static const uint32_t kMaxOutputFreq = 1800;
+    static const uint32_t kMinOutputFreq = 500;
+
+    // 实现自瞄时距离越远速度越快
+    output_freq_ = (2000.0f - 500.0f) / (0.01 - 0.002) * (fabs(target_angle_) - 0.002) + 500;  // 线性关系，0.002rad->500hz,0.01rad->1800hz,ps:后续发现2000hz超过步进电机最大频率了，此处为了加块速度。就不改了
+    output_freq_ = hello_world::Bound(output_freq_, kMinOutputFreq, kMaxOutputFreq);           // 将输出频率限制在500-1800hz
+    uint32_t auto_reload_value = __LL_TIM_CALC_ARR(84000000, 83, output_freq_);                // 根据希望的输出频率计算对应的arr值
+    __HAL_TIM_SET_AUTORELOAD(&htim4, auto_reload_value);                                       // 更改arr值
+
+    if (target_angle_ > 0) {
+        HAL_TIM_PWM_Start(htim_, tim_channel_);
+        HAL_GPIO_WritePin(GPIOx_, GPIO_Pin_, GPIO_PIN_SET);  // 正转
+    } else if (target_angle_ < 0) {
+        HAL_TIM_PWM_Start(htim_, tim_channel_);
+        HAL_GPIO_WritePin(GPIOx_, GPIO_Pin_, GPIO_PIN_RESET);  // 反转
+    } else {
+        HAL_TIM_PWM_Stop(htim_, tim_channel_);
+    }
+}
+
+void SteppingMotor::registerMotor(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin, TIM_HandleTypeDef* htim, uint16_t tim_channel)
+{
+    GPIOx_ = GPIOx;
+    GPIO_Pin_ = GPIO_Pin;
+    htim_ = htim;
+    tim_channel_ = tim_channel;
+}
+
 //* 注册函数 *//
 void ScrewFsm::registerMotor(MotorIdx idx, Motor* motor_ptr)
 {
@@ -32,6 +64,14 @@ void ScrewFsm::registerMotor(MotorIdx idx, Motor* motor_ptr)
     motors_[idx] = motor_ptr;
     initFinishCheck();
 }
+void ScrewFsm::registerSteppingMotor(SteppingMotorIdx idx, SteppingMotor* motor_ptr)
+{
+    HW_ASSERT(idx < kSteppingMotorIdxNum, "Invalid motor index: %d", idx);
+    HW_ASSERT(motor_ptr != nullptr, "Motor pointer is nullptr");
+
+    stepping_motors_[idx] = motor_ptr;
+}
+
 void ScrewFsm::registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr)
 {
     HW_ASSERT(idx < kMotorIdxNum, "Invalid motor index: %d", idx);

@@ -15,6 +15,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "motor_ins.hpp"
 
+#include "basic_configs.hpp"
 #include "motor_configs.hpp"
 
 const hw_pid::MultiNodesPid::Type kPidTypeCascade = hw_pid::MultiNodesPid::Type::kMultiNodesPidTypeCascade;
@@ -28,6 +29,7 @@ hw_motor::M3508 unique_motor_belt_lhs = hw_motor::M3508(2, kMotorParamsBeltLhs);
 hw_motor::M3508 unique_motor_belt_rhs = hw_motor::M3508(1, kMotorParamsBeltRhs);
 hw_motor::M2006 unique_motor_screw = hw_motor::M2006(3, kMotorParamsScrew);
 hw_servo::Servo *unique_servo_shoot = nullptr;
+dart::SteppingMotor unique_stepping_motor;
 // TODO: 差一个步进电机
 
 hw_pid::MultiNodesPid unique_motor_pid_belt_lhs(kPidTypeCascade, kC620OutLimit, kPidParamsBeltLhs);
@@ -48,6 +50,11 @@ hw_servo::Servo *CreateServoShoot()
         unique_servo_shoot = new hw_servo::Servo(&htim2, TIM_CHANNEL_3, kServoShoot, 0);
     }
     return unique_servo_shoot;
+}
+dart::SteppingMotor *CreateSteppingMotor()
+{
+    unique_stepping_motor.registerMotor(kSteppingMotorGpio, kSteppingMotorPin, kSteppingMotorTim, kSteppingMotorTimChannel);
+    return &unique_stepping_motor;
 }
 
 //* 电机PID实例化 *//

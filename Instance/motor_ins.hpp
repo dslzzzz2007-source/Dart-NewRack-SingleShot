@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "motor.hpp"
 #include "pid.hpp"
+#include "screw_fsm.hpp"
 #include "servo.hpp"
 #include "tim.h"
 
@@ -36,6 +37,7 @@ hw_motor::Motor *CreateMotorBeltLhs();
 hw_motor::Motor *CreateMotorBeltRhs();
 hw_motor::Motor *CreateMotorScrew();
 hw_servo::Servo *CreateServoShoot();
+dart::SteppingMotor *CreateSteppingMotor();
 
 //* 电机PID实例化 *//
 hw_pid::MultiNodesPid *CreateMotorPidBeltLhs();

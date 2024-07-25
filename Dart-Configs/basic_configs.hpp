@@ -20,6 +20,7 @@
 #include "can.h"
 #include "gpio.h"
 #include "stm32f4xx_hal.h"
+#include "tim.h"
 #include "usart.h"
 
 /* Exported macro ------------------------------------------------------------*/
@@ -40,6 +41,10 @@ static const uint32_t kReviveTime = 10000u;
 
 const uint8_t kCanBufLen = 8;
 
+static GPIO_TypeDef* const kSteppingMotorGpio = GPIOE;
+static const uint16_t kSteppingMotorPin = GPIO_PIN_4;
+static TIM_HandleTypeDef* const kSteppingMotorTim = &htim4;
+static const uint16_t kSteppingMotorTimChannel = TIM_CHANNEL_1;
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/

@@ -112,6 +112,7 @@ static void ScrewFsmInit()
     HW_ASSERT(screw_fsm_ptr != nullptr, "Screw FSM pointer is nullptr", screw_fsm_ptr);
     screw_fsm_ptr->registerMotor(ScrewFsm::kMotorIdxScrew, CreateMotorScrew());
     screw_fsm_ptr->registerMotorPid(ScrewFsm::kMotorIdxScrew, CreateMotorPidScrew());
+    screw_fsm_ptr->registerSteppingMotor(ScrewFsm::kSteppingMotorIdxYaw, CreateSteppingMotor());
 }
 static void ShootFsmInit()
 {
