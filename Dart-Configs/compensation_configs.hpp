@@ -23,6 +23,9 @@
 /* Exported variables --------------------------------------------------------*/
 
 static const float kScerwHeightCompensation = 2.5f;
+static const float kRandomCompensation = 2.5f;
+static const float kMove2YawLhs = 0.01183;
+static const float kMove2YawRhs = 0.01111;
 
 /* Exported function prototypes ----------------------------------------------*/
 

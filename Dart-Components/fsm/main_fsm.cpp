@@ -295,9 +295,17 @@ void MainFsm::genScrewCmd()
         rc_rh = 0.0;
     }
 
+    static float kScrewZero = 0;  ///< 记录当前为零点
+    static bool is_calibration = false;
+
     switch (working_mode_) {
         case WorkingMode::kWorkingModeManual:
             cmd_.screw_cmd.height += rc_lv * kRc2Height;
+
+            if (dart_comm_ptr_->getTargetYaw() && is_calibration) {
+                cmd_.screw_cmd.height = dart_comm_ptr_->getTargetYaw() / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                is_calibration = false;
+            }
 
             // if (rc_rh == 0) {
             //     cmd_.screw_cmd.yaw = 0.0;
@@ -306,9 +314,18 @@ void MainFsm::genScrewCmd()
             // } else if (rc_rh < 0) {
             //     cmd_.screw_cmd.yaw = -0.0006;
             // }
-            if (!dart_comm_ptr_->isOffline()) {
+            if (!dart_comm_ptr_->isOffline() && !is_shoot_) {
                 // 开启自瞄
                 cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
+            }
+
+            break;
+
+        case WorkingMode::kWorkingModeComp:
+
+            if (last_working_mode_ != kWorkingModeComp) {
+                kScrewZero = cmd_.screw_cmd.height;  ///< 记录当前为零点
+                is_calibration = true;
             }
 
             break;
