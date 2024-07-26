@@ -22,6 +22,7 @@
 #include "can_rx_mgr.hpp"
 #include "can_tx_mgr.hpp"
 #include "dart_comm.hpp"
+#include "laser_comm.hpp"
 #include "referee.hpp"
 #include "uart_rx_mgr.hpp"
 #include "uart_tx_mgr.hpp"
@@ -34,9 +35,11 @@ namespace hw_rfr = hello_world::referee;
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
 dart::DartComm *CreateDartComm(void);
-hw_comm::CanRxMgr *CreatCan1RxMgr(void);
-hw_comm::CanTxMgr *CreatCan1TxMgr(void);
-hw_comm::UartRxMgr *CreatRcRxMgr(void);
-hw_comm::UartRxMgr *CreatRfrRxMgr(void);
-hw_comm::UartRxMgr *CreatNucRxMgr(void);
+dart::LaserComm *CreateLaserComm(void);
+hw_comm::CanRxMgr *CreateCan1RxMgr(void);
+hw_comm::CanTxMgr *CreateCan1TxMgr(void);
+hw_comm::UartRxMgr *CreateRcRxMgr(void);
+hw_comm::UartRxMgr *CreateRfrRxMgr(void);
+hw_comm::UartRxMgr *CreateNucRxMgr(void);
+hw_comm::UartRxMgr *CreateLaserRxMgr(void);
 #endif /* ENGINEER_CANOPY_INSTANCE_COMM_INS_HPP_ */

@@ -26,6 +26,7 @@
 #include "dart_comm.hpp"
 #include "fsm.hpp"
 #include "gpio.h"
+#include "laser_comm.hpp"
 #include "motor.hpp"
 #include "referee.hpp"
 #include "rfr_official_pkgs.hpp"
@@ -103,6 +104,7 @@ class MainFsm : public dart::Fsm
 {
    public:
     typedef dart::DartComm DartComm;
+    typedef dart::LaserComm LaserComm;
     typedef dart::MainCmd Cmd;
     typedef dart::BeltFsm BeltFsm;
     typedef dart::ScrewFsm ScrewFsm;
@@ -113,22 +115,25 @@ class MainFsm : public dart::Fsm
     typedef hw_rc::DT7 DT7;
     enum WorkingMode : uint8_t {
         kWorkingModeStandby,  ///< 待机模式
-        kWorkingModeShoot,    ///< 射击模式
+        kWorkingModeManual,   ///< 手动模式
+        kWorkingModeComp,     ///< 比赛模式
+        kWorkingModeTest,     ///< 测试模式
     };
     enum DartIdx : uint8_t {
-        kDataIdxDart1,
-        kDataIdxDart2,
-        kDataIdxDart3,
-        kDataIdxDart4,
-        kDataIdxDartNum,
+        kDartIdxDart1,
+        kDartIdxDart2,
+        kDartIdxDart3,
+        kDartIdxDart4,
+        kDartIdxDartNum,
     };
 
     enum WorkingStep : uint8_t {
         kWorkingStepReady,     ///< 准备状态
         kWorkingStepPulldown,  ///< 拉下状态
-        kWorkingStepPullup,    ///< 拉起状态
         kWorkingStepGrab,      ///< 抓取状态
+        kWorkingStepPullup,    ///< 拉起状态
         kWorkingStepShoot,     ///< 射击状态
+        kWorkingStepFinish,    ///< 完成状态
     };
 
     virtual std::string getWorkingModeStr() const
@@ -163,12 +168,15 @@ class MainFsm : public dart::Fsm
     void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg);
     void registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg);
     void registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin);
+    void registerLaserComm(LaserComm* laser_comm_ptr);
     void registerArmUart(UART_HandleTypeDef* huart);
 
    private:
     //*  数据更新和工作状态更新，由 update 函数调用 *//
     void updateData();
     void updateDartData();
+    void updateDartIdx();
+    void updateDartGrabData();
     void updateRfrData();
     void updateWorkState();
     void updateWorkingMode();
@@ -189,16 +197,19 @@ class MainFsm : public dart::Fsm
     // 发送通讯组件数据函数
 
     // 在update中更新的数据
-    Cmd cmd_, last_cmd_;                                                ///< 主要指令
-    bool is_laser_on_ = false;                                          ///< 激光是否开启
-    WorkingMode working_mode_ = WorkingMode::kWorkingModeStandby;       ///< 工作模式
-    WorkingMode last_working_mode_ = WorkingMode::kWorkingModeStandby;  ///< 上一次工作模式
-    WorkingStep working_step_ = kWorkingStepReady;                      ///< 工作步骤
-    uint32_t work_tick_ = 0;                                            ///< 记录模块的运行时间，单位为 ms 【reset 无效】
-    DartIdx dart_idx_ = kDataIdxDart1;                                  ///< 当前需要发射的飞镖id
-    DartIdx last_dart_idx_ = kDataIdxDart1;                             ///< 当前需要发射的飞镖id
-    uint8_t grab_step_ = 0;                                             ///< arm抓取工作步骤
-    bool is_grab_ = false;                                              ///< arm抓取是否完成
+    Cmd cmd_, last_cmd_;                                               ///< 主要指令
+    bool is_laser_on_ = false;                                         ///< 激光是否开启
+    WorkingMode working_mode_ = WorkingMode::kWorkingModeManual;       ///< 工作模式
+    WorkingMode last_working_mode_ = WorkingMode::kWorkingModeManual;  ///< 上一次工作模式
+    WorkingStep working_step_ = kWorkingStepReady;                     ///< 工作步骤
+    uint32_t work_tick_ = 0;                                           ///< 记录模块的运行时间，单位为 ms 【reset 无效】
+    DartIdx dart_idx_ = kDartIdxDartNum;                               ///< 当前需要发射的飞镖id
+    DartIdx last_dart_idx_ = kDartIdxDartNum;                          ///< 当前需要发射的飞镖i
+
+    // 状态
+    bool is_shoot_ = false;  ///< 是否射击
+    uint8_t grab_step_ = 0;  ///< arm抓取工作步骤
+    bool is_grab_ = false;   ///< arm抓取是否完成
 
     uint8_t rfr_tx_data_[255] = {0};  ///< 机器人交互数据包发送缓存
     size_t rfr_tx_data_len_ = 0;      ///< 机器人交互数据包发送缓存长度
@@ -222,6 +233,7 @@ class MainFsm : public dart::Fsm
 
     // 既发送又接收数据的组件指针
     DartComm* dart_comm_ptr_ = nullptr;
+    LaserComm* laser_comm_ptr_ = nullptr;
 };
 
 /* Exported variables --------------------------------------------------------*/

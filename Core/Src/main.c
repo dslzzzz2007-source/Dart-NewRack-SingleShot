@@ -104,6 +104,7 @@ int main(void)
   MX_UART7_Init();
   MX_TIM12_Init();
   MX_IWDG_Init();
+  MX_UART4_Init();
   /* USER CODE BEGIN 2 */
   MainTaskInit();
   /* USER CODE END 2 */

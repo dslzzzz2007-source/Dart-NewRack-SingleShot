@@ -139,6 +139,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltLhs = {
         .inte_anti_windup = hw_pid::InteAntiWindup(true, -1.0f, 1.0f),
         .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
         .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+
         .out_limit = hw_pid::OutLimit(true, -30.0f, 30.0f),
     },
     {

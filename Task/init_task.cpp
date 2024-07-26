@@ -28,7 +28,7 @@ MainFsm *main_fsm_ptr = nullptr;
 DT7 *rc_ptr = nullptr;
 CanTxMgr *can1_tx_mgr_ptr = nullptr;
 CanRxMgr *can1_rx_mgr_ptr = nullptr;
-UartRxMgr *rc_mgr_ptr = nullptr, *rfr_mgr_ptr = nullptr, *nuc_mgr_ptr = nullptr;
+UartRxMgr *rc_mgr_ptr = nullptr, *rfr_mgr_ptr = nullptr, *nuc_mgr_ptr = nullptr, *laser_mgr_ptr = nullptr;
 
 uint8_t rx_rc_buf[kRcRxBufLen] = {0};
 uint8_t rx_rfr_buffer[kRfrDmaRxMax] = {0};
@@ -43,6 +43,7 @@ static void RfrInit();
 static void DartCommInit();
 static void RcInit();
 static void NucInit();
+static void LaserInit();
 static void CommInit();
 /* Exported function prototypes ----------------------------------------------*/
 void InitTask(void)
@@ -69,12 +70,15 @@ static void PrivatePointerInit()
     belt_fsm_ptr = CreateBeltFsm();
     screw_fsm_ptr = CreateScrewFsm();
     shoot_fsm_ptr = CreateShootFsm();
+
+    // comm pointer
     rc_ptr = CreateRc();
-    can1_tx_mgr_ptr = CreatCan1TxMgr();
-    can1_rx_mgr_ptr = CreatCan1RxMgr();
-    rc_mgr_ptr = CreatRcRxMgr();
-    rfr_mgr_ptr = CreatRfrRxMgr();
-    nuc_mgr_ptr = CreatNucRxMgr();
+    can1_tx_mgr_ptr = CreateCan1TxMgr();
+    can1_rx_mgr_ptr = CreateCan1RxMgr();
+    rc_mgr_ptr = CreateRcRxMgr();
+    rfr_mgr_ptr = CreateRfrRxMgr();
+    nuc_mgr_ptr = CreateNucRxMgr();
+    laser_mgr_ptr = CreateLaserRxMgr();
 }
 
 static void MainFsmInit()
@@ -85,6 +89,7 @@ static void MainFsmInit()
     main_fsm_ptr->registerBuzzer(CreateBuzzer());
     main_fsm_ptr->registerRc(CreateRc());
     main_fsm_ptr->registerDartComm(CreateDartComm());
+    main_fsm_ptr->registerLaserComm(CreateLaserComm());
     main_fsm_ptr->registerBeltFsm(CreateBeltFsm());
     main_fsm_ptr->registerScrewFsm(CreateScrewFsm());
     main_fsm_ptr->registerShootFsm(CreateShootFsm());
@@ -152,6 +157,13 @@ static void NucInit()
     nuc_mgr_ptr->addReceiver(dart_comm_ptr);
     nuc_mgr_ptr->startReceive();
 }
+static void LaserInit()
+{
+    HW_ASSERT(laser_mgr_ptr != nullptr, "Laser pointer is nullptr", laser_mgr_ptr);
+
+    laser_mgr_ptr->addReceiver(CreateLaserComm());
+    laser_mgr_ptr->startReceive();
+}
 
 static void CommInit()
 {
@@ -161,6 +173,8 @@ static void CommInit()
     RfrInit();
     //* Nuc Init *//
     NucInit();
+    //* Laser Init *//
+    LaserInit();
 
     //* Can Init *//
     // CAN滤波器初始化+打开
