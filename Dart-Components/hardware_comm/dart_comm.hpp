@@ -59,7 +59,10 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     virtual void clearUpdateFlag(void) { is_update_ = false; };
     virtual void registerUpdateCallback(pUpdateCallback cb) {};
 
-    //* update data *//
+    //* get data *//
+    float getTargetYaw(void) const { return target_yaw_; }
+    float getTargetPitch(void) const { return target_pitch_; }
+    bool isGreenlightDetected(void) const { return is_greenlight_detected_; }
 
    private:
     const uint32_t kCanRxID = 0x301;

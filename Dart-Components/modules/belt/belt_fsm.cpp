@@ -202,7 +202,6 @@ void BeltFsm::updateWorkingMode()
     HW_ASSERT(is_init_finished_, "Arm is not initialized");
 
     last_work_mode_ = work_mode_;
-    // TODO: 此处关掉复位
 
     if (is_standby_) {
         work_mode_ = BeltWorkingMode::kBeltWorkingModeStandby;

@@ -17,6 +17,7 @@
 
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
+#include "compensation_configs.hpp"
 namespace dart
 {
 /* Private macro -------------------------------------------------------------*/
@@ -46,37 +47,106 @@ void MainFsm::updateData()
 }
 void MainFsm::updateDartData()
 {
+    updateDartIdx();
+    updateDartGrabData();
+}
+
+void MainFsm::updateDartGrabData()
+{
     static float grab_tick = 0;
     static const float kGradTick[6] = {1.6f, 0.7, 0.9, 0.6, 0.6, 0.7};
     if (last_dart_idx_ != dart_idx_) {
         grab_step_ = 0;
-        last_dart_idx_ = dart_idx_;
+        is_grab_ = false;
     }
 
-    if (is_grab_ || grab_step_ <= 5) {
+    if (working_step_ == kWorkingStepPulldown && grab_step_ <= 2) {
         grab_tick += kCtrlPeriod;
+        is_grab_ = false;
         if (grab_tick >= kGradTick[grab_step_])  // 0.5s
         {
             grab_step_++;
             grab_tick = 0;
         }
+    } else {
+        if (grab_step_ == 6) {
+            is_grab_ = true;
+        }
     }
 
-    // TODO: update dart_idx_(for test)
-    switch (rc_ptr_->rc_r_switch()) {
-        case hw_rc::SwitchState::kUp:
-            dart_idx_ = kDataIdxDart1;
+    if (working_step_ == kWorkingStepGrab && grab_step_ <= 5) {
+        grab_tick += kCtrlPeriod;
+        is_grab_ = false;
+        if (grab_tick >= kGradTick[grab_step_])  // 0.5s
+        {
+            grab_step_++;
+            grab_tick = 0;
+        }
+    } else {
+        if (grab_step_ == 6) {
+            is_grab_ = true;
+        }
+    }
+}
+
+void MainFsm::updateDartIdx()
+{
+    last_dart_idx_ = dart_idx_;
+    switch (working_mode_) {
+        case kWorkingModeManual:
+            // TODO: update dart_idx_(for test)
+            switch (rc_ptr_->rc_r_switch()) {
+                case hw_rc::SwitchState::kUp:
+                    is_shoot_ = true;
+                    switch (dart_idx_) {
+                        case kDartIdxDart1:
+                            if (working_step_ == kWorkingStepFinish) {
+                                dart_idx_ = kDartIdxDart2;
+                            }
+                            break;
+                        case kDartIdxDart2:
+                            dart_idx_ = kDartIdxDart2;
+                            break;
+                        default:
+                            dart_idx_ = kDartIdxDart1;
+                            break;
+                    }
+
+                    break;
+                case hw_rc::SwitchState::kMid:
+                    is_shoot_ = false;
+                    break;
+                case hw_rc::SwitchState::kDown:
+                    is_shoot_ = true;
+                    switch (dart_idx_) {
+                        case kDartIdxDart3:
+                            if (working_step_ == kWorkingStepFinish) {
+                                dart_idx_ = kDartIdxDart4;
+                            }
+                            break;
+                        case kDartIdxDart4:
+                            dart_idx_ = kDartIdxDart4;
+                            break;
+                        default:
+                            dart_idx_ = kDartIdxDart3;
+                            break;
+                    }
+                    break;
+                default:
+                    is_shoot_ = false;
+                    break;
+            }
             break;
-        case hw_rc::SwitchState::kMid:
-            dart_idx_ = kDataIdxDart2;
+
+        case kWorkingModeComp:
+
             break;
-        case hw_rc::SwitchState::kDown:
-            dart_idx_ = kDataIdxDart3;
-            break;
+
         default:
             break;
     }
 }
+
 void MainFsm::updateRfrData()
 {
 }
@@ -114,16 +184,17 @@ void MainFsm::updateWorkingMode()
     last_working_mode_ = working_mode_;
     switch (rc_ptr_->rc_l_switch()) {
         case hw_rc::SwitchState::kUp:
+            is_shoot_ = false;
             working_mode_ = WorkingMode::kWorkingModeStandby;
             break;
         case hw_rc::SwitchState::kMid:
-            working_mode_ = WorkingMode::kWorkingModeShoot;
+            working_mode_ = WorkingMode::kWorkingModeManual;
             break;
-
         case hw_rc::SwitchState::kDown:
-            working_mode_ = WorkingMode::kWorkingModeShoot;
+            working_mode_ = WorkingMode::kWorkingModeComp;
             break;
         default:
+            working_mode_ = WorkingMode::kWorkingModeManual;
             break;
     }
 }
@@ -135,24 +206,48 @@ void MainFsm::updateWorkingMode()
  */
 void MainFsm::updateWorkingStep()
 {
-    if (last_working_mode_ != working_mode_) {
+    static float shoot_cnt = 0;
+    if (last_dart_idx_ != dart_idx_) {
         working_step_ = kWorkingStepReady;
+        shoot_cnt = 0;
         return;
+    }
+    if (!is_shoot_) {
+        working_step_ = kWorkingStepReady;
     }
 
     switch (working_step_) {
         case kWorkingStepReady:
-            if (rc_ptr_->rc_r_switch() == hw_rc::SwitchState::kDown) {
+            is_grab_ = false;
+            shoot_cnt = 0;
+            if (is_shoot_) {
                 working_step_ = kWorkingStepPulldown;
             }
             break;
         case kWorkingStepPulldown:
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+                working_step_ = kWorkingStepGrab;
+            }
+            break;
+        case kWorkingStepGrab:
+            if (is_grab_) {
                 working_step_ = kWorkingStepPullup;
             }
             break;
+        case kWorkingStepPullup:
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+                working_step_ = kWorkingStepShoot;
+            }
+            break;
 
-        default:
+        case kWorkingStepShoot:
+            shoot_cnt += kCtrlPeriod;
+            if (shoot_cnt >= 1.0f) {
+                working_step_ = kWorkingStepFinish;
+            }
+            break;
+
+        case kWorkingStepFinish:
             break;
     }
 }
@@ -169,56 +264,72 @@ void MainFsm::genCmd()
     last_cmd_ = cmd_;
     is_laser_on_ = true;
 
-    belt_fsm_ptr_->setStandbyFlag(false);
-    screw_fsm_ptr_->setStandbyFlag(false);
-    shoot_fsm_ptr_->setStandbyFlag(false);
     switch (working_mode_) {
         case WorkingMode::kWorkingModeStandby:
             belt_fsm_ptr_->setStandbyFlag(true);
             screw_fsm_ptr_->setStandbyFlag(true);
             shoot_fsm_ptr_->setStandbyFlag(true);
             break;
-        case WorkingMode::kWorkingModeShoot:
-            break;
-
         default:
+            belt_fsm_ptr_->setStandbyFlag(false);
+            screw_fsm_ptr_->setStandbyFlag(false);
+            shoot_fsm_ptr_->setStandbyFlag(false);
             break;
     }
     genScrewCmd();
     genBeltCmd();
     genShootCmd();
-    // genArmCmd();
+    genArmCmd();
 }
 
 void MainFsm::genScrewCmd()
 {
     // TODO:测试预紧力效果
     static const float kRc2Height = 20.0 * kCtrlPeriod;
-
-    float rc_lh = rc_ptr_->rc_lh();
-    if (rc_lh < 0.1 && rc_lh > -0.1) {
-        rc_lh = 0.0;
+    float rc_lv = rc_ptr_->rc_lv();
+    if (rc_lv < 0.1 && rc_lv > -0.1) {
+        rc_lv = 0.0;
+    }
+    float rc_rh = rc_ptr_->rc_rh();
+    if (rc_rh < 0.1 && rc_rh > -0.1) {
+        rc_rh = 0.0;
     }
 
-    cmd_.screw_cmd.height += rc_lh * kRc2Height;
-    // switch (rc_ptr_->rc_r_switch()) {
-    //     case hw_rc::SwitchState::kMid:
-    //         cmd_.screw_cmd.yaw = 0.0;
-    //         break;
-    //     case hw_rc::SwitchState::kDown:
-    //         cmd_.screw_cmd.yaw = 0.0006;
-    //         break;
-    //     case hw_rc::SwitchState::kUp:
-    //         cmd_.screw_cmd.yaw = -0.0006;
-    //         break;
-    //     default:
-    //         break;
-    // }
+    switch (working_mode_) {
+        case WorkingMode::kWorkingModeManual:
+            cmd_.screw_cmd.height += rc_lv * kRc2Height;
+
+            if (rc_rh == 0) {
+                cmd_.screw_cmd.yaw = 0.0;
+            } else if (rc_rh > 0) {
+                cmd_.screw_cmd.yaw = 0.0006;
+            } else if (rc_rh < 0) {
+                cmd_.screw_cmd.yaw = -0.0006;
+            }
+            // // 开启自瞄
+            // cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
+
+            break;
+
+        default:
+            break;
+    }
+
+    // 皮筋疲劳补偿
+    if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
+        cmd_.screw_cmd.height -= kScerwHeightCompensation;
+    } else if (dart_idx_ == kDartIdxDart3 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
+        cmd_.screw_cmd.height -= kScerwHeightCompensation;
+    } else if (last_dart_idx_ == kDartIdxDart1 && dart_idx_ == kDartIdxDart2) {
+        cmd_.screw_cmd.height += kScerwHeightCompensation;
+    } else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4) {
+        cmd_.screw_cmd.height += kScerwHeightCompensation;
+    }
 }
 void MainFsm::genBeltCmd()
 {
     static const float kPullDownLength = -830.0f;
-    static const float kPullUpLength = -100.0f;
+    static const float kPullUpLength = -5.0f;
 
     switch (working_step_) {
         case kWorkingStepPulldown:
@@ -237,13 +348,11 @@ void MainFsm::genBeltCmd()
 
 void MainFsm::genShootCmd()
 {
-    switch (rc_ptr_->rc_l_switch()) {
-        case hw_rc::SwitchState::kMid:
+    switch (working_step_) {
+        case kWorkingStepShoot:
             cmd_.shoot_cmd.is_shoot = true;
             break;
-        case hw_rc::SwitchState::kDown:
-            cmd_.shoot_cmd.is_shoot = false;
-            break;
+
         default:
             cmd_.shoot_cmd.is_shoot = false;
             break;
@@ -252,12 +361,17 @@ void MainFsm::genShootCmd()
 void MainFsm::genArmCmd()
 {
     static uint8_t *move_buff = nullptr, *last_move_buff = nullptr;
-    if (dart_idx_ < kDataIdxDartNum && grab_step_ < 6) {
-        move_buff = (uint8_t*)GetMoveBuff(dart_idx_, grab_step_);
-    }
-    if (last_move_buff != move_buff) {
-        HAL_UART_Transmit(arm_huart, (uint8_t*)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 10);
-        last_move_buff = move_buff;
+
+    if (working_step_ == kWorkingStepGrab || working_step_ == kWorkingStepPulldown) {
+        if (dart_idx_ < kDartIdxDartNum && grab_step_ < 6) {
+            move_buff = (uint8_t *)GetMoveBuff(dart_idx_, grab_step_);
+        }
+        if (last_move_buff != move_buff) {
+            HAL_UART_Transmit(arm_huart, (uint8_t *)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 10);
+            last_move_buff = move_buff;
+        }
+    } else {
+        grab_step_ = 0;
     }
 }
 
@@ -347,65 +461,65 @@ void MainFsm::reset()
 
 #pragma region register functions
 
-void MainFsm::registerDartComm(DartComm* dart_comm_ptr)
+void MainFsm::registerDartComm(DartComm *dart_comm_ptr)
 {
     HW_ASSERT(dart_comm_ptr != nullptr, "DartComm pointer is nullptr");
     dart_comm_ptr_ = dart_comm_ptr;
 }
-void MainFsm::registerRfr(Rfr* rfr_ptr)
+void MainFsm::registerRfr(Rfr *rfr_ptr)
 {
     HW_ASSERT(rfr_ptr != nullptr, "Rfr pointer is nullptr");
     rfr_ptr_ = rfr_ptr;
 }
-void MainFsm::registerBuzzer(Buzzer* buzzer_ptr)
+void MainFsm::registerBuzzer(Buzzer *buzzer_ptr)
 {
     HW_ASSERT(buzzer_ptr != nullptr, "Buzzer pointer is nullptr");
     buzzer_ptr_ = buzzer_ptr;
 }
-void MainFsm::registerRc(DT7* rc_ptr)
+void MainFsm::registerRc(DT7 *rc_ptr)
 {
     HW_ASSERT(rc_ptr != nullptr, "RC pointer is nullptr");
     rc_ptr_ = rc_ptr;
 }
-void MainFsm::registerBeltFsm(BeltFsm* belt_fsm_ptr)
+void MainFsm::registerBeltFsm(BeltFsm *belt_fsm_ptr)
 {
     HW_ASSERT(belt_fsm_ptr != nullptr, "Belt FSM pointer is nullptr");
     belt_fsm_ptr_ = belt_fsm_ptr;
 }
 
-void MainFsm::registerScrewFsm(ScrewFsm* screw_fsm_ptr)
+void MainFsm::registerScrewFsm(ScrewFsm *screw_fsm_ptr)
 {
     HW_ASSERT(screw_fsm_ptr != nullptr, "Screw FSM pointer is nullptr");
     screw_fsm_ptr_ = screw_fsm_ptr;
 }
 
-void MainFsm::registerShootFsm(ShootFsm* shoot_fsm_ptr)
+void MainFsm::registerShootFsm(ShootFsm *shoot_fsm_ptr)
 {
     HW_ASSERT(shoot_fsm_ptr != nullptr, "Shoot FSM pointer is nullptr");
     shoot_fsm_ptr_ = shoot_fsm_ptr;
 }
-void MainFsm::registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage* team_dart_status_pkg)
+void MainFsm::registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage *team_dart_status_pkg)
 {
     HW_ASSERT(team_dart_status_pkg != nullptr, "TeamDartStatusPackage pointer is nullptr");
     team_dart_status_pkg_ = team_dart_status_pkg;
 }
-void MainFsm::registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg)
+void MainFsm::registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage *robot_dart_client_cmd_pkg)
 {
     HW_ASSERT(robot_dart_client_cmd_pkg != nullptr, "RobotDartClientCmdPackage pointer is nullptr");
     robot_dart_client_cmd_pkg_ = robot_dart_client_cmd_pkg;
 }
-void MainFsm::registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg)
+void MainFsm::registerCompStatusPkg(hw_rfr::CompStatusPackage *comp_status_pkg)
 {
     HW_ASSERT(comp_status_pkg != nullptr, "CompStatusPackage pointer is nullptr");
     comp_status_pkg_ = comp_status_pkg;
 }
-void MainFsm::registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin)
+void MainFsm::registerLaser(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
 {
     HW_ASSERT(GPIOx != nullptr, "GPIOx pointer is nullptr");
     laser_gpiox_ = GPIOx;
     laser_gpio_pin_ = GPIO_Pin;
 }
-void MainFsm::registerArmUart(UART_HandleTypeDef* huart)
+void MainFsm::registerArmUart(UART_HandleTypeDef *huart)
 {
     HW_ASSERT(huart != nullptr, "UART_HandleTypeDef pointer is nullptr");
     arm_huart = huart;

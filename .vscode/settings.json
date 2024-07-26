@@ -1,7 +1,14 @@
 {
     "files.associations": {
-        "cmath": "cpp",
+        "*.c": "c",
+        "bitset": "cpp",
+        "algorithm": "cpp",
+        "system_error": "cpp",
         "array": "cpp",
+        "tuple": "cpp",
+        "type_traits": "cpp",
+        "bayes_functions_f16.h": "c",
+        "cmath": "cpp",
         "atomic": "cpp",
         "bit": "cpp",
         "*.tcc": "cpp",
@@ -22,7 +29,6 @@
         "unordered_map": "cpp",
         "vector": "cpp",
         "exception": "cpp",
-        "algorithm": "cpp",
         "functional": "cpp",
         "iterator": "cpp",
         "memory": "cpp",
@@ -32,9 +38,6 @@
         "random": "cpp",
         "string": "cpp",
         "string_view": "cpp",
-        "system_error": "cpp",
-        "tuple": "cpp",
-        "type_traits": "cpp",
         "utility": "cpp",
         "initializer_list": "cpp",
         "iosfwd": "cpp",
@@ -47,6 +50,9 @@
         "typeinfo": "cpp",
         "stm32f4xx_it.h": "c",
         "referee.hpp": "c",
-        "rfr_official_pkgs.hpp": "c"
+        "rfr_official_pkgs.hpp": "c",
+        "iostream": "cpp",
+        "istream": "cpp",
+        "numbers": "cpp"
     }
 }
