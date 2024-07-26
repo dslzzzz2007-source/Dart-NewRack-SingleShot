@@ -26,6 +26,7 @@
 #include "dart_comm.hpp"
 #include "fsm.hpp"
 #include "gpio.h"
+#include "laser_comm.hpp"
 #include "motor.hpp"
 #include "referee.hpp"
 #include "rfr_official_pkgs.hpp"
@@ -103,6 +104,7 @@ class MainFsm : public dart::Fsm
 {
    public:
     typedef dart::DartComm DartComm;
+    typedef dart::LaserComm LaserComm;
     typedef dart::MainCmd Cmd;
     typedef dart::BeltFsm BeltFsm;
     typedef dart::ScrewFsm ScrewFsm;
@@ -166,6 +168,7 @@ class MainFsm : public dart::Fsm
     void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage* robot_dart_client_cmd_pkg);
     void registerCompStatusPkg(hw_rfr::CompStatusPackage* comp_status_pkg);
     void registerLaser(GPIO_TypeDef* GPIOx, uint16_t GPIO_Pin);
+    void registerLaserComm(LaserComm* laser_comm_ptr);
     void registerArmUart(UART_HandleTypeDef* huart);
 
    private:
@@ -230,6 +233,7 @@ class MainFsm : public dart::Fsm
 
     // 既发送又接收数据的组件指针
     DartComm* dart_comm_ptr_ = nullptr;
+    LaserComm* laser_comm_ptr_ = nullptr;
 };
 
 /* Exported variables --------------------------------------------------------*/

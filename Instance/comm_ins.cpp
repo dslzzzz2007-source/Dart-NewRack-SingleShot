@@ -21,11 +21,13 @@
 /* Private types -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 dart::DartComm *unique_dart_comm = nullptr;
+dart::LaserComm *unique_laser_comm = nullptr;
 hw_comm::CanTxMgr *unique_can1_tx_mgr = nullptr;
 hw_comm::CanRxMgr *unique_can1_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rc_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rfr_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_nuc_rx_mgr = nullptr;
+hw_comm::UartRxMgr *unique_laser_rx_mgr = nullptr;
 /* External variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
 dart::DartComm *CreateDartComm(void)
@@ -36,21 +38,29 @@ dart::DartComm *CreateDartComm(void)
     return unique_dart_comm;
 }
 
-hw_comm::CanRxMgr *CreatCan1RxMgr(void)
+dart::LaserComm *CreateLaserComm(void)
+{
+    if (unique_laser_comm == nullptr) {
+        unique_laser_comm = dart::LaserComm::getInstance();
+    }
+    return unique_laser_comm;
+}
+
+hw_comm::CanRxMgr *CreateCan1RxMgr(void)
 {
     if (unique_can1_rx_mgr == nullptr) {
         unique_can1_rx_mgr = new hw_comm::CanRxMgr(&hcan1, hw_comm::CanRxMgr::RxType::kFifo0);
     }
     return unique_can1_rx_mgr;
 }
-hw_comm::CanTxMgr *CreatCan1TxMgr(void)
+hw_comm::CanTxMgr *CreateCan1TxMgr(void)
 {
     if (unique_can1_tx_mgr == nullptr) {
         unique_can1_tx_mgr = new hw_comm::CanTxMgr(&hcan1);
     }
     return unique_can1_tx_mgr;
 }
-hw_comm::UartRxMgr *CreatRcRxMgr(void)
+hw_comm::UartRxMgr *CreateRcRxMgr(void)
 {
     if (unique_rc_rx_mgr == nullptr) {
         unique_rc_rx_mgr = new hw_comm::UartRxMgr(rc_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
@@ -58,7 +68,7 @@ hw_comm::UartRxMgr *CreatRcRxMgr(void)
     }
     return unique_rc_rx_mgr;
 }
-hw_comm::UartRxMgr *CreatRfrRxMgr(void)
+hw_comm::UartRxMgr *CreateRfrRxMgr(void)
 {
     if (unique_rfr_rx_mgr == nullptr) {
         unique_rfr_rx_mgr = new hw_comm::UartRxMgr(referee_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
@@ -66,12 +76,20 @@ hw_comm::UartRxMgr *CreatRfrRxMgr(void)
     }
     return unique_rfr_rx_mgr;
 }
-hw_comm::UartRxMgr *CreatNucRxMgr(void)
+hw_comm::UartRxMgr *CreateNucRxMgr(void)
 {
     if (unique_nuc_rx_mgr == nullptr) {
         unique_nuc_rx_mgr = new hw_comm::UartRxMgr(nuc_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
                                                    kNucRxMax, kNucRxMax);
     }
     return unique_nuc_rx_mgr;
+}
+hw_comm::UartRxMgr *CreateLaserRxMgr(void)
+{
+    if (unique_laser_rx_mgr == nullptr) {
+        unique_laser_rx_mgr = new hw_comm::UartRxMgr(laser_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
+                                                     kLaserRxMax, kLaserRxMax);
+    }
+    return unique_laser_rx_mgr;
 }
 /* Private function prototypes -----------------------------------------------*/

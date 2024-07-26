@@ -44,11 +44,11 @@ uint8_t tx_comm_buffer[8] = {0};         ///< 用于两板通信
  */
 void CommTask()
 {
-    CreatCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltLhs());
-    CreatCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltRhs());
-    CreatCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorScrew());
+    CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltLhs());
+    CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltRhs());
+    CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorScrew());
 
-    CreatCan1TxMgr()->startTransmit();
+    CreateCan1TxMgr()->startTransmit();
 }
 //* Can Rx Task */
 /**
@@ -61,7 +61,7 @@ void CommTask()
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef* hcan)
 {
     if (hcan == &hcan1) {
-        CreatCan1RxMgr()->rxFifoMsgPendingCallback(hcan);
+        CreateCan1RxMgr()->rxFifoMsgPendingCallback(hcan);
     }
 }
 
@@ -72,12 +72,17 @@ uint8_t test_custom_count = 0;
 #ifdef USE_UART_DMA
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef* huart, uint16_t Size)
 {
-    test_count++;
     if (huart == referee_uart_ptr) {
-        CreatRfrRxMgr()->rxEventCallback(huart, Size);
+        CreateRfrRxMgr()->rxEventCallback(huart, Size);
     } else if (huart == rc_uart_ptr) {
         HAL_IWDG_Refresh(&hiwdg);
-        CreatRcRxMgr()->rxEventCallback(huart, Size);
+        CreateRcRxMgr()->rxEventCallback(huart, Size);
+    } else if (huart == nuc_uart_ptr) {
+        test_count++;
+        CreateNucRxMgr()->rxEventCallback(huart, Size);
+    } else if (huart == laser_uart_ptr) {
+        test_count++;
+        CreateLaserRxMgr()->rxEventCallback(huart, Size);
     }
 }
 
@@ -85,9 +90,9 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef* huart, uint16_t Size)
 void HAL_UART_ErrorCallback(UART_HandleTypeDef* huart)
 {
     if (huart == rc_uart_ptr) {
-        CreatRcRxMgr()->errorCallback(huart);
+        CreateRcRxMgr()->errorCallback(huart);
     } else if (huart == referee_uart_ptr) {
-        CreatRfrRxMgr()->errorCallback(huart);
+        CreateRfrRxMgr()->errorCallback(huart);
     }
 }
 #else

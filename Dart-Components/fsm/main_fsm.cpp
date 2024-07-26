@@ -367,7 +367,7 @@ void MainFsm::genArmCmd()
             move_buff = (uint8_t *)GetMoveBuff(dart_idx_, grab_step_);
         }
         if (last_move_buff != move_buff) {
-            HAL_UART_Transmit(arm_huart, (uint8_t *)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 10);
+            HAL_UART_Transmit(arm_huart, (uint8_t *)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 50);
             last_move_buff = move_buff;
         }
     } else {
@@ -518,6 +518,11 @@ void MainFsm::registerLaser(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
     HW_ASSERT(GPIOx != nullptr, "GPIOx pointer is nullptr");
     laser_gpiox_ = GPIOx;
     laser_gpio_pin_ = GPIO_Pin;
+}
+void MainFsm::registerLaserComm(LaserComm *laser_comm_ptr)
+{
+    HW_ASSERT(laser_comm_ptr != nullptr, "laser comm pointer is nullptr");
+    laser_comm_ptr_ = laser_comm_ptr;
 }
 void MainFsm::registerArmUart(UART_HandleTypeDef *huart)
 {
