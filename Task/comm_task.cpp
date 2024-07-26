@@ -81,7 +81,6 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef* huart, uint16_t Size)
         test_count++;
         CreateNucRxMgr()->rxEventCallback(huart, Size);
     } else if (huart == laser_uart_ptr) {
-        test_count++;
         CreateLaserRxMgr()->rxEventCallback(huart, Size);
     }
 }
@@ -93,6 +92,10 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef* huart)
         CreateRcRxMgr()->errorCallback(huart);
     } else if (huart == referee_uart_ptr) {
         CreateRfrRxMgr()->errorCallback(huart);
+    } else if (huart == nuc_uart_ptr) {
+        CreateNucRxMgr()->errorCallback(huart);
+    } else if (huart == laser_uart_ptr) {
+        CreateLaserRxMgr()->errorCallback(huart);
     }
 }
 #else

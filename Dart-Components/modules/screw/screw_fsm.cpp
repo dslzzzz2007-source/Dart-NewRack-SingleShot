@@ -28,7 +28,7 @@ namespace dart
 
 void SteppingMotor::update()
 {
-    static const float kThreshold = 0.0002f;
+    static const float kThreshold = 0.0004f;
     is_at_pos_ = hello_world::IsInRange(target_angle_, -kThreshold, kThreshold);
 }
 
@@ -48,10 +48,10 @@ void SteppingMotor::ctrl()
     } else {
         if (target_angle_ > 0) {
             HAL_TIM_PWM_Start(htim_, tim_channel_);
-            HAL_GPIO_WritePin(GPIOx_, GPIO_Pin_, GPIO_PIN_SET);  // 正转
+            HAL_GPIO_WritePin(GPIOx_, GPIO_Pin_, GPIO_PIN_RESET);  // 正转
         } else if (target_angle_ < 0) {
             HAL_TIM_PWM_Start(htim_, tim_channel_);
-            HAL_GPIO_WritePin(GPIOx_, GPIO_Pin_, GPIO_PIN_RESET);  // 反转
+            HAL_GPIO_WritePin(GPIOx_, GPIO_Pin_, GPIO_PIN_SET);  // 反转
         } else {
             HAL_TIM_PWM_Stop(htim_, tim_channel_);
         }

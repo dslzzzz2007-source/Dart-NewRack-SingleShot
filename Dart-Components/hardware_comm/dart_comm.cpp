@@ -50,8 +50,8 @@ bool DartComm::decode(size_t len, const uint8_t* data)
         return false;
     }
     static const float kRaw2Angle = 12500.0;
-    target_yaw_ = (static_cast<float>((data[3] << 8) | data[4])) / kRaw2Angle;
-    target_pitch_ = (static_cast<float>((data[5] << 8) | data[6])) / kRaw2Angle;
+    target_yaw_ = static_cast<float>((static_cast<int16_t>((data[3] << 8) | data[4])) / kRaw2Angle);
+    target_pitch_ = static_cast<float>((static_cast<int16_t>((data[5] << 8) | data[6])) / kRaw2Angle);
     is_greenlight_detected_ = static_cast<bool>(data[7]);
 
     decode_success_cnt_++;

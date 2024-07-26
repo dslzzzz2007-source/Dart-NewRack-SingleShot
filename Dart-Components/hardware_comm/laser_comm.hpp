@@ -49,8 +49,8 @@ class LaserComm : public hw_comm::Transmitter, public hw_comm::Receiver
         return &laser_comm_ins;
     }
 
-    virtual uint32_t txId(void) const override { return kCanTxID; };
-    virtual uint32_t rxId(void) const override { return kCanRxID; };
+    virtual uint32_t txId(void) const override { return kTxID; };
+    virtual uint32_t rxId(void) const override { return kRxID; };
     virtual void txSuccessCb(void) override { encode_success_cnt_++; }
     virtual bool encode(size_t& len, uint8_t* data) override;
     virtual bool decode(size_t len, const uint8_t* data) override;
@@ -68,8 +68,8 @@ class LaserComm : public hw_comm::Transmitter, public hw_comm::Receiver
     bool isDoorOpen(void) const { return is_door_open_; }
 
    private:
-    const uint32_t kCanRxID = 0x301;
-    const uint32_t kCanTxID = 0x300;
+    const uint32_t kRxID = 0x0;
+    const uint32_t kTxID = 0x0;
     uint8_t low_working_mode_ = 0;
     size_t len_ = 8;
     uint8_t encode_fail_cnt_ = 0;

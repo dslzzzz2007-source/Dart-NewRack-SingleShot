@@ -299,15 +299,17 @@ void MainFsm::genScrewCmd()
         case WorkingMode::kWorkingModeManual:
             cmd_.screw_cmd.height += rc_lv * kRc2Height;
 
-            if (rc_rh == 0) {
-                cmd_.screw_cmd.yaw = 0.0;
-            } else if (rc_rh > 0) {
-                cmd_.screw_cmd.yaw = 0.0006;
-            } else if (rc_rh < 0) {
-                cmd_.screw_cmd.yaw = -0.0006;
+            // if (rc_rh == 0) {
+            //     cmd_.screw_cmd.yaw = 0.0;
+            // } else if (rc_rh > 0) {
+            //     cmd_.screw_cmd.yaw = 0.0006;
+            // } else if (rc_rh < 0) {
+            //     cmd_.screw_cmd.yaw = -0.0006;
+            // }
+            if (!dart_comm_ptr_->isOffline()) {
+                // 开启自瞄
+                cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
             }
-            // // 开启自瞄
-            // cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
 
             break;
 
