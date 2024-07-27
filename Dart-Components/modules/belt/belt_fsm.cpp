@@ -306,7 +306,7 @@ void BeltFsm::offlineCheck(void)
  */
 void BeltFsm::resetCheck(void)
 {
-    static const float kResetAngle[kMotorIdxNum] = {-0.02, 0};
+    static const float kResetAngle[kMotorIdxNum] = {0, 0};
     /* 首次进入清空数据 */
     if (last_work_mode_ != BeltWorkingMode::kBeltWorkingModeReset) {
         for (uint8_t i = 0; i < kMotorIdxNum; i++) {
@@ -315,31 +315,33 @@ void BeltFsm::resetCheck(void)
             reset_stuck_tick_[i] = 0;
         }
     }
-    // TODO:关掉复位
-    is_reset_finished_ = true;
-    for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-        motors_[i]->setAngleValue(0);
-    }
+    // // TODO:关掉复位
+    // is_reset_finished_ = true;
+    // for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+    //     motors_[i]->setAngleValue(0);
+    // }
 
     for (uint8_t i = 0; i < kMotorIdxNum; i++) {
         reset_handle_tick_[i]++;
     }
 
     for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-        // 使用速度判断
-        if (abs(motors_[i]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
-            reset_stuck_tick_[i]++;
-        } else {
-            // 连续堵转
-            reset_stuck_tick_[i] = 0;
-        }
+        if (!is_motor_reset_finished_[i]) {
+            // 使用速度判断
+            if (abs(motors_[i]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
+                reset_stuck_tick_[i]++;
+            } else {
+                // 连续堵转
+                reset_stuck_tick_[i] = 0;
+            }
 
-        if (reset_handle_tick_[i] > kResetMaxHandleTickThres_ ||
-            reset_stuck_tick_[i] > kResetStuckTickThres_) {
-            is_motor_reset_finished_[i] = true;
-            // 上复位
+            if (reset_handle_tick_[i] > kResetMaxHandleTickThres_ ||
+                reset_stuck_tick_[i] > kResetStuckTickThres_) {
+                is_motor_reset_finished_[i] = true;
+                // 上复位
 
-            motors_[i]->setAngleValue(kResetAngle[i]);
+                motors_[i]->setAngleValue(kResetAngle[i]);
+            }
         }
     }
     if (is_motor_reset_finished_[0] && is_motor_reset_finished_[1]) {
