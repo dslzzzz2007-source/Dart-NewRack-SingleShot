@@ -602,7 +602,7 @@ namespace dart
     }
     void MainFsm::genBeltCmd()
     {
-        static const float kPullDownLength = -600.0f;
+        static const float kPullDownLength = -832.0f;
         static const float kPullUpLength = -5.0f;
 
         switch (working_step_)
