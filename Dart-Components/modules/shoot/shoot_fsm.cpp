@@ -79,7 +79,8 @@ void ShootFsm::ctrl(void)
 
         case kShootWorkingModeStandby:
             // 待机模式下，电机不转
-            servos_[kServoIdxShoot]->disable();
+            // servos_[kServoIdxShoot]->disable();
+            servos_[kServoIdxShoot]->setAngle(kServoReadyAngle);
             break;
         default:
             servos_[kServoIdxShoot]->disable();

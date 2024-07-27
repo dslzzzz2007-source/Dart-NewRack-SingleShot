@@ -1,3 +1,11 @@
+/*
+ * @Author: distroyer of the world 3210101752@zju.edu.cn
+ * @Date: 2024-07-27 01:24:52
+ * @LastEditors: distroyer of the world 3210101752@zju.edu.cn
+ * @LastEditTime: 2024-07-28 01:50:14
+ * @FilePath: \Dart2024\Dart-Configs\compensation_configs.hpp
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 /**
  *******************************************************************************
  * @file      : compensation_configs.hpp
@@ -22,7 +30,7 @@
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 
-static const float kScerwHeightCompensation = 2.5f;
+static const float kScerwHeightCompensation = 3.0f;
 static const float kRandomCompensation = 2.5f;
 static const float kMove2YawLhs = 0.01183;
 static const float kMove2YawRhs = 0.01111;

@@ -15,7 +15,7 @@ yaw轴步进电机接线：en+和en—不接，dir-和pul-接a板的gnd，pul+�
 | L\R                     | up             | mid                         | down            |
 | ----------------------- | -------------- | --------------------------- | --------------- |
 | up                      | comp           | 三分钟（手动控制screw+yaw） | yaw follow 自瞄 |
-| mid                     | shoot one time |                             | standby         |
+| mid                     | shoot one time | standby                     |                 |
 | down(test arm,注意干涉) | arm1           | arm2                        | arm3            |
 
 
