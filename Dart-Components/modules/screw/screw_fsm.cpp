@@ -241,9 +241,9 @@ void ScrewFsm::updateIsAtPos(void)
 {
     static const float kAtPosThres_[1] = {1.0f};
 
-    is_at_pos_ = true;
-    if (abs(height_ - cmd_.height) > kAtPosThres_[0]) {
-        is_at_pos_ = false;
+    is_at_pos_ = false;
+    if (abs(height_ - cmd_.height) < kAtPosThres_[0] && stepping_motors_[kSteppingMotorIdxYaw]->isAtPos()) {
+        is_at_pos_ = true;
     }
 }
 

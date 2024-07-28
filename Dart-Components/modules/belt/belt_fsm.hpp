@@ -200,10 +200,10 @@ class BeltFsm : public dart::Fsm
 
     //* 堵转相关 */
     /* 堵转电流阈值 */
-    float kStuckCurrThres_[kMotorIdxNum] = {20.0, 20.0};
+    float kStuckCurrThres_[kMotorIdxNum] = {30.0, 30.0};
     float kStuckTickThres_ = 50;  ///< 堵转检测阈值
     uint16_t stuck_tick_[kMotorIdxNum] = {0};
-
+    
     //* 状态 *//
     Cmd cmd_, last_cmd_;
     bool is_init_finished_ = false;   ///< 初始化完成

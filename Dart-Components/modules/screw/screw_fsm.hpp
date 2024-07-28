@@ -120,7 +120,10 @@ class SteppingMotor
     {
         target_angle_ = angle;
     }
-
+    bool isAtPos()
+    {
+        return is_at_pos_;
+    }
     //* 控制函数 *//
     void ctrl();
 
