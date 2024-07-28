@@ -582,7 +582,7 @@ namespace dart
     }
     void MainFsm::genBeltCmd()
     {
-        static const float kPullDownLength = -600.0f;
+        static const float kPullDownLength = -832.0f;
         static const float kPullUpLength = -5.0f;
 
         switch (working_step_)
@@ -626,19 +626,6 @@ namespace dart
         {
             HAL_UART_Transmit(arm_huart, (uint8_t *)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 50);
             last_move_buff = move_buff;
-        }
-
-        switch (working_mode_)
-        {
-        case WorkingMode::kWorkingModeComp:
-
-            break;
-        case WorkingMode::kWorkingModeArmTest:
-            // TODO: add arm test mode
-            break;
-
-        default:
-            break;
         }
     }
 
