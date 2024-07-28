@@ -181,7 +181,6 @@ class MainFsm : public dart::Fsm
     void updateData();
     void updateDartData();
     void updateIsShoot();
-    bool rcInner();
     void updateDartIdx();
     void updateDartGrabData();
     void updateRfrData();
@@ -196,6 +195,11 @@ class MainFsm : public dart::Fsm
     void genArmCmd();
 
     //* 手动控制 *//
+
+    //* 状态设置 *//
+    bool rcInner();
+    bool autoShoot();
+
     // 各工作状态任务执行函数
     void runOnDead();
     void runOnResurrection();
@@ -215,9 +219,9 @@ class MainFsm : public dart::Fsm
     DartIdx last_dart_idx_ = kDartIdxDartNum;                          ///< 当前需要发射的飞镖i
 
     // 状态
-    bool is_shoot_ = false;  ///< 是否射击
-    uint8_t grab_step_ = 0;  ///< arm抓取工作步骤
-    bool is_grab_ = false;   ///< arm抓取是否完成
+    bool is_shoot_ = false;     ///< 是否射击
+    uint8_t grab_step_ = 0;     ///< arm抓取工作步骤
+    bool is_grab_ = false;      ///< arm抓取是否完成
     bool is_auto_aim_ = false;  ///< 是否自瞄
 
     uint8_t rfr_tx_data_[255] = {0};  ///< 机器人交互数据包发送缓存

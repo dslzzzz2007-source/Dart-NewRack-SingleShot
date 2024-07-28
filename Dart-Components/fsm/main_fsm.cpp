@@ -176,6 +176,12 @@ void MainFsm::updateDartIdx()
     }
 }
 
+/**
+ * @brief       更新is_shoot_ and is_auto_aim_
+ * @arg         None
+ * @retval       None
+ * @note        None
+ */
 void MainFsm::updateIsShoot()
 {
     static float shoot_cnt = 0;
@@ -183,9 +189,13 @@ void MainFsm::updateIsShoot()
 
     switch (working_mode_) {
         case kWorkingModeComp:
-
-            // 手动内八发射
-            if (rcInner()) {
+            /**
+             * @brief       手动内八发射
+             * @arg         None
+             * @retval       None
+             * @note       人手动开始后不会会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
+             */
+            if (rcInner() || autoShoot()) {
                 shoot_cnt += kCtrlPeriod;
                 auto_aim_cnt += kCtrlPeriod;
             } else {
@@ -193,12 +203,12 @@ void MainFsm::updateIsShoot()
                 auto_aim_cnt = 0;
             }
 
-            // 0.5s开启自瞄
-            if (auto_aim_cnt > 0.5f) {
+            // 0.2s开启自瞄
+            if (auto_aim_cnt > 0.2f) {
                 is_auto_aim_ = true;
             }
-            // 1.5s发射
-            if (shoot_cnt > 1.5f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) {
+            // 1.0s发射
+            if (shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) {
                 is_shoot_ = true;
             }
 
@@ -224,7 +234,33 @@ void MainFsm::updateIsShoot()
 bool MainFsm::rcInner()
 {
     const float kRcThreshold = 0.8;
-    return ((rc_ptr_->rc_lh() > kRcThreshold) && (rc_ptr_->rc_lv() < -kRcThreshold) && (rc_ptr_->rc_rh() < -kRcThreshold) && (rc_ptr_->rc_rv() < -kRcThreshold));
+    return ((rc_ptr_->rc_lh() > kRcThreshold) && (rc_ptr_->rc_lv() < -kRcThreshold) &&
+            (rc_ptr_->rc_rh() < -kRcThreshold) && (rc_ptr_->rc_rv() < -kRcThreshold));
+}
+
+/**
+ * @brief       比赛模式下自动发射判断
+ * @arg         None
+ * @retval       None
+ * @note        None
+ */
+bool MainFsm::autoShoot()
+{
+    static bool shoot_flag = false;                                 ///< 是否auto发射
+    static bool is_auto_shoot = false, last_is_auto_shoot = false;  ///< 是否满足自动射击条件
+
+    is_auto_shoot = ((comp_status_pkg_->getData().game_progress == hw_rfr::kCompStageOngoing) &&
+                     (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
+
+    if (is_auto_shoot && !last_is_auto_shoot) {
+        shoot_flag = true;
+    } else if (!is_auto_shoot) {
+        shoot_flag = false;
+    }
+
+    last_is_auto_shoot = is_auto_shoot;
+
+    return shoot_flag;
 }
 
 void MainFsm::updateRfrData()
