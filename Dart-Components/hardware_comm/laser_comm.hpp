@@ -64,7 +64,6 @@ class LaserComm : public hw_comm::Transmitter, public hw_comm::Receiver
     void updateDoorStatus();
 
     //* get data *//
-    bool isGreenlightDetected(void) const { return is_greenlight_detected_; }
     bool isDoorOpen(void) const { return is_door_open_; }
 
    private:
@@ -77,7 +76,6 @@ class LaserComm : public hw_comm::Transmitter, public hw_comm::Receiver
     uint8_t decode_fail_cnt_ = 0;
     uint8_t decode_success_cnt_ = 0;
     OfflineChecker oc_;
-    bool is_greenlight_detected_ = false;
     bool is_update_ = false;
     bool is_door_open_ = false;
     uint16_t dist_ = 0;  ///< 距离函数

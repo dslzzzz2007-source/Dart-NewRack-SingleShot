@@ -12,11 +12,11 @@ yaw轴步进电机接线：en+和en—不接，dir-和pul-接a板的gnd，pul+�
 
 # 2024国赛飞镖架电控代码
 
-| L\R                     | up             | mid                         | down            |
-| ----------------------- | -------------- | --------------------------- | --------------- |
-| up                      | comp           | 三分钟（手动控制screw+yaw） | yaw follow 自瞄 |
-| mid                     | shoot one time | standby                     |                 |
-| down(test arm,注意干涉) | arm1           | arm2                        | arm3            |
+| L\R                    | up             | mid                         | down            |
+| ---------------------- | -------------- | --------------------------- | --------------- |
+| up                     | comp           | 三分钟（手动控制screw+yaw） | yaw follow 自瞄 |
+| mid(test arm,注意干涉) | arm1           | arm2                        | arm3            |
+| down                   | shoot one time |                             | standby         |
 
 
 
@@ -24,3 +24,4 @@ yaw轴步进电机接线：en+和en—不接，dir-和pul-接a板的gnd，pul+�
 
   > update
 
+- 比赛判断发射：（比赛开始（读裁判系统）&& （激光测距 || 内八 || 检测到基地绿灯）） || 内八

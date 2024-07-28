@@ -53,6 +53,7 @@ bool LaserComm::decode(size_t len, const uint8_t* data)
     amp_ = static_cast<uint16_t>((data[5] << 8) | data[4]);
     temp_ = static_cast<uint16_t>((data[7] << 8) | data[6]);
 
+    updateDoorStatus();
     decode_success_cnt_++;
 
     oc_.update();
