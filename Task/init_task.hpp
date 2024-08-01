@@ -27,9 +27,9 @@
 #include "referee_ins.hpp"
 #include "tim.h"
 
+using dart::BeltFsm;
 using dart::DartComm;
 using dart::MainFsm;
-using dart::BeltFsm;
 using dart::ScrewFsm;
 using dart::ShootFsm;
 using hw_buzzer::Buzzer;
@@ -44,7 +44,7 @@ using hw_rfr::Referee;
 
 /* Private macro -------------------------------------------------------------*/
 /* Private constants ---------------------------------------------------------*/
-const uint8_t kRcRxBufLen = hw_rc::kRcRxDataLen;
+const uint8_t kRcRxBufLen = hw_rc::DT7::kRcRxDataLen_;
 /* Private types -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 /* External variables --------------------------------------------------------*/

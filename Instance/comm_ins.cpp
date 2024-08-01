@@ -64,7 +64,7 @@ hw_comm::UartRxMgr *CreateRcRxMgr(void)
 {
     if (unique_rc_rx_mgr == nullptr) {
         unique_rc_rx_mgr = new hw_comm::UartRxMgr(rc_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
-                                                  hw_rc::kRcRxDataLen + 1, hw_rc::kRcRxDataLen);
+                                                  hw_rc::DT7::kRcRxDataLen_ + 1, hw_rc::DT7::kRcRxDataLen_);
     }
     return unique_rc_rx_mgr;
 }

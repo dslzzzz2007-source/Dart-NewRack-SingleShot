@@ -27,7 +27,6 @@ namespace hw_rfr = hello_world::referee;
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
-HW_COMPONENTS_DEVICES_REFEREE_PKG_RFR_ID_HPP_
 hw_rfr::Referee* CreateReferee(void);
 hw_rfr::TeamDartStatusPackage* CreateTeamDartStatusPackage(void);
 hw_rfr::RobotDartClientCmdPackage* CreateRobotDartClientCmdPackage(void);
