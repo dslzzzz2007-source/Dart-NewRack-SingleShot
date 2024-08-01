@@ -77,6 +77,7 @@ void MainFsm::updateDartGrabData()
                     is_grab_ = true;
                 }
             }
+
             if (working_step_ == kWorkingStepGrab && grab_step_ <= 5) {
                 grab_tick += kCtrlPeriod;
                 is_grab_ = false;
@@ -418,6 +419,7 @@ void MainFsm::updateWorkingStep()
 
         case kWorkingStepShoot:
             shoot_cnt += kCtrlPeriod;
+            // 等待1.0s后完成射击
             if (shoot_cnt >= 1.0f) {
                 working_step_ = kWorkingStepFinish;
             }
@@ -459,9 +461,9 @@ void MainFsm::genCmd()
 
 void MainFsm::genScrewCmd()
 {
-    static float kScrewZero = 0;  ///< 记录当前为零点
-    static float kYawOffset = 0;  ///< 第一发之前记录的自瞄回传yaw值
-    static bool is_calibration = false;
+    static float kScrewZero = 0;         ///< 记录当前为零点
+    static float kYawOffset[2] = {0};    ///< 记录第一发的自瞄回传yaw值
+    static bool is_calibration = false;  ///< 是否已标定
     static bool is_shoot_first_time = false;
     static bool is_shoot_second_time = false;
 
@@ -486,29 +488,43 @@ void MainFsm::genScrewCmd()
             break;
 
         case WorkingMode::kWorkingModeComp:
-
+            // 首次进入comp模式，进行标定
             if (last_working_mode_ != kWorkingModeComp) {
                 kScrewZero = cmd_.screw_cmd.height;  ///< 记录当前为零点
                 is_shoot_first_time = false;
                 is_shoot_second_time = false;
                 is_calibration = true;
             }
+            //
+            if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time) {
+                kYawOffset[0] = dart_comm_ptr_->getTargetYaw();
+                if (kYawOffset[0] > 0) {
+                    cmd_.screw_cmd.height = kYawOffset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                } else if (kYawOffset[0] < 0) {
+                    cmd_.screw_cmd.height = kYawOffset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                }
 
-            if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && !is_shoot_first_time) {
-                cmd_.screw_cmd.height = dart_comm_ptr_->getTargetYaw() / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                kYawOffset = dart_comm_ptr_->getTargetYaw();
                 is_shoot_first_time = true;
             }
 
             if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time) {
-                static float yaw_diff = dart_comm_ptr_->getTargetYaw() - kYawOffset;
-                cmd_.screw_cmd.height = yaw_diff / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                kYawOffset[1] = dart_comm_ptr_->getTargetYaw() - kYawOffset[0];
+                if (kYawOffset[1] > 0) {
+                    cmd_.screw_cmd.height = kYawOffset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                } else if (kYawOffset[1] < 0) {
+                    cmd_.screw_cmd.height = kYawOffset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                }
+
                 is_shoot_second_time = true;
             }
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
                 cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
             }
+
+            // // TODO: 梯度测试 1.0
+            // static const float kGrad = 1.0f;
+            // cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
 
             // 皮筋疲劳补偿
             if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
@@ -520,10 +536,6 @@ void MainFsm::genScrewCmd()
             } else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4) {
                 cmd_.screw_cmd.height += kScerwHeightCompensation;
             }
-            break;
-
-        case WorkingMode::kWorkingModeArmTest:
-
             break;
 
         default:

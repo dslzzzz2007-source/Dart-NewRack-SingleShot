@@ -30,10 +30,10 @@
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 
-static const float kScerwHeightCompensation = 3.0f;
-static const float kRandomCompensation = 2.5f;
-static const float kMove2YawLhs = 0.01183;
-static const float kMove2YawRhs = 0.01111;
+static const float kScerwHeightCompensation = 3.0f;  ///< 皮筋疲劳补偿
+static const float kRandomCompensation = 2.5f;       ///< 随机靶补偿
+static const float kMove2YawLhs = 0.01183;           ///< 随机靶移动到左边yaw的偏差值
+static const float kMove2YawRhs = 0.01111;           ///< 随机靶移动到右边yaw的偏差值
 
 /* Exported function prototypes ----------------------------------------------*/
 
