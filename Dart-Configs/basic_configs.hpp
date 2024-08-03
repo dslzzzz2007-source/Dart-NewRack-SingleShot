@@ -25,7 +25,8 @@
 
 /* Exported macro ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
-static const float kCtrlPeriod = 0.002f;  ///< 控制周期，单位 s;
+static const float kCtrlPeriod = 0.002f;     ///< 控制周期，单位 s;
+static const float kCtrlPeriodTim2 = 0.05f;  ///< 控制周期，单位 s;
 
 static const uint32_t kMotorOfflineTickThres = 50;   ///< 电机离线检测阈值，单位 ms
 static const uint32_t kRfrOfflineTickThres = 1000;   ///< 裁判系统离线检测阈值，单位 ms

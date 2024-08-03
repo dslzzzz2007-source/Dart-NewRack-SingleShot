@@ -17,8 +17,6 @@
 
 #include <cstdlib>
 
-#include "OLEDDisplay.hpp"
-
 /* External variables --------------------------------------------------------*/
 Buzzer *buzzer_ptr = nullptr;
 Referee *referee_ptr = nullptr;
@@ -57,10 +55,11 @@ void InitTask(void)
     ScrewFsmInit();
     ShootFsmInit();
 
+    OledDispInit();
     CommInit();
     // 开启定时器，500hz
     HAL_TIM_Base_Start_IT(&htim5);
-    HAL_TIM_Base_Start(&htim2);
+    HAL_TIM_Base_Start_IT(&htim2);
 }
 
 static void PrivatePointerInit()

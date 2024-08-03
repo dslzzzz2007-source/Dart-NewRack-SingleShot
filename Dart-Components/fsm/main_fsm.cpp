@@ -18,6 +18,7 @@
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
 #include "compensation_configs.hpp"
+#include "oled_disp.hpp"
 namespace dart
 {
 /* Private macro -------------------------------------------------------------*/
@@ -181,7 +182,6 @@ void MainFsm::updateDartIdx()
             break;
     }
 }
-
 /**
  * @brief       更新is_shoot_ and is_auto_aim_
  * @arg         None
@@ -360,6 +360,7 @@ void MainFsm::updateWorkingMode()
                     working_mode_ = WorkingMode::kWorkingModeArmTest;
                     break;
                 case hw_rc::SwitchState::kDown:
+                    working_mode_ = WorkingMode::kWorkingModeArmTest;
                     break;
                 case hw_rc::SwitchState::kErr:
                     working_mode_ = WorkingMode::kWorkingModeStandby;

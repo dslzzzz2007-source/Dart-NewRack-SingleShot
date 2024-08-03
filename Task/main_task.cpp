@@ -47,5 +47,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
         // 500hz
         main_task_run_count++;
         MainTask();
+    } else if (htim == &htim2) {
+        OledDisp();
     }
 }

@@ -25,7 +25,7 @@
 #define DART_CONFIGS_COMPENSATION_CONFIGS_HPP_
 
 #ifndef USEGRAD
-#define USEGRAD 1
+#define USEGRAD 0
 #endif  // !USEGRAD
 
 /* Includes ------------------------------------------------------------------*/

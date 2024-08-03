@@ -23,6 +23,7 @@
 #include "fsm_ins.hpp"
 #include "motor_configs.hpp"
 #include "motor_ins.hpp"
+#include "oled_disp.hpp"
 #include "rc_ins.hpp"
 #include "referee_ins.hpp"
 #include "tim.h"
