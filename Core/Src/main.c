@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "adc.h"
 #include "can.h"
 #include "dma.h"
 #include "iwdg.h"
@@ -105,6 +106,8 @@ int main(void)
   MX_TIM12_Init();
   MX_IWDG_Init();
   MX_UART4_Init();
+  MX_ADC1_Init();
+  MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   MainTaskInit();
   /* USER CODE END 2 */
