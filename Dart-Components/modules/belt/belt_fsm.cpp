@@ -328,7 +328,7 @@ void BeltFsm::resetCheck(void)
     for (uint8_t i = 0; i < kMotorIdxNum; i++) {
         if (!is_motor_reset_finished_[i]) {
             // 使用速度判断
-            if (abs(motors_[i]->vel()) < abs(kResetSpd_ * kResetStuckSpdPctThres_)) {
+            if (fabsf(motors_[i]->vel()) < fabsf(kResetSpd_ * kResetStuckSpdPctThres_)) {
                 reset_stuck_tick_[i]++;
             } else {
                 // 连续堵转

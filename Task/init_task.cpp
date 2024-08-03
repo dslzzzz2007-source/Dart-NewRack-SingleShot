@@ -57,8 +57,6 @@ void InitTask(void)
     ScrewFsmInit();
     ShootFsmInit();
 
-    OLEDDisplayInit();
-
     CommInit();
     // 开启定时器，500hz
     HAL_TIM_Base_Start_IT(&htim5);

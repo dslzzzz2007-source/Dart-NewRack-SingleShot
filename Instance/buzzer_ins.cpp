@@ -20,76 +20,75 @@
 
 /* Private macro -------------------------------------------------------------*/
 /* Private constants ---------------------------------------------------------*/
-// 小白船，3/4拍，共16音节，48拍，384音符
 static const hw_buzzer::TuneListInfo startup_music = {
-    .intensity_scale = 0.1f,
-    .tune_duration = 60,
+
+    .intensity_scale = 1.0f,
+    .tune_duration = 80,
     .list = {
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5,
-
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
-
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
-
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4,
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4,
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneRst,
-
-        hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4,
-        hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4,
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
-
-        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
-        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
-
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
         hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst,
         hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
 
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
 
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
+        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneC5, hw_buzzer::kTuneRst, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
 
-        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
-        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
 
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4,
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4,
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneC5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
 
-        hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4,
-        hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4, hw_buzzer::kTuneA4,
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneG5, hw_buzzer::kTuneRst, hw_buzzer::kTuneG5, hw_buzzer::kTuneRst, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5,
 
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4,
-        hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4, hw_buzzer::kTuneG4,
-        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
+        hw_buzzer::kTuneB5F, hw_buzzer::kTuneB5F, hw_buzzer::kTuneB5F, hw_buzzer::kTuneRst, hw_buzzer::kTuneB5F, hw_buzzer::kTuneRst, hw_buzzer::kTuneB5F, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
 
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
+        hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5,
+        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5,
 
-        hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5, hw_buzzer::kTuneC5,
-        hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst,
-        hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneRst, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneC5S, hw_buzzer::kTuneC5S, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5,
+        hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5,
+        hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
+
+        hw_buzzer::kTuneA6, hw_buzzer::kTuneF6, hw_buzzer::kTuneD6, hw_buzzer::kTuneA5, hw_buzzer::kTuneF5, hw_buzzer::kTuneD5, hw_buzzer::kTuneA4, hw_buzzer::kTuneF4,
+        hw_buzzer::kTuneD4, hw_buzzer::kTuneA3, hw_buzzer::kTuneF3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneF3, hw_buzzer::kTuneA3,
+        hw_buzzer::kTuneD4, hw_buzzer::kTuneF4, hw_buzzer::kTuneA4, hw_buzzer::kTuneD5, hw_buzzer::kTuneF5, hw_buzzer::kTuneA5, hw_buzzer::kTuneD6, hw_buzzer::kTuneF6,
+
+        hw_buzzer::kTuneB6F, hw_buzzer::kTuneF6, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneF5, hw_buzzer::kTuneD5, hw_buzzer::kTuneB4F, hw_buzzer::kTuneF4,
+        hw_buzzer::kTuneD4, hw_buzzer::kTuneB3F, hw_buzzer::kTuneF3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneF3, hw_buzzer::kTuneB3F,
+        hw_buzzer::kTuneD4, hw_buzzer::kTuneF4, hw_buzzer::kTuneB4F, hw_buzzer::kTuneD5, hw_buzzer::kTuneF5, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneF6,
+
+        hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst, hw_buzzer::kTuneD5, hw_buzzer::kTuneRst,
+        hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneE5, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneF5,
+        hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneF5, hw_buzzer::kTuneRst, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5, hw_buzzer::kTuneG5,
+
+        hw_buzzer::kTuneA5, hw_buzzer::kTuneRst, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneA5, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6,
+        hw_buzzer::kTuneC6S, hw_buzzer::kTuneC6S, hw_buzzer::kTuneC6S, hw_buzzer::kTuneC6S, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6,
+        hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6, hw_buzzer::kTuneD6,
+
+        hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F,
+        hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F, hw_buzzer::kTuneD6, hw_buzzer::kTuneB5F,
+        hw_buzzer::kTuneD6, hw_buzzer::kTuneA6, hw_buzzer::kTuneD6, hw_buzzer::kTuneA5, hw_buzzer::kTuneD5, hw_buzzer::kTuneA4, hw_buzzer::kTuneD4, hw_buzzer::kTuneA3,
+
+        hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3,
+        hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3,
+        hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3, hw_buzzer::kTuneD3,
 
         hw_buzzer::kTuneEnd}};
+
 /* Private types -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 static hw_buzzer::Buzzer* unique_buzzer_ptr = nullptr;

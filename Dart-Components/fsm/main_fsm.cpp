@@ -327,6 +327,7 @@ void MainFsm::updateWorkingMode()
                     working_mode_ = WorkingMode::kWorkingModeArmTest;
                     break;
                 case hw_rc::SwitchState::kDown:
+                    working_mode_ = WorkingMode::kWorkingModeArmTest;
                     break;
                 case hw_rc::SwitchState::kErr:
                     working_mode_ = WorkingMode::kWorkingModeStandby;
@@ -665,8 +666,6 @@ void MainFsm::runOnWorking()
     } else {
         HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_RESET);
     }
-    OLED_ReadButton();
-    OLEDDisplay();
 }
 
 #pragma endregion
