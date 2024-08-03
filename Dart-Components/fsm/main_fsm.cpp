@@ -18,6 +18,7 @@
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
 #include "compensation_configs.hpp"
+
 namespace dart
 {
 /* Private macro -------------------------------------------------------------*/
@@ -522,9 +523,11 @@ void MainFsm::genScrewCmd()
                 cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
             }
 
-            // // TODO: 梯度测试 1.0
-            // static const float kGrad = 1.0f;
-            // cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
+            if (USEGRAD) {
+                // TODO: 梯度测试 1.0
+                static const float kGrad = 1.0f;
+                cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
+            }
 
             // 皮筋疲劳补偿
             if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {

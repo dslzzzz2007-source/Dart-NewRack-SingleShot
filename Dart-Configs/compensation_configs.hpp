@@ -24,6 +24,10 @@
 #ifndef DART_CONFIGS_COMPENSATION_CONFIGS_HPP_
 #define DART_CONFIGS_COMPENSATION_CONFIGS_HPP_
 
+#ifndef USEGRAD
+#define USEGRAD 1
+#endif  // !USEGRAD
+
 /* Includes ------------------------------------------------------------------*/
 /* Exported macro ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
