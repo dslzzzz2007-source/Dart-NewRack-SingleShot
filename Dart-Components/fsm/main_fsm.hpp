@@ -220,6 +220,7 @@ class MainFsm : public dart::Fsm
 
     // 状态
     bool is_shoot_ = false;     ///< 是否射击
+        bool is_all_shoot = false;  ///< 是否全部射击
     uint8_t grab_step_ = 0;     ///< arm抓取工作步骤
     bool is_grab_ = false;      ///< arm抓取是否完成
     bool is_auto_aim_ = false;  ///< 是否自瞄

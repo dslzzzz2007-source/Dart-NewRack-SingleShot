@@ -15,11 +15,9 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main_fsm.hpp"
 
-#include "OLEDDisplay.hpp"
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
 #include "compensation_configs.hpp"
-
 namespace dart
 {
 /* Private macro -------------------------------------------------------------*/
@@ -44,6 +42,7 @@ void MainFsm::update()
 void MainFsm::updateData()
 {
     work_tick_ = getCurrentTickMs();
+    laser_comm_ptr_->isOffline();
     updateIsShoot();
     updateDartData();
     updateRfrData();
@@ -149,8 +148,12 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart4:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart1;
+                            is_all_shoot = true;
                             is_shoot_ = false;
                         }
+                        break;
+                    case kDartIdxDartNum:
+                        is_shoot_ = false;
                         break;
                     default:
                         dart_idx_ = kDartIdxDart1;
@@ -192,6 +195,10 @@ void MainFsm::updateIsShoot()
 
     switch (working_mode_) {
         case kWorkingModeComp:
+            if (last_working_mode_ != kWorkingModeComp) {
+                is_all_shoot = false;
+            }
+
             /**
              * @brief       手动内八发射
              * @arg         None
@@ -213,6 +220,9 @@ void MainFsm::updateIsShoot()
             // 1.0s发射
             if (shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) {
                 is_shoot_ = true;
+            }
+            if (is_all_shoot) {
+                is_shoot_ = false;
             }
 
             break;
@@ -251,6 +261,12 @@ bool MainFsm::autoShoot()
 {
     static bool shoot_flag = false;                                 ///< 是否auto发射
     static bool is_auto_shoot = false, last_is_auto_shoot = false;  ///< 是否满足自动射击条件
+    static bool is_first_shoot = false;
+    const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
+    const float kSecondWaitTime = 90.0 - kWaitTime;  ///< 第一二发镖发射70s后才开始进行检测
+    static float shoot_wait;                         ///< 比赛开始后的等待时间
+
+    last_is_auto_shoot = is_auto_shoot;
 
     is_auto_shoot = ((comp_status_pkg_->getData().game_progress == hw_rfr::kCompStageOngoing) &&
                      (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
@@ -261,13 +277,30 @@ bool MainFsm::autoShoot()
         shoot_flag = false;
     }
 
-    last_is_auto_shoot = is_auto_shoot;
+    // 第一次发射后置位is_first_shoot;且消除shoot_flag
+    if (is_shoot_) {
+        shoot_flag = false;
+        is_first_shoot = true;
+    }
+
+    if (shoot_wait < kWaitTime) {
+        shoot_wait += kCtrlPeriod;
+        shoot_flag = false;
+    }
+    if (is_first_shoot) {
+        shoot_wait += kCtrlPeriod;
+        if (shoot_wait < kSecondWaitTime) {
+            shoot_flag = false;
+        }
+    }
 
     return shoot_flag;
 }
 
 void MainFsm::updateRfrData()
 {
+    static hw_rfr::CompStage comp_stage;
+    comp_stage = static_cast<hw_rfr::CompStage>(comp_status_pkg_->getData().game_progress);
 }
 void MainFsm::updateWorkState()
 {
@@ -327,7 +360,6 @@ void MainFsm::updateWorkingMode()
                     working_mode_ = WorkingMode::kWorkingModeArmTest;
                     break;
                 case hw_rc::SwitchState::kDown:
-                    working_mode_ = WorkingMode::kWorkingModeArmTest;
                     break;
                 case hw_rc::SwitchState::kErr:
                     working_mode_ = WorkingMode::kWorkingModeStandby;
