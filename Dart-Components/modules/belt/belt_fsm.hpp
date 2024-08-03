@@ -190,8 +190,8 @@ class BeltFsm : public dart::Fsm
 
     //* 复位相关 *//
     /* 复位最大处理时间，超过该时间则认为已经复位，单位 ms */
-    uint16_t kResetMaxHandleTickThres_ = 5000;
-    uint16_t kResetStuckTickThres_ = 10;  ///< 复位堵转时间阈值，单位 ms
+    uint16_t kResetMaxHandleTickThres_ = 2000;
+    uint16_t kResetStuckTickThres_ = 30;  ///< 复位堵转时间阈值，单位 ms
     float kResetSpd_ = 8.0f;              ///< 复位速度，单位 rad/s
     /* 复位堵转速度百分比阈值，实际转速/期望转速小于该值并持续一段时间认为复位完成 */
     float kResetStuckSpdPctThres_ = 0.1;
@@ -200,10 +200,10 @@ class BeltFsm : public dart::Fsm
 
     //* 堵转相关 */
     /* 堵转电流阈值 */
-    float kStuckCurrThres_[kMotorIdxNum] = {30.0, 30.0};
+    float kStuckCurrThres_[kMotorIdxNum] = {20.0, 20.0};
     float kStuckTickThres_ = 50;  ///< 堵转检测阈值
     uint16_t stuck_tick_[kMotorIdxNum] = {0};
-    
+
     //* 状态 *//
     Cmd cmd_, last_cmd_;
     bool is_init_finished_ = false;   ///< 初始化完成

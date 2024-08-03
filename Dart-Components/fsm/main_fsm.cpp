@@ -15,6 +15,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main_fsm.hpp"
 
+#include "OLEDDisplay.hpp"
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
 #include "compensation_configs.hpp"
@@ -664,6 +665,8 @@ void MainFsm::runOnWorking()
     } else {
         HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_RESET);
     }
+    OLED_ReadButton();
+    OLEDDisplay();
 }
 
 #pragma endregion

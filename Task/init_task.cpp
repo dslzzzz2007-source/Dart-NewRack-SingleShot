@@ -17,6 +17,8 @@
 
 #include <cstdlib>
 
+#include "OLEDDisplay.hpp"
+
 /* External variables --------------------------------------------------------*/
 Buzzer *buzzer_ptr = nullptr;
 Referee *referee_ptr = nullptr;
@@ -54,6 +56,8 @@ void InitTask(void)
     BeltFsmInit();
     ScrewFsmInit();
     ShootFsmInit();
+
+    OLEDDisplayInit();
 
     CommInit();
     // 开启定时器，500hz
