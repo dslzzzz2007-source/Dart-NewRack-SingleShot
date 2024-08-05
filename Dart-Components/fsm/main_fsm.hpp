@@ -193,6 +193,7 @@ class MainFsm : public dart::Fsm
     void genBeltCmd();
     void genShootCmd();
     void genArmCmd();
+    void genLaserCmd();
 
     //* 手动控制 *//
 

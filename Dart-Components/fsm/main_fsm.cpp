@@ -478,11 +478,6 @@ void MainFsm::updateWorkingStep()
 void MainFsm::genCmd()
 {
     last_cmd_ = cmd_;
-    if (is_auto_aim_) {
-        is_laser_on_ = false;
-    } else {
-        is_laser_on_ = true;
-    }
 
     if (working_mode_ == kWorkingModeStandby) {
         belt_fsm_ptr_->setStandbyFlag(true);
@@ -495,10 +490,20 @@ void MainFsm::genCmd()
         shoot_fsm_ptr_->setStandbyFlag(false);
     }
 
+    genLaserCmd();
     genScrewCmd();
     genBeltCmd();
     genShootCmd();
     genArmCmd();
+}
+
+void MainFsm::genLaserCmd()
+{
+    if (is_auto_aim_) {
+        is_laser_on_ = false;
+    } else {
+        is_laser_on_ = true;
+    }
 }
 
 void MainFsm::genScrewCmd()
@@ -509,7 +514,7 @@ void MainFsm::genScrewCmd()
     static bool is_shoot_first_time = false;
     static bool is_shoot_second_time = false;
 
-    // TODO:测试预紧力效果
+    // TODO:测试预紧力效
     static const float kRc2Height = 10.0 * kCtrlPeriod;
     static const float kDeadZone = 0.2f;
 
