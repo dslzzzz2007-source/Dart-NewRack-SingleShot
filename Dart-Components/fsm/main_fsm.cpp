@@ -18,6 +18,7 @@
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
 #include "compensation_configs.hpp"
+#include "iwdg.h"
 #include "oled_disp.hpp"
 namespace dart
 {
@@ -42,6 +43,7 @@ void MainFsm::update()
 //  数据更新和工作状态更新，由 update 函数调用
 void MainFsm::updateData()
 {
+    HAL_IWDG_Refresh(&hiwdg);
     work_tick_ = getCurrentTickMs();
     laser_comm_ptr_->isOffline();
     updateIsShoot();
@@ -476,7 +478,11 @@ void MainFsm::updateWorkingStep()
 void MainFsm::genCmd()
 {
     last_cmd_ = cmd_;
-    is_laser_on_ = true;
+    if (is_auto_aim_) {
+        is_laser_on_ = false;
+    } else {
+        is_laser_on_ = true;
+    }
 
     if (working_mode_ == kWorkingModeStandby) {
         belt_fsm_ptr_->setStandbyFlag(true);
@@ -539,7 +545,6 @@ void MainFsm::genScrewCmd()
                 } else if (kYawOffset[0] < 0) {
                     cmd_.screw_cmd.height = kYawOffset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
                 }
-
                 is_shoot_first_time = true;
             }
 
@@ -560,7 +565,7 @@ void MainFsm::genScrewCmd()
 
             if (USEGRAD) {
                 // TODO: 梯度测试 1.0
-                static const float kGrad = 1.0f;
+                static const float kGrad = 10.0f;
                 cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
             }
 
@@ -583,6 +588,7 @@ void MainFsm::genScrewCmd()
 void MainFsm::genBeltCmd()
 {
     static const float kPullDownLength = -832.0f;
+    // static const float kPullDownLength = -132.0f;
     static const float kPullUpLength = -5.0f;
 
     switch (working_step_) {

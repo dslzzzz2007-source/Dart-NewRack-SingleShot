@@ -59,7 +59,7 @@ void InitTask(void)
     CommInit();
     // 开启定时器，500hz
     HAL_TIM_Base_Start_IT(&htim5);
-    HAL_TIM_Base_Start_IT(&htim2);
+    HAL_TIM_Base_Start(&htim2);
 }
 
 static void PrivatePointerInit()

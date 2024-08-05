@@ -48,6 +48,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
         main_task_run_count++;
         MainTask();
     } else if (htim == &htim2) {
-        OledDisp();
+        // OledDisp();
     }
 }

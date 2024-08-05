@@ -215,12 +215,12 @@ class MainFsm : public dart::Fsm
     WorkingStep working_step_ = kWorkingStepReady;                     ///< 工作步骤
     WorkingStep last_working_step_ = kWorkingStepReady;                ///< 工作步骤
     uint32_t work_tick_ = 0;                                           ///< 记录模块的运行时间，单位为 ms 【reset 无效】
-    DartIdx dart_idx_ = kDartIdxDartNum;                               ///< 当前需要发射的飞镖id
-    DartIdx last_dart_idx_ = kDartIdxDartNum;                          ///< 当前需要发射的飞镖i
+    DartIdx dart_idx_ = kDartIdxDart1;                                 ///< 当前需要发射的飞镖id
+    DartIdx last_dart_idx_ = kDartIdxDart1;                            ///< 当前需要发射的飞镖i
 
     // 状态
     bool is_shoot_ = false;     ///< 是否射击
-        bool is_all_shoot = false;  ///< 是否全部射击
+    bool is_all_shoot = false;  ///< 是否全部射击
     uint8_t grab_step_ = 0;     ///< arm抓取工作步骤
     bool is_grab_ = false;      ///< arm抓取是否完成
     bool is_auto_aim_ = false;  ///< 是否自瞄
