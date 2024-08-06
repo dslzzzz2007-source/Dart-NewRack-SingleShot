@@ -504,6 +504,7 @@ void MainFsm::genLaserCmd()
     } else {
         is_laser_on_ = true;
     }
+    is_laser_on_ = true;
 }
 
 void MainFsm::genScrewCmd()
