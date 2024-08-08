@@ -132,6 +132,10 @@ class MainFsm : public dart::Fsm
         kDartIdxDartNum,
     };
 
+    enum DartId : uint8_t {
+        kDartIdRed = 0,
+        kDartIdBlue = 1,
+    };
     enum WorkingStep : uint8_t {
         kWorkingStepReady,     ///< 准备状态
         kWorkingStepPulldown,  ///< 拉下状态
@@ -172,6 +176,7 @@ class MainFsm : public dart::Fsm
     void registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage *team_dart_status_pkg);
     void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage *robot_dart_client_cmd_pkg);
     void registerCompStatusPkg(hw_rfr::CompStatusPackage *comp_status_pkg);
+    void registerPerformancePkg(hw_rfr::RobotPerformancePackage *performance_pkg);
     void registerLaser(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin);
     void registerLaserComm(LaserComm *laser_comm_ptr);
     void registerArmUart(UART_HandleTypeDef *huart);
@@ -218,6 +223,7 @@ class MainFsm : public dart::Fsm
     uint32_t work_tick_ = 0;                                           ///< 记录模块的运行时间，单位为 ms 【reset 无效】
     DartIdx dart_idx_ = kDartIdxDart1;                                 ///< 当前需要发射的飞镖id
     DartIdx last_dart_idx_ = kDartIdxDart1;                            ///< 当前需要发射的飞镖i
+    DartId dart_id_ = kDartIdRed;                                      ///< 飞镖当前是哪方
 
     // 状态
     bool is_shoot_ = false;     ///< 是否射击
@@ -244,6 +250,7 @@ class MainFsm : public dart::Fsm
     // 裁判系统包
     hw_rfr::TeamDartStatusPackage *team_dart_status_pkg_;           ///< 飞镖机器人状态数据包
     hw_rfr::RobotDartClientCmdPackage *robot_dart_client_cmd_pkg_;  ///< 飞镖机器人客户端命令数据包
+    hw_rfr::RobotPerformancePackage *robot_performance_pkg_;        ///< 机器人性能体系数据包
     hw_rfr::CompStatusPackage *comp_status_pkg_;                    ///< 比赛状态数据包
 
     // 既发送又接收数据的组件指针

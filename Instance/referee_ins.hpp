@@ -31,5 +31,6 @@ hw_rfr::Referee* CreateReferee(void);
 hw_rfr::TeamDartStatusPackage* CreateTeamDartStatusPackage(void);
 hw_rfr::RobotDartClientCmdPackage* CreateRobotDartClientCmdPackage(void);
 hw_rfr::CompStatusPackage* CreateCompStatusPackage(void);
+hw_rfr::RobotPerformancePackage* CreateRobotPerformancePackage(void);
 
 #endif /* ENGINEER_CANOPY_INSTANCE_REFEREE_INS_HPP_ */

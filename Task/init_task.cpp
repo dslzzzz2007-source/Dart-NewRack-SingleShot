@@ -139,6 +139,7 @@ static void RfrInit()
     referee_ptr->appendRxPkg(CreateTeamDartStatusPackage());
     referee_ptr->appendRxPkg(CreateRobotDartClientCmdPackage());
     referee_ptr->appendRxPkg(CreateCompStatusPackage());
+    referee_ptr->appendRxPkg(CreateRobotPerformancePackage());
     rfr_mgr_ptr->addReceiver(referee_ptr);
     rfr_mgr_ptr->startReceive();
 }

@@ -24,6 +24,8 @@ hw_rfr::Referee unique_referee = hw_rfr::Referee();
 hw_rfr::TeamDartStatusPackage unique_team_dart_status_pkg = hw_rfr::TeamDartStatusPackage();
 hw_rfr::RobotDartClientCmdPackage unique_robot_dart_client_cmd_pkg = hw_rfr::RobotDartClientCmdPackage();
 hw_rfr::CompStatusPackage unique_comp_status_pkg = hw_rfr::CompStatusPackage();
+hw_rfr::RobotPerformancePackage unique_performance_pkg = hw_rfr::RobotPerformancePackage();
+
 // pkg data
 /* External variables --------------------------------------------------------*/
 /* Private function prototypes -----------------------------------------------*/
@@ -43,3 +45,8 @@ hw_rfr::CompStatusPackage* CreateCompStatusPackage(void)
 {
     return &unique_comp_status_pkg;
 }
+hw_rfr::RobotPerformancePackage* CreateRobotPerformancePackage(void)
+{
+    return &unique_performance_pkg;
+}
+

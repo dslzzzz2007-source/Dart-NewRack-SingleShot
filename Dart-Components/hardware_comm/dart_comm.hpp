@@ -40,7 +40,7 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
    public:
     typedef hello_world::OfflineChecker OfflineChecker;
 
-    explicit DartComm(uint32_t offline_thres = 10) : oc_(offline_thres) {};
+    explicit DartComm(uint32_t offline_thres = 100) : oc_(offline_thres) {};
     ~DartComm() = default;
     static DartComm* getInstance()
     {
@@ -54,6 +54,7 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     virtual bool encode(size_t& len, uint8_t* data) override;
     virtual bool decode(size_t len, const uint8_t* data) override;
     bool isOffline(void) { return oc_.isOffline(); }
+    bool isValid(void) { return is_valid_; }
     virtual void txCpltCb(void) {};
     virtual bool isUpdate(void) const { return is_update_; };
     virtual void clearUpdateFlag(void) { is_update_ = false; };
@@ -76,6 +77,7 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     OfflineChecker oc_ = OfflineChecker(100);
     bool is_greenlight_detected_ = false;
     bool is_update_ = false;
+    bool is_valid_ = false;
     float target_yaw_ = 0;
     float target_pitch_ = 0;
 };

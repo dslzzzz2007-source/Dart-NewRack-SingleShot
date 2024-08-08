@@ -215,12 +215,12 @@ void MainFsm::updateIsShoot()
                 auto_aim_cnt = 0;
             }
 
-            // 0.2s开启自瞄
-            if (auto_aim_cnt > 0.2f) {
+            // 0.1s开启自瞄
+            if (auto_aim_cnt > 0.1f) {
                 is_auto_aim_ = true;
             }
-            // 1.0s发射
-            if (shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) {
+            // 3.1s发射
+            if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f) {
                 is_shoot_ = true;
             }
             if (is_all_shoot) {
@@ -301,8 +301,6 @@ bool MainFsm::autoShoot()
 
 void MainFsm::updateRfrData()
 {
-    static hw_rfr::CompStage comp_stage;
-    comp_stage = static_cast<hw_rfr::CompStage>(comp_status_pkg_->getData().game_progress);
 }
 void MainFsm::updateWorkState()
 {
@@ -509,9 +507,11 @@ void MainFsm::genLaserCmd()
 
 void MainFsm::genScrewCmd()
 {
-    static float kScrewZero = 0;         ///< 记录当前为零点
-    static float kYawOffset[2] = {0};    ///< 记录第一发的自瞄回传yaw值
-    static bool is_calibration = false;  ///< 是否已标定
+    const float kHalfArmor = 0.0028f;                     ///<  半块装甲板
+    static float kScrewZero = 0;                          ///< 记录当前为零点
+    const float kYawSideOffset[2] = {1 * kHalfArmor, 0};  ///< 红蓝双方不同yaw的偏差,red--0,blue--1
+    static float yaw_offset[2] = {0};                     ///< 记录两次的自瞄回传yaw值
+    static bool is_calibration = false;                   ///< 是否已标定
     static bool is_shoot_first_time = false;
     static bool is_shoot_second_time = false;
 
@@ -522,6 +522,11 @@ void MainFsm::genScrewCmd()
     float rc_lv = hello_world::IsInRange(rc_ptr_->rc_lv(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_lv();
     float rc_rh = hello_world::IsInRange(rc_ptr_->rc_rh(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_rh();
 
+    float target_angle = 0;
+
+    if (dart_comm_ptr_->isGreenlightDetected()) {
+        target_angle = dart_comm_ptr_->getTargetYaw() + kYawSideOffset[dart_id_];
+    }
     switch (working_mode_) {
         case WorkingMode::kWorkingModeCompPreparation:
             cmd_.screw_cmd.yaw = kCtrlPeriod * rc_rh;
@@ -531,7 +536,7 @@ void MainFsm::genScrewCmd()
         case WorkingMode::kWorkingModeControlPose:
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
-                cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
+                cmd_.screw_cmd.yaw = target_angle;
             }
             break;
 
@@ -545,28 +550,28 @@ void MainFsm::genScrewCmd()
             }
             //
             if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time) {
-                kYawOffset[0] = dart_comm_ptr_->getTargetYaw();
-                if (kYawOffset[0] > 0) {
-                    cmd_.screw_cmd.height = kYawOffset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                } else if (kYawOffset[0] < 0) {
-                    cmd_.screw_cmd.height = kYawOffset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
+                if (yaw_offset[0] > 0) {
+                    cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                } else if (yaw_offset[0] < 0) {
+                    cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
                 }
                 is_shoot_first_time = true;
             }
 
             if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time) {
-                kYawOffset[1] = dart_comm_ptr_->getTargetYaw() - kYawOffset[0];
-                if (kYawOffset[1] > 0) {
-                    cmd_.screw_cmd.height = kYawOffset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                } else if (kYawOffset[1] < 0) {
-                    cmd_.screw_cmd.height = kYawOffset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                yaw_offset[1] = dart_comm_ptr_->getTargetYaw() - yaw_offset[0];
+                if (yaw_offset[1] > 0) {
+                    cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                } else if (yaw_offset[1] < 0) {
+                    cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
                 }
 
                 is_shoot_second_time = true;
             }
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
-                cmd_.screw_cmd.yaw = dart_comm_ptr_->getTargetYaw();
+                cmd_.screw_cmd.yaw = target_angle;
             }
 
             if (USEGRAD) {
@@ -775,6 +780,12 @@ void MainFsm::registerCompStatusPkg(hw_rfr::CompStatusPackage *comp_status_pkg)
     HW_ASSERT(comp_status_pkg != nullptr, "CompStatusPackage pointer is nullptr");
     comp_status_pkg_ = comp_status_pkg;
 }
+void MainFsm::registerPerformancePkg(hw_rfr::RobotPerformancePackage *performance_pkg)
+{
+    HW_ASSERT(robot_performance_pkg_ != nullptr, "CompStatusPackage pointer is nullptr");
+    robot_performance_pkg_ = performance_pkg;
+}
+
 void MainFsm::registerLaser(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
 {
     HW_ASSERT(GPIOx != nullptr, "GPIOx pointer is nullptr");
