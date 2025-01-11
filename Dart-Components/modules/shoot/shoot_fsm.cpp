@@ -62,7 +62,7 @@ void ShootFsm::genCmd(Cmd cmd)
 void ShootFsm::ctrl(void)
 {
     HW_ASSERT(is_init_finished_, "Shoot is not initialized");
-    static const float kServoShootAngle = 150.0;  // 扳机下拉，发射
+    static const float kServoShootAngle = 90.0;  // 扳机下拉，发射
     static const float kServoReadyAngle = 0.0;    // 扳机复位
 
     //   uint16_t num_CCR = ARR * 0.075 + angle * 200 / 180; // CCR=150->0°,CCR=250->90°,CCR=50->-90°

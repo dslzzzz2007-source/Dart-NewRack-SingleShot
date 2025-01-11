@@ -134,7 +134,9 @@ void MainFsm::updateDartIdx()
                 switch (dart_idx_) {
                     case kDartIdxDart1:
                         if (working_step_ == kWorkingStepFinish) {
-                            dart_idx_ = kDartIdxDart2;
+                            // dart_idx_ = kDartIdxDart2;
+                            dart_idx_ = kDartIdxDart1; //update
+                            is_shoot_ = false; //update
                         }
                         break;
                     case kDartIdxDart2:
@@ -146,12 +148,13 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart3:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart4;
+                            is_shoot_ = false; //update
                         }
                         break;
                     case kDartIdxDart4:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart1;
-                            is_all_shoot = true;
+                            is_all_shoot = true; //update
                             is_shoot_ = false;
                         }
                         break;
@@ -556,7 +559,8 @@ void MainFsm::genScrewCmd()
                 } else if (yaw_offset[0] < 0) {
                     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
                 }
-                is_shoot_first_time = true;
+                // is_shoot_first_time = true; 
+                is_shoot_first_time = false; //update 
             }
 
             if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time) {
@@ -571,7 +575,8 @@ void MainFsm::genScrewCmd()
             }
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
-                cmd_.screw_cmd.yaw = target_angle;
+                // cmd_.screw_cmd.yaw = target_angle;
+                cmd_.screw_cmd.yaw = 0; //update:无自瞄，自锁
             }
 
             if (USEGRAD) {
