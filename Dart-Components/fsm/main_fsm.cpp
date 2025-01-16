@@ -134,8 +134,8 @@ void MainFsm::updateDartIdx()
                 switch (dart_idx_) {
                     case kDartIdxDart1:
                         if (working_step_ == kWorkingStepFinish) {
-                            // dart_idx_ = kDartIdxDart2;
-                            dart_idx_ = kDartIdxDart1; //update
+                            dart_idx_ = kDartIdxDart2;
+
                             is_shoot_ = false; //update
                         }
                         break;
@@ -154,7 +154,7 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart4:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart1;
-                            is_all_shoot = true; //update
+                            // is_all_shoot = true; update
                             is_shoot_ = false;
                         }
                         break;
@@ -218,6 +218,10 @@ void MainFsm::updateIsShoot()
                 auto_aim_cnt = 0;
             }
 
+            if (rcInner()) {
+                is_next_ = true; //update
+            }
+            
             // 0.1s开启自瞄
             if (auto_aim_cnt > 0.1f) {
                 is_auto_aim_ = true;
@@ -377,7 +381,8 @@ void MainFsm::updateWorkingMode()
                     working_mode_ = WorkingMode::kWorkingModeShootOneTime;
                     break;
                 case hw_rc::SwitchState::kMid:
-                    break;
+                    working_mode_ = WorkingMode::kWorkingModeBletMove;
+                    break;    
                 case hw_rc::SwitchState::kDown:
                     working_mode_ = WorkingMode::kWorkingModeStandby;
                     break;
@@ -441,17 +446,18 @@ void MainFsm::updateWorkingStep()
             break;
 
         case kWorkingStepPulldown:
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) { 
                 working_step_ = kWorkingStepGrab;
             }
             break;
         case kWorkingStepGrab:
             if (is_grab_) {
                 working_step_ = kWorkingStepPullup;
+                is_next_ = false; //update
             }
             break;
         case kWorkingStepPullup:
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && is_next_) { //update
                 working_step_ = kWorkingStepShoot;
             }
             break;
@@ -606,16 +612,25 @@ void MainFsm::genBeltCmd()
     static const float kPullDownLength = -832.0f;
     // static const float kPullDownLength = -132.0f;
     static const float kPullUpLength = -5.0f;
+    static const float kPullPeriod = 1.0f;
+    static float kPullLength =  kPullUpLength;
 
     switch (working_step_) {
         case kWorkingStepPulldown:
-            cmd_.belt_cmd.length = kPullDownLength;
+            kPullLength -= kPullPeriod;
+            kPullLength =  hello_world::Bound(kPullLength, kPullDownLength, kPullUpLength);
+            cmd_.belt_cmd.length = kPullLength;
             break;
 
         case kWorkingStepPullup:
-            cmd_.belt_cmd.length = kPullUpLength;
+            kPullLength += kPullPeriod;
+            kPullLength =  hello_world::Bound(kPullLength, kPullDownLength, kPullUpLength);
+            cmd_.belt_cmd.length = kPullLength;
             break;
 
+        case kWorkingStepGrab:
+            break;
+        
         default:
             cmd_.belt_cmd.length = kPullUpLength;
             break;

@@ -121,6 +121,7 @@ class MainFsm : public dart::Fsm
         kWorkingModeCompPreparation,  ///< 比赛准备模式
         kWorkingModeControlPose,      ///< 自瞄测试
         kWorkingModeShootOneTime,     ///< 扣扳机模式
+        kWorkingModeBletMove,         ///< 同步带移动模式
         kWorkingModeArmTest,          ///< 机械臂测试
     };
 
@@ -227,6 +228,7 @@ class MainFsm : public dart::Fsm
 
     // 状态
     bool is_shoot_ = false;     ///< 是否射击
+    bool is_next_ = false;     ///< update是否进入下一步
     bool is_all_shoot = false;  ///< 是否全部射击
     uint8_t grab_step_ = 0;     ///< arm抓取工作步骤
     bool is_grab_ = false;      ///< arm抓取是否完成
