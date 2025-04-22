@@ -26,6 +26,7 @@
 
 #ifndef USEGRAD
 #define USEGRAD 0
+#define USECOMPEN 0
 #endif  // !USEGRAD
 
 /* Includes ------------------------------------------------------------------*/

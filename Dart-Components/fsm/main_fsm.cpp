@@ -238,7 +238,7 @@ void MainFsm::updateIsShoot()
         case kWorkingModeControlPose:
             is_auto_aim_ = true;
             break;
-        case kWorkingModeShootOneTime:
+        case kWorkingModeManual:
             is_shoot_ = true;
             break;
 
@@ -378,10 +378,10 @@ void MainFsm::updateWorkingMode()
             switch (rc_ptr_->rc_r_switch()) {
                 case hw_rc::SwitchState::kUp:
                     is_shoot_ = true;
-                    working_mode_ = WorkingMode::kWorkingModeShootOneTime;
+                    working_mode_ = WorkingMode::kWorkingModeManual;
                     break;
                 case hw_rc::SwitchState::kMid:
-                    working_mode_ = WorkingMode::kWorkingModeBletMove;
+                    working_mode_ = WorkingMode::kWorkingModeStandby;
                     break;    
                 case hw_rc::SwitchState::kDown:
                     working_mode_ = WorkingMode::kWorkingModeStandby;
@@ -409,8 +409,8 @@ void MainFsm::updateWorkingStep()
     last_working_step_ = working_step_;
 
     switch (working_mode_) {
-        case WorkingMode::kWorkingModeShootOneTime:
-            working_step_ = kWorkingStepShoot;
+        case WorkingMode::kWorkingModeManual:
+            working_step_ = kWorkingStepManual;
             break;
 
         case WorkingMode::kWorkingModeComp:
@@ -426,7 +426,7 @@ void MainFsm::updateWorkingStep()
         case WorkingMode::kWorkingModeStandby:
             working_step_ = kWorkingStepReady;
             break;
-
+        
         default:
             working_step_ = kWorkingStepReady;
             break;
@@ -445,19 +445,27 @@ void MainFsm::updateWorkingStep()
             }
             break;
 
+        case kWorkingStepManual:
+            if (last_working_mode_ != working_mode_) {
+                working_step_ = kWorkingStepReady;
+            }
+            break;
+
         case kWorkingStepPulldown:
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) { 
-                working_step_ = kWorkingStepGrab;
+                // working_step_ = kWorkingStepGrab;
+                working_step_ = kWorkingStepPullup;
+                // is_next_ = false;
             }
             break;
         case kWorkingStepGrab:
             if (is_grab_) {
                 working_step_ = kWorkingStepPullup;
-                is_next_ = false; //update
             }
             break;
         case kWorkingStepPullup:
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && is_next_) { //update
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+                //&& is_next_
                 working_step_ = kWorkingStepShoot;
             }
             break;
@@ -471,6 +479,8 @@ void MainFsm::updateWorkingStep()
             break;
 
         case kWorkingStepFinish:
+            break;
+        default:
             break;
     }
 }
@@ -530,7 +540,7 @@ void MainFsm::genScrewCmd()
 
     float rc_lv = hello_world::IsInRange(rc_ptr_->rc_lv(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_lv();
     float rc_rh = hello_world::IsInRange(rc_ptr_->rc_rh(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_rh();
-
+    
     float target_angle = 0;
 
     if (dart_comm_ptr_->isGreenlightDetected()) {
@@ -547,6 +557,10 @@ void MainFsm::genScrewCmd()
                 // 开启自瞄
                 cmd_.screw_cmd.yaw = target_angle;
             }
+            break;
+        
+        case WorkingMode::kWorkingModeManual:
+            cmd_.screw_cmd.height += rc_lv * kRc2Height;
             break;
 
         case WorkingMode::kWorkingModeComp:
@@ -591,16 +605,19 @@ void MainFsm::genScrewCmd()
                 cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
             }
 
-            // 皮筋疲劳补偿
-            if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
-                cmd_.screw_cmd.height -= kScerwHeightCompensation;
-            } else if (dart_idx_ == kDartIdxDart3 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
-                cmd_.screw_cmd.height -= kScerwHeightCompensation;
-            } else if (last_dart_idx_ == kDartIdxDart1 && dart_idx_ == kDartIdxDart2) {
-                cmd_.screw_cmd.height += kScerwHeightCompensation;
-            } else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4) {
-                cmd_.screw_cmd.height += kScerwHeightCompensation;
+            if(USECOMPEN){
+                // 皮筋疲劳补偿
+                if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
+                    cmd_.screw_cmd.height -= kScerwHeightCompensation;
+                } else if (dart_idx_ == kDartIdxDart3 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
+                    cmd_.screw_cmd.height -= kScerwHeightCompensation;
+                } else if (last_dart_idx_ == kDartIdxDart1 && dart_idx_ == kDartIdxDart2) {
+                    cmd_.screw_cmd.height += kScerwHeightCompensation;
+                } else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4) {
+                    cmd_.screw_cmd.height += kScerwHeightCompensation;
+                }
             }
+            
             break;
 
         default:
@@ -609,7 +626,7 @@ void MainFsm::genScrewCmd()
 }
 void MainFsm::genBeltCmd()
 {
-    static const float kPullDownLength = -832.0f;
+    static const float kPullDownLength = -837.0f;
     // static const float kPullDownLength = -132.0f;
     static const float kPullUpLength = -5.0f;
     static const float kPullPeriod = 1.0f;
@@ -631,7 +648,14 @@ void MainFsm::genBeltCmd()
         case kWorkingStepGrab:
             break;
         
+        case kWorkingStepManual:
+            kPullLength += (kPullUpLength - kPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
+            kPullLength =  hello_world::Bound(kPullLength, kPullDownLength, kPullUpLength);
+            cmd_.belt_cmd.length = kPullLength; 
+            break;
+        
         default:
+            kPullLength = kPullUpLength;
             cmd_.belt_cmd.length = kPullUpLength;
             break;
     }
@@ -643,7 +667,14 @@ void MainFsm::genShootCmd()
         case kWorkingStepShoot:
             cmd_.shoot_cmd.is_shoot = true;
             break;
-
+        case kWorkingStepManual:
+            static bool rc_ptr_flag,last_rc_ptr_flag;
+            last_rc_ptr_flag = rc_ptr_flag;
+            rc_ptr_flag = ( rc_ptr_->rc_wheel() - 0.98f > 0)? false : true;
+            if(rc_ptr_flag != last_rc_ptr_flag && rc_ptr_flag == false){
+                cmd_.shoot_cmd.is_shoot = !cmd_.shoot_cmd.is_shoot;
+            }
+            break;
         default:
             cmd_.shoot_cmd.is_shoot = false;
             break;

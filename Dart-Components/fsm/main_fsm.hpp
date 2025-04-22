@@ -120,8 +120,6 @@ class MainFsm : public dart::Fsm
         kWorkingModeComp,             ///< 比赛模式
         kWorkingModeCompPreparation,  ///< 比赛准备模式
         kWorkingModeControlPose,      ///< 自瞄测试
-        kWorkingModeShootOneTime,     ///< 扣扳机模式
-        kWorkingModeBletMove,         ///< 同步带移动模式
         kWorkingModeArmTest,          ///< 机械臂测试
     };
 
@@ -142,6 +140,7 @@ class MainFsm : public dart::Fsm
         kWorkingStepPulldown,  ///< 拉下状态
         kWorkingStepGrab,      ///< 抓取状态
         kWorkingStepPullup,    ///< 拉起状态
+        kWorkingStepManual,    ///< 手动调整状态
         kWorkingStepShoot,     ///< 射击状态
         kWorkingStepFinish,    ///< 完成状态
     };
