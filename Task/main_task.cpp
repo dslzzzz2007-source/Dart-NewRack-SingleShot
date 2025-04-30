@@ -43,7 +43,7 @@ uint32_t main_task_run_count = 0;
 // 定时器回调函数
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
-    if (htim == &htim5) {
+    if (htim == &htim3) {
         // 500hz
         main_task_run_count++;
         MainTask();

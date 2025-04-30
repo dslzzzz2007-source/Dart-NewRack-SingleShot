@@ -29,6 +29,14 @@ hw_motor::M3508 unique_motor_belt_lhs = hw_motor::M3508(2, kMotorParamsBeltLhs);
 hw_motor::M3508 unique_motor_belt_rhs = hw_motor::M3508(1, kMotorParamsBeltRhs);
 hw_motor::M2006 unique_motor_screw = hw_motor::M2006(3, kMotorParamsScrew);
 hw_servo::Servo *unique_servo_shoot = nullptr;
+
+hw_servo::Servo *unique_servo_feed_lh = nullptr;
+hw_servo::Servo *unique_servo_feed_lm = nullptr;
+hw_servo::Servo *unique_servo_feed_ld = nullptr;
+hw_servo::Servo *unique_servo_feed_rh = nullptr;
+hw_servo::Servo *unique_servo_feed_rm = nullptr;
+hw_servo::Servo *unique_servo_feed_rd = nullptr;
+
 dart::SteppingMotor unique_stepping_motor;
 // TODO: 差一个步进电机
 
@@ -51,6 +59,53 @@ hw_servo::Servo *CreateServoShoot()
     }
     return unique_servo_shoot;
 }
+hw_servo::Servo *CreateServoFeedLh() //D
+{
+    if (unique_servo_feed_lh == nullptr) {
+        unique_servo_feed_lh = new hw_servo::Servo(&htim5, TIM_CHANNEL_1, kServoFeed, 0);
+    }
+    return unique_servo_feed_lh;
+} //wtu
+
+hw_servo::Servo *CreateServoFeedLm() //C
+{
+    if (unique_servo_feed_lm == nullptr) {
+        unique_servo_feed_lm = new hw_servo::Servo(&htim5, TIM_CHANNEL_2, kServoFeed, 0);
+    }
+    return unique_servo_feed_lm;
+} //wtu
+
+hw_servo::Servo *CreateServoFeedLd() //B
+{
+    if (unique_servo_feed_ld == nullptr) {
+        unique_servo_feed_ld = new hw_servo::Servo(&htim5, TIM_CHANNEL_3, kServoFeed, 0);
+    }
+    return unique_servo_feed_ld;
+} //wtu
+hw_servo::Servo *CreateServoFeedRh() //W
+{
+    if (unique_servo_feed_rh == nullptr) {
+        unique_servo_feed_rh = new hw_servo::Servo(&htim8, TIM_CHANNEL_1, kServoFeed, 0);
+    }
+    return unique_servo_feed_rh;
+} //wtu
+
+hw_servo::Servo *CreateServoFeedRm() //X
+{
+    if (unique_servo_feed_rm == nullptr) {
+        unique_servo_feed_rm = new hw_servo::Servo(&htim8, TIM_CHANNEL_2, kServoFeed, 0);
+    }
+    return unique_servo_feed_rm;
+} //wtu
+
+hw_servo::Servo *CreateServoFeedRd() //Y
+{
+    if (unique_servo_feed_rd == nullptr) {
+        unique_servo_feed_rd = new hw_servo::Servo(&htim8, TIM_CHANNEL_3, kServoFeed, 0);
+    }
+    return unique_servo_feed_rd;
+} //wtu
+
 dart::SteppingMotor *CreateSteppingMotor()
 {
     unique_stepping_motor.registerMotor(kSteppingMotorGpio, kSteppingMotorPin, kSteppingMotorTim, kSteppingMotorTimChannel);

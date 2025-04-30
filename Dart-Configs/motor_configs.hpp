@@ -36,12 +36,18 @@ const hw_pid::OutLimit kC610OutLimit = hw_pid::OutLimit(true, -10000.0f, 10000.0
 #pragma region servo configs
 
 const hw_servo::ServoInfo kServoShoot{
-    .operating_freq = 50.0f,
+    .operating_freq = 200.0f,
     .min_pulse_duration = 50,
     .max_pulse_duration = 250,
     .angle_range = 180.0f,
 };
 
+const hw_servo::ServoInfo kServoFeed{
+    .operating_freq = 50.0f,
+    .min_pulse_duration = 500,
+    .max_pulse_duration = 2500,
+    .angle_range = 180.0f,
+};
 #pragma endregion
 
 // TODO: 这里的 MotorParams 需要按照实际情况修改

@@ -33,6 +33,7 @@ using dart::DartComm;
 using dart::MainFsm;
 using dart::ScrewFsm;
 using dart::ShootFsm;
+using dart::FeedFsm;
 using hw_buzzer::Buzzer;
 using hw_comm::CanRxMgr;
 using hw_comm::CanTxMgr;

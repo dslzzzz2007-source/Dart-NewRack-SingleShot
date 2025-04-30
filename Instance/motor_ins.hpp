@@ -37,6 +37,12 @@ hw_motor::Motor *CreateMotorBeltLhs();
 hw_motor::Motor *CreateMotorBeltRhs();
 hw_motor::Motor *CreateMotorScrew();
 hw_servo::Servo *CreateServoShoot();
+hw_servo::Servo *CreateServoFeedLh();
+hw_servo::Servo *CreateServoFeedLm();
+hw_servo::Servo *CreateServoFeedLd();
+hw_servo::Servo *CreateServoFeedRh();
+hw_servo::Servo *CreateServoFeedRm();
+hw_servo::Servo *CreateServoFeedRd();
 dart::SteppingMotor *CreateSteppingMotor();
 
 //* 电机PID实例化 *//

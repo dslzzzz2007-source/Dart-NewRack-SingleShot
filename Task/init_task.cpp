@@ -24,6 +24,7 @@ DartComm *dart_comm_ptr = nullptr;
 BeltFsm *belt_fsm_ptr = nullptr;
 ScrewFsm *screw_fsm_ptr = nullptr;
 ShootFsm *shoot_fsm_ptr = nullptr;
+FeedFsm *feed_fsm_ptr = nullptr;
 MainFsm *main_fsm_ptr = nullptr;
 DT7 *rc_ptr = nullptr;
 CanTxMgr *can1_tx_mgr_ptr = nullptr;
@@ -39,6 +40,7 @@ static void MainFsmInit();
 static void BeltFsmInit();
 static void ScrewFsmInit();
 static void ShootFsmInit();
+static void FeedFsmInit();
 static void RfrInit();
 static void DartCommInit();
 static void RcInit();
@@ -54,12 +56,16 @@ void InitTask(void)
     BeltFsmInit();
     ScrewFsmInit();
     ShootFsmInit();
-
+    FeedFsmInit();
     OledDispInit();
     CommInit();
     // 开启定时器，500hz
-    HAL_TIM_Base_Start_IT(&htim5);
+    HAL_TIM_Base_Start_IT(&htim3);
+    
     HAL_TIM_Base_Start(&htim2);
+    HAL_TIM_Base_Start(&htim5); //wtu
+    HAL_TIM_Base_Start(&htim8); //wtu
+    
 }
 
 static void PrivatePointerInit()
@@ -71,6 +77,7 @@ static void PrivatePointerInit()
     belt_fsm_ptr = CreateBeltFsm();
     screw_fsm_ptr = CreateScrewFsm();
     shoot_fsm_ptr = CreateShootFsm();
+    feed_fsm_ptr = CreateFeedFsm();
 
     // comm pointer
     rc_ptr = CreateRc();
@@ -94,6 +101,7 @@ static void MainFsmInit()
     main_fsm_ptr->registerBeltFsm(CreateBeltFsm());
     main_fsm_ptr->registerScrewFsm(CreateScrewFsm());
     main_fsm_ptr->registerShootFsm(CreateShootFsm());
+    main_fsm_ptr->registerFeedFsm(CreateFeedFsm());
     main_fsm_ptr->registerLaser(kLaserGpio, kLaserPin);
     // 注册数据包指针
     main_fsm_ptr->registerTeamDartStatusPkg(CreateTeamDartStatusPackage());
@@ -130,7 +138,17 @@ static void ShootFsmInit()
 
     shoot_fsm_ptr->registerServo(ShootFsm::kServoIdxShoot, CreateServoShoot());
 }
+static void FeedFsmInit()
+{
+    HW_ASSERT(feed_fsm_ptr != nullptr, "Feed FSM pointer is nullptr", feed_fsm_ptr);
 
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLH, CreateServoFeedLh());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLM, CreateServoFeedLm());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLD, CreateServoFeedLd());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRH, CreateServoFeedRh());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRM, CreateServoFeedRm());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRD, CreateServoFeedRd());
+}
 static void RfrInit()
 {
     HW_ASSERT(referee_ptr != nullptr, "Referee mgr pointer is nullptr", referee_ptr);

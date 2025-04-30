@@ -32,6 +32,7 @@
 #include "rfr_official_pkgs.hpp"
 #include "screw_fsm.hpp"
 #include "shoot_fsm.hpp"
+#include "feed_fsm.hpp"
 
 namespace hw_buzzer = hello_world::buzzer;
 namespace hw_motor = hello_world::motor;
@@ -49,6 +50,7 @@ struct MainCmd {
     BeltCmd belt_cmd;
     ScrewCmd screw_cmd;
     ShootCmd shoot_cmd;
+    FeedCmd feed_cmd;
 
     MainCmd &operator=(const MainCmd &other)
     {
@@ -56,26 +58,28 @@ struct MainCmd {
             belt_cmd = other.belt_cmd;
             screw_cmd = other.screw_cmd;
             shoot_cmd = other.shoot_cmd;
+            feed_cmd = other.feed_cmd;
         }
         return *this;
     }
     MainCmd operator+(const MainCmd &other) const
     {
-        return {belt_cmd + other.belt_cmd, screw_cmd + other.screw_cmd, shoot_cmd + other.shoot_cmd};
+        return {belt_cmd + other.belt_cmd, screw_cmd + other.screw_cmd, shoot_cmd + other.shoot_cmd, feed_cmd + other.feed_cmd};
     }
     MainCmd operator-(const MainCmd &other) const
     {
-        return {belt_cmd - other.belt_cmd, screw_cmd - other.screw_cmd, shoot_cmd - other.shoot_cmd};
+        return {belt_cmd - other.belt_cmd, screw_cmd - other.screw_cmd, shoot_cmd - other.shoot_cmd, feed_cmd - other.feed_cmd};
     }
     MainCmd operator*(float scalar) const
     {
-        return {belt_cmd * scalar, screw_cmd * scalar, shoot_cmd * scalar};
+        return {belt_cmd * scalar, screw_cmd * scalar, shoot_cmd * scalar, feed_cmd * scalar};
     }
     MainCmd &operator+=(const MainCmd &other)
     {
         belt_cmd += other.belt_cmd;
         screw_cmd += other.screw_cmd;
         shoot_cmd += other.shoot_cmd;
+        feed_cmd += other.feed_cmd;
         return *this;
     }
     MainCmd &operator-=(const MainCmd &other)
@@ -83,6 +87,7 @@ struct MainCmd {
         belt_cmd -= other.belt_cmd;
         screw_cmd -= other.screw_cmd;
         shoot_cmd -= other.shoot_cmd;
+        feed_cmd -= other.feed_cmd;
         return *this;
     }
     MainCmd &operator*=(float scalar)
@@ -93,11 +98,11 @@ struct MainCmd {
     }
     bool operator==(const MainCmd &other) const
     {
-        return belt_cmd == other.belt_cmd && screw_cmd == other.screw_cmd && shoot_cmd == other.shoot_cmd;
+        return belt_cmd == other.belt_cmd && screw_cmd == other.screw_cmd && shoot_cmd == other.shoot_cmd && feed_cmd == other.feed_cmd;
     }
     bool operator!=(const MainCmd &other) const
     {
-        return belt_cmd != other.belt_cmd || screw_cmd != other.screw_cmd || shoot_cmd != other.shoot_cmd;
+        return belt_cmd != other.belt_cmd || screw_cmd != other.screw_cmd || shoot_cmd != other.shoot_cmd || feed_cmd == other.feed_cmd;
     }
 };
 class MainFsm : public dart::Fsm
@@ -109,6 +114,7 @@ class MainFsm : public dart::Fsm
     typedef dart::BeltFsm BeltFsm;
     typedef dart::ScrewFsm ScrewFsm;
     typedef dart::ShootFsm ShootFsm;
+    typedef dart::FeedFsm FeedFsm;
     typedef hw_rfr::Referee Rfr;
     typedef hw_buzzer::Buzzer Buzzer;
     typedef hw_motor::Motor Motor;
@@ -120,7 +126,7 @@ class MainFsm : public dart::Fsm
         kWorkingModeComp,             ///< 比赛模式
         kWorkingModeCompPreparation,  ///< 比赛准备模式
         kWorkingModeControlPose,      ///< 自瞄测试
-        kWorkingModeArmTest,          ///< 机械臂测试
+        kWorkingModeFeedTest,          ///< 供弹测试
     };
 
     enum DartIdx : uint8_t {
@@ -136,11 +142,13 @@ class MainFsm : public dart::Fsm
         kDartIdBlue = 1,
     };
     enum WorkingStep : uint8_t {
+        kWorkingStepManual,    ///< 手动调整状态，自循环
+        kWorkingStepFeedTest,    ///< 供弹测试状态，自循环
+
         kWorkingStepReady,     ///< 准备状态
         kWorkingStepPulldown,  ///< 拉下状态
         kWorkingStepGrab,      ///< 抓取状态
         kWorkingStepPullup,    ///< 拉起状态
-        kWorkingStepManual,    ///< 手动调整状态
         kWorkingStepShoot,     ///< 射击状态
         kWorkingStepFinish,    ///< 完成状态
     };
@@ -173,6 +181,7 @@ class MainFsm : public dart::Fsm
     void registerBeltFsm(BeltFsm *belt_fsm_ptr);
     void registerScrewFsm(ScrewFsm *screw_fsm_ptr);
     void registerShootFsm(ShootFsm *shoot_fsm_ptr);
+    void registerFeedFsm(FeedFsm *feed_fsm_ptr);
     void registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage *team_dart_status_pkg);
     void registerRobotDartClientCmdPkg(hw_rfr::RobotDartClientCmdPackage *robot_dart_client_cmd_pkg);
     void registerCompStatusPkg(hw_rfr::CompStatusPackage *comp_status_pkg);
@@ -187,7 +196,7 @@ class MainFsm : public dart::Fsm
     void updateDartData();
     void updateIsShoot();
     void updateDartIdx();
-    void updateDartGrabData();
+    void updateDartFeedData();
     void updateRfrData();
     void updateWorkState();
     void updateWorkingMode();
@@ -197,6 +206,7 @@ class MainFsm : public dart::Fsm
     void genScrewCmd();
     void genBeltCmd();
     void genShootCmd();
+    void genFeedCmd();
     void genArmCmd();
     void genLaserCmd();
 
@@ -242,6 +252,7 @@ class MainFsm : public dart::Fsm
     BeltFsm *belt_fsm_ptr_ = nullptr;
     ScrewFsm *screw_fsm_ptr_ = nullptr;
     ShootFsm *shoot_fsm_ptr_ = nullptr;
+    FeedFsm *feed_fsm_ptr_ = nullptr;
     GPIO_TypeDef *laser_gpiox_ = nullptr;
     uint16_t laser_gpio_pin_ = 0;
     UART_HandleTypeDef *arm_huart = nullptr;

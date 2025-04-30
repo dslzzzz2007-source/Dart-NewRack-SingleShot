@@ -21,6 +21,7 @@
 #include "main_fsm.hpp"
 #include "screw_fsm.hpp"
 #include "shoot_fsm.hpp"
+#include "feed_fsm.hpp"
 /* Exported macro ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
 /* Exported types ------------------------------------------------------------*/
@@ -30,5 +31,6 @@ dart::MainFsm* CreateMainFsm(void);
 dart::BeltFsm* CreateBeltFsm(void);
 dart::ScrewFsm* CreateScrewFsm(void);
 dart::ShootFsm* CreateShootFsm(void);
+dart::FeedFsm* CreateFeedFsm(void);
 
 #endif /* ENGINEER_CHASSIS_INSTANCE_FSM_INS_HPP_ */

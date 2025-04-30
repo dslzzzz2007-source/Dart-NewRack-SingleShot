@@ -53,71 +53,71 @@ void MainFsm::updateData()
 void MainFsm::updateDartData()
 {
     updateDartIdx();
-    updateDartGrabData();
+    updateDartFeedData();
 }
 
-void MainFsm::updateDartGrabData()
+void MainFsm::updateDartFeedData()
 {
-    static float grab_tick = 0;
-    static const float kGradTick[6] = {1.6f, 0.7, 0.9, 0.6, 0.6, 0.7};
+    // static float grab_tick = 0;
+    // static const float kGradTick[6] = {1.6f, 0.7, 0.9, 0.6, 0.6, 0.7};
 
-    switch (working_mode_) {
-        case kWorkingModeComp:
-            if (last_working_step_ == kWorkingStepReady && working_step_ == kWorkingStepPulldown) {
-                grab_step_ = 0;
-                grab_tick = 0;
-            }
-            // comp模式下，抓取状态更新
-            if (working_step_ == kWorkingStepPulldown && grab_step_ <= 2) {
-                grab_tick += kCtrlPeriod;
-                is_grab_ = false;
-                if (grab_tick >= kGradTick[grab_step_])  // 0.5s
-                {
-                    grab_step_++;
-                    grab_tick = 0;
-                }
-            } else {
-                if (grab_step_ == 6) {
-                    is_grab_ = true;
-                }
-            }
+    // switch (working_mode_) {
+    //     case kWorkingModeComp:
+    //         if (last_working_step_ == kWorkingStepReady && working_step_ == kWorkingStepPulldown) {
+    //             grab_step_ = 0;
+    //             grab_tick = 0;
+    //         }
+    //         // comp模式下，抓取状态更新
+    //         if (working_step_ == kWorkingStepPulldown && grab_step_ <= 2) {
+    //             grab_tick += kCtrlPeriod;
+    //             is_grab_ = false;
+    //             if (grab_tick >= kGradTick[grab_step_])  // 0.5s
+    //             {
+    //                 grab_step_++;
+    //                 grab_tick = 0;
+    //             }
+    //         } else {
+    //             if (grab_step_ == 6) {
+    //                 is_grab_ = true;
+    //             }
+    //         }
 
-            if (working_step_ == kWorkingStepGrab && grab_step_ <= 5) {
-                grab_tick += kCtrlPeriod;
-                is_grab_ = false;
-                if (grab_tick >= kGradTick[grab_step_])  // 0.5s
-                {
-                    grab_step_++;
-                    grab_tick = 0;
-                }
-            } else {
-                if (grab_step_ == 6) {
-                    is_grab_ = true;
-                }
-            }
-            break;
-        case kWorkingModeArmTest:
-            if (last_working_mode_ != kWorkingModeArmTest || last_dart_idx_ != dart_idx_) {
-                grab_step_ = 0;
-                grab_tick = 0;
-            }
+    //         if (working_step_ == kWorkingStepGrab && grab_step_ <= 5) {
+    //             grab_tick += kCtrlPeriod;
+    //             is_grab_ = false;
+    //             if (grab_tick >= kGradTick[grab_step_])  // 0.5s
+    //             {
+    //                 grab_step_++;
+    //                 grab_tick = 0;
+    //             }
+    //         } else {
+    //             if (grab_step_ == 6) {
+    //                 is_grab_ = true;
+    //             }
+    //         }
+    //         break;
+    //     case kWorkingModeFeedTest:
+    //         if (last_working_mode_ != kWorkingModeArmTest || last_dart_idx_ != dart_idx_) {
+    //             grab_step_ = 0;
+    //             grab_tick = 0;
+    //         }
 
-            grab_tick += kCtrlPeriod;
-            is_grab_ = false;
-            if (grab_tick >= kGradTick[grab_step_] && grab_step_ < 6)  // 0.5s
-            {
-                grab_step_++;
-                grab_tick = 0;
-            }
-            break;
-        default:
-            // 保证不是comp和arm test模式下，不会一直在抓取状态
-            if (working_mode_ != kWorkingModeComp) {
-                grab_step_ = 5;
-                is_grab_ = false;
-            }
-            break;
-    }
+    //         grab_tick += kCtrlPeriod;
+    //         is_grab_ = false;
+    //         if (grab_tick >= kGradTick[grab_step_] && grab_step_ < 6)  // 0.5s
+    //         {
+    //             grab_step_++;
+    //             grab_tick = 0;
+    //         }
+    //         break;
+    //     default:
+    //         // 保证不是comp和arm test模式下，不会一直在抓取状态
+    //         if (working_mode_ != kWorkingModeComp) {
+    //             grab_step_ = 5;
+    //             is_grab_ = false;
+    //         }
+    //         break;
+    // }
 }
 
 void MainFsm::updateDartIdx()
@@ -167,7 +167,7 @@ void MainFsm::updateDartIdx()
                 }
             }
             break;
-        case kWorkingModeArmTest:
+        case kWorkingModeFeedTest:
             switch (rc_ptr_->rc_r_switch()) {
                 case hw_rc::SwitchState::kUp:
                     dart_idx_ = kDartIdxDart2;
@@ -361,13 +361,13 @@ void MainFsm::updateWorkingMode()
         case hw_rc::SwitchState::kMid:
             switch (rc_ptr_->rc_r_switch()) {
                 case hw_rc::SwitchState::kUp:
-                    working_mode_ = WorkingMode::kWorkingModeArmTest;
+                    working_mode_ = WorkingMode::kWorkingModeFeedTest;
                     break;
                 case hw_rc::SwitchState::kMid:
-                    working_mode_ = WorkingMode::kWorkingModeArmTest;
+                    working_mode_ = WorkingMode::kWorkingModeFeedTest;
                     break;
                 case hw_rc::SwitchState::kDown:
-                    working_mode_ = WorkingMode::kWorkingModeArmTest;
+                    working_mode_ = WorkingMode::kWorkingModeFeedTest;
                     break;
                 case hw_rc::SwitchState::kErr:
                     working_mode_ = WorkingMode::kWorkingModeStandby;
@@ -406,11 +406,16 @@ void MainFsm::updateWorkingMode()
 void MainFsm::updateWorkingStep()
 {
     static float shoot_cnt = 0;  ///< 记录射击时间
+    static float LED_cnt = 0;  ///< 记录射击时间    
     last_working_step_ = working_step_;
 
     switch (working_mode_) {
         case WorkingMode::kWorkingModeManual:
             working_step_ = kWorkingStepManual;
+            break;
+
+        case WorkingMode::kWorkingModeFeedTest:
+            working_step_ = kWorkingStepFeedTest;
             break;
 
         case WorkingMode::kWorkingModeComp:
@@ -437,17 +442,25 @@ void MainFsm::updateWorkingStep()
     }
 
     switch (working_step_) {
+        
+        case kWorkingStepManual:
+            if (last_working_mode_ != working_mode_) {
+                working_step_ = kWorkingStepReady; //只要不从此模式切换出去，step一直为Manual
+            }
+        break;
+
+        case kWorkingStepFeedTest:
+            if (last_working_mode_ != working_mode_) {
+                working_step_ = kWorkingStepReady; //只要不从此模式切换出去，step一直为FeedTest
+            }
+        break;
+
         case kWorkingStepReady:
             is_grab_ = false;
             shoot_cnt = 0;
+            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
             if (is_shoot_) {
                 working_step_ = kWorkingStepPulldown;
-            }
-            break;
-
-        case kWorkingStepManual:
-            if (last_working_mode_ != working_mode_) {
-                working_step_ = kWorkingStepReady;
             }
             break;
 
@@ -464,6 +477,11 @@ void MainFsm::updateWorkingStep()
             }
             break;
         case kWorkingStepPullup:
+            LED_cnt += kCtrlPeriod;
+            if (LED_cnt >= 0.1f) {
+                LED_cnt = 0;
+                HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);;
+            }
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
                 //&& is_next_
                 working_step_ = kWorkingStepShoot;
@@ -484,7 +502,8 @@ void MainFsm::updateWorkingStep()
             break;
     }
 }
-
+#pragma endregion
+#pragma region gencmd functions
 /**
  *
  * @brief       更新指令
@@ -500,17 +519,20 @@ void MainFsm::genCmd()
         belt_fsm_ptr_->setStandbyFlag(true);
         screw_fsm_ptr_->setStandbyFlag(true);
         shoot_fsm_ptr_->setStandbyFlag(true);
+        feed_fsm_ptr_->setStandbyFlag(true);
         is_shoot_ = false;
     } else if (last_working_mode_ == kWorkingModeStandby && working_mode_ != kWorkingModeStandby) {
         belt_fsm_ptr_->setStandbyFlag(false);
         screw_fsm_ptr_->setStandbyFlag(false);
         shoot_fsm_ptr_->setStandbyFlag(false);
+        feed_fsm_ptr_->setStandbyFlag(false);
     }
 
     genLaserCmd();
     genScrewCmd();
     genBeltCmd();
     genShootCmd();
+    genFeedCmd();
     genArmCmd();
 }
 
@@ -668,15 +690,47 @@ void MainFsm::genShootCmd()
             cmd_.shoot_cmd.is_shoot = true;
             break;
         case kWorkingStepManual:
-            static bool rc_ptr_flag,last_rc_ptr_flag;
-            last_rc_ptr_flag = rc_ptr_flag;
-            rc_ptr_flag = ( rc_ptr_->rc_wheel() - 0.98f > 0)? false : true;
-            if(rc_ptr_flag != last_rc_ptr_flag && rc_ptr_flag == false){
+            static bool shoot_rc_ptr_flag,shoot_last_rc_ptr_flag;
+            shoot_last_rc_ptr_flag = shoot_rc_ptr_flag;
+            shoot_rc_ptr_flag = ( rc_ptr_->rc_wheel() - 0.98f > 0)? false : true;
+            if(shoot_rc_ptr_flag != shoot_last_rc_ptr_flag && shoot_rc_ptr_flag == false){
                 cmd_.shoot_cmd.is_shoot = !cmd_.shoot_cmd.is_shoot;
             }
             break;
         default:
             cmd_.shoot_cmd.is_shoot = false;
+            break;
+    }
+}
+void MainFsm::genFeedCmd()
+{
+    switch (working_step_) {
+
+        case kWorkingStepFeedTest:
+            static bool feed_rc_ptr_flag,feed_last_rc_ptr_flag;
+            feed_last_rc_ptr_flag = feed_rc_ptr_flag;
+            feed_rc_ptr_flag = ( rc_ptr_->rc_wheel() - 0.98f > 0)? false : true;
+            if(feed_rc_ptr_flag != feed_last_rc_ptr_flag && feed_rc_ptr_flag == false){
+                switch (dart_idx_)
+                {
+                    case kDartIdxDart2:
+                        cmd_.feed_cmd.is_feed_u = !cmd_.feed_cmd.is_feed_u;
+                        break;
+                    case kDartIdxDart3:
+                        cmd_.feed_cmd.is_feed_m = !cmd_.feed_cmd.is_feed_m;
+                        break;
+                    case kDartIdxDart4:
+                        cmd_.feed_cmd.is_feed_d = !cmd_.feed_cmd.is_feed_d;
+                        break;
+                    default:
+                        break;
+                }
+            }
+            break;
+        default:
+            cmd_.feed_cmd.is_feed_u = false;
+            cmd_.feed_cmd.is_feed_m = false;
+            cmd_.feed_cmd.is_feed_d = false;
             break;
     }
 }
@@ -723,6 +777,10 @@ void MainFsm::runOnDead()
     HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
     shoot_fsm_ptr_->reset();
     shoot_fsm_ptr_->update();
+
+    HW_ASSERT(feed_fsm_ptr_ != nullptr, "Feed FSM pointer is null", feed_fsm_ptr_);
+    feed_fsm_ptr_->reset();
+    feed_fsm_ptr_->update();
 }
 void MainFsm::runOnResurrection()
 {
@@ -738,6 +796,10 @@ void MainFsm::runOnResurrection()
     HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
     shoot_fsm_ptr_->reset();
     shoot_fsm_ptr_->update();
+
+    HW_ASSERT(feed_fsm_ptr_ != nullptr, "Feed FSM pointer is null", feed_fsm_ptr_);
+    feed_fsm_ptr_->reset();
+    feed_fsm_ptr_->update();
 }
 
 void MainFsm::runOnWorking()
@@ -761,6 +823,11 @@ void MainFsm::runOnWorking()
     shoot_fsm_ptr_->update();
     shoot_fsm_ptr_->genCmd(cmd_.shoot_cmd);
     shoot_fsm_ptr_->run();
+
+    HW_ASSERT(feed_fsm_ptr_ != nullptr, "Feed FSM pointer is null", feed_fsm_ptr_);
+    feed_fsm_ptr_->update();
+    feed_fsm_ptr_->genCmd(cmd_.feed_cmd);
+    feed_fsm_ptr_->run();
 
     if (is_laser_on_) {
         HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_SET);
@@ -815,6 +882,11 @@ void MainFsm::registerShootFsm(ShootFsm *shoot_fsm_ptr)
 {
     HW_ASSERT(shoot_fsm_ptr != nullptr, "Shoot FSM pointer is nullptr");
     shoot_fsm_ptr_ = shoot_fsm_ptr;
+}
+void MainFsm::registerFeedFsm(FeedFsm *feed_fsm_ptr)
+{
+    HW_ASSERT(feed_fsm_ptr != nullptr, "Feed FSM pointer is nullptr");
+    feed_fsm_ptr_ = feed_fsm_ptr;
 }
 void MainFsm::registerTeamDartStatusPkg(hw_rfr::TeamDartStatusPackage *team_dart_status_pkg)
 {
