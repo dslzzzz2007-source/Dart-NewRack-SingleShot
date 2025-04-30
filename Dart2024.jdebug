@@ -23,7 +23,7 @@ void OnProjectLoad (void) {
   // Dialog-generated settings
   //
   Project.SetDevice ("STM32F427II");
-  Project.SetHostIF ("USB", "269200585");
+  Project.SetHostIF ("USB", "69408752");
   Project.SetTargetIF ("SWD");
   Project.SetTIFSpeed ("4 MHz");
   Project.AddPathSubstitute ("C:/Users/Fanyi/Desktop/Dart2024/Dart2024", "$(ProjectDir)");
