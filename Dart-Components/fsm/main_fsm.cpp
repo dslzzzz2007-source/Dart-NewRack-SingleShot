@@ -136,7 +136,7 @@ void MainFsm::updateDartIdx()
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart2;
 
-                            is_shoot_ = false; //update
+                            is_shoot_ = false;
                         }
                         break;
                     case kDartIdxDart2:
@@ -154,7 +154,7 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart4:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart1;
-                            // is_all_shoot = true; update
+                            is_all_shoot = true;
                             is_shoot_ = false;
                         }
                         break;
@@ -406,7 +406,9 @@ void MainFsm::updateWorkingMode()
 void MainFsm::updateWorkingStep()
 {
     static float shoot_cnt = 0;  ///< 记录射击时间
-    static float LED_cnt = 0;  ///< 记录射击时间    
+    static float LED_cnt = 0;  ///< 记录LED时间
+    static float feed_cnt = 0;  ///< 记录供弹时间
+
     last_working_step_ = working_step_;
 
     switch (working_mode_) {
@@ -465,14 +467,14 @@ void MainFsm::updateWorkingStep()
             break;
 
         case kWorkingStepPulldown:
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) { 
-                // working_step_ = kWorkingStepGrab;
-                working_step_ = kWorkingStepPullup;
-                // is_next_ = false;
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+                working_step_ = kWorkingStepFeed;
             }
             break;
         case kWorkingStepFeed:
-            if (is_grab_) {
+            feed_cnt += kCtrlPeriod;
+            if (feed_cnt >= 0.5f) {
+                feed_cnt = 0;
                 working_step_ = kWorkingStepPullup;
             }
             break;
@@ -728,23 +730,73 @@ void MainFsm::genFeedCmd()
             }
             break;
         /* 自动供弹 */
+        case kWorkingStepReady:
+            if (dart_idx_ < kDartIdxDartNum) {
+                switch (dart_idx_)
+                {
+                    case kDartIdxDart1:
+                        cmd_.feed_cmd.is_feed_u = false;
+                        cmd_.feed_cmd.is_feed_m = false;
+                        cmd_.feed_cmd.is_feed_d = false;
+                    default:
+                        break;
+                };
+            }
+            break;
+
+        
         case kWorkingStepFeed:
             if (dart_idx_ < kDartIdxDartNum) {
-                // switch (expression)
-                // {
-                // case constant expression:
-                //     /* code */
-                //     break;
-                
-                // default:
-                //     break;
-                // };
+                switch (dart_idx_)
+                {
+                    case kDartIdxDart2:
+                        cmd_.feed_cmd.is_feed_d = true;
+                        break;
+                    case kDartIdxDart3:
+                        cmd_.feed_cmd.is_feed_d = true;
+                        break;
+                    case kDartIdxDart4:
+                        cmd_.feed_cmd.is_feed_d = true;
+                        break;
+                    default:
+                        break;
+                };
+            }
+            break;
+
+        case kWorkingStepPullup:
+            if (dart_idx_ < kDartIdxDartNum) {
+                switch (dart_idx_)
+                {
+                    case kDartIdxDart2:
+                        cmd_.feed_cmd.is_feed_d = false;
+                        cmd_.feed_cmd.is_feed_m = true; 
+                        break;
+                    case kDartIdxDart3:
+                        cmd_.feed_cmd.is_feed_d = false;
+                        cmd_.feed_cmd.is_feed_m = true; 
+                        break;
+                    default:
+                        break;
+                };
+            }
+            break;
+        
+        case kWorkingStepFinish:
+            if (dart_idx_ < kDartIdxDartNum) {
+                switch (dart_idx_)
+                {
+                    case kDartIdxDart2:
+                        cmd_.feed_cmd.is_feed_m = false;
+                        cmd_.feed_cmd.is_feed_u = true; 
+                        break;
+                    
+                    default:
+                        break;
+                };
             }
             break;
         default:
-            cmd_.feed_cmd.is_feed_u = false;
-            cmd_.feed_cmd.is_feed_m = false;
-            cmd_.feed_cmd.is_feed_d = false;
             break;
     }
 }

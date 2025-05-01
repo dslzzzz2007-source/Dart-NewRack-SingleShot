@@ -65,7 +65,7 @@ void FeedFsm::ctrl(void)
     static const float kServoFeedResetAngle = 90.0f;    // 舵机复位，供弹
 
     static const float kServoFeedStuckAngle = 85.0f;
-    static const float kServoFeedLhStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -1.0f;
+    static const float kServoFeedLhStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -1.0f; //舵机初始位置与此处耦合，需调整
     static const float kServoFeedLmStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle -4.0f; //由于舵机反装，左右互换
     static const float kServoFeedLdStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle -4.0f;
     static const float kServoFeedRhStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle +1.0f;

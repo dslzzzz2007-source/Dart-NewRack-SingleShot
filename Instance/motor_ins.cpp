@@ -62,7 +62,7 @@ hw_servo::Servo *CreateServoShoot()
 hw_servo::Servo *CreateServoFeedLh() //D
 {
     if (unique_servo_feed_lh == nullptr) {
-        unique_servo_feed_lh = new hw_servo::Servo(&htim5, TIM_CHANNEL_1, kServoFeed, 90);
+        unique_servo_feed_lh = new hw_servo::Servo(&htim5, TIM_CHANNEL_1, kServoFeed, 174);
     }
     return unique_servo_feed_lh;
 } //wtu
@@ -70,7 +70,7 @@ hw_servo::Servo *CreateServoFeedLh() //D
 hw_servo::Servo *CreateServoFeedLm() //C
 {
     if (unique_servo_feed_lm == nullptr) {
-        unique_servo_feed_lm = new hw_servo::Servo(&htim5, TIM_CHANNEL_2, kServoFeed, 90);
+        unique_servo_feed_lm = new hw_servo::Servo(&htim5, TIM_CHANNEL_2, kServoFeed, 1);
     }
     return unique_servo_feed_lm;
 } //wtu
@@ -78,14 +78,14 @@ hw_servo::Servo *CreateServoFeedLm() //C
 hw_servo::Servo *CreateServoFeedLd() //B
 {
     if (unique_servo_feed_ld == nullptr) {
-        unique_servo_feed_ld = new hw_servo::Servo(&htim5, TIM_CHANNEL_3, kServoFeed, 90);
+        unique_servo_feed_ld = new hw_servo::Servo(&htim5, TIM_CHANNEL_3, kServoFeed, 1);
     }
     return unique_servo_feed_ld;
 } //wtu
 hw_servo::Servo *CreateServoFeedRh() //W
 {
     if (unique_servo_feed_rh == nullptr) {
-        unique_servo_feed_rh = new hw_servo::Servo(&htim8, TIM_CHANNEL_1, kServoFeed, 90);
+        unique_servo_feed_rh = new hw_servo::Servo(&htim8, TIM_CHANNEL_1, kServoFeed, 6);
     }
     return unique_servo_feed_rh;
 } //wtu
@@ -93,7 +93,7 @@ hw_servo::Servo *CreateServoFeedRh() //W
 hw_servo::Servo *CreateServoFeedRm() //X
 {
     if (unique_servo_feed_rm == nullptr) {
-        unique_servo_feed_rm = new hw_servo::Servo(&htim8, TIM_CHANNEL_2, kServoFeed, 90);
+        unique_servo_feed_rm = new hw_servo::Servo(&htim8, TIM_CHANNEL_2, kServoFeed, 174);
     }
     return unique_servo_feed_rm;
 } //wtu
@@ -101,7 +101,7 @@ hw_servo::Servo *CreateServoFeedRm() //X
 hw_servo::Servo *CreateServoFeedRd() //Y
 {
     if (unique_servo_feed_rd == nullptr) {
-        unique_servo_feed_rd = new hw_servo::Servo(&htim8, TIM_CHANNEL_3, kServoFeed, 90);
+        unique_servo_feed_rd = new hw_servo::Servo(&htim8, TIM_CHANNEL_3, kServoFeed, 177);
     }
     return unique_servo_feed_rd;
 } //wtu

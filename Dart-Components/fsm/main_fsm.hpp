@@ -130,8 +130,8 @@ class MainFsm : public dart::Fsm
     };
 
     enum DartIdx : uint8_t {
-        kDartIdxDart1,
         kDartIdxDart2,
+        kDartIdxDart1,
         kDartIdxDart3,
         kDartIdxDart4,
         kDartIdxDartNum,
