@@ -62,10 +62,17 @@ void FeedFsm::genCmd(Cmd cmd)
 void FeedFsm::ctrl(void)
 {
     HW_ASSERT(is_init_finished_, "Feed is not initialized");
-    static const float kServoFeedStuckAngle = 90.0;  // 舵机转，卡住
-    static const float kServoFeedResetAngle = 0.0;    // 舵机复位，供弹
+    static const float kServoFeedResetAngle = 90.0f;    // 舵机复位，供弹
 
-    //   uint16_t num_CCR = ARR * 0.075 + angle * 200 / 180; // CCR=150->0°,CCR=250->90°,CCR=50->-90°
+    static const float kServoFeedStuckAngle = 85.0f;
+    static const float kServoFeedLhStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -1.0f;
+    static const float kServoFeedLmStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle -4.0f; //由于舵机反装，左右互换
+    static const float kServoFeedLdStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle -4.0f;
+    static const float kServoFeedRhStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle +1.0f;
+    static const float kServoFeedRmStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -1.0f;
+    static const float kServoFeedRdStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle +2.0f;
+
+    //  uint16_t num_CCR = ARR * 0.075 + angle * 200 / 180; // CCR=150->0°,CCR=250->90°,CCR=50->-90°
 
     switch (working_mode_) {
         case kFeedWorkingModeWorking:
@@ -81,18 +88,18 @@ void FeedFsm::ctrl(void)
                 servos_[kServoIdxFeedRH]->setAngle(kServoFeedResetAngle);
             } 
             else{
-                servos_[kServoIdxFeedLH]->setAngle(kServoFeedStuckAngle);
-                servos_[kServoIdxFeedRH]->setAngle(kServoFeedStuckAngle);
+                servos_[kServoIdxFeedLH]->setAngle(kServoFeedLhStuckAngle);
+                servos_[kServoIdxFeedRH]->setAngle(kServoFeedRhStuckAngle);
             }
             
             if(cmd_.is_feed_m)
             {
-                servos_[kServoIdxFeedLM]->setAngle(kServoFeedResetAngle);
+                servos_[kServoIdxFeedLM]->setAngle(kServoFeedResetAngle); 
                 servos_[kServoIdxFeedRM]->setAngle(kServoFeedResetAngle);
             }
             else{
-                servos_[kServoIdxFeedLM]->setAngle(kServoFeedStuckAngle);
-                servos_[kServoIdxFeedRM]->setAngle(kServoFeedStuckAngle);
+                servos_[kServoIdxFeedLM]->setAngle(kServoFeedLmStuckAngle); 
+                servos_[kServoIdxFeedRM]->setAngle(kServoFeedRmStuckAngle);
             }
             
             if(cmd_.is_feed_d)
@@ -101,8 +108,8 @@ void FeedFsm::ctrl(void)
                 servos_[kServoIdxFeedRD]->setAngle(kServoFeedResetAngle);
             }
             else{
-                servos_[kServoIdxFeedLD]->setAngle(kServoFeedStuckAngle);
-                servos_[kServoIdxFeedRD]->setAngle(kServoFeedStuckAngle);
+                servos_[kServoIdxFeedLD]->setAngle(kServoFeedLdStuckAngle);
+                servos_[kServoIdxFeedRD]->setAngle(kServoFeedRdStuckAngle);
             }
             break;
 
@@ -143,6 +150,7 @@ void FeedFsm::updateData()
 }
 void FeedFsm::updateWorkState()
 {
+    work_state_ = WorkState::kWorkStateWorking;
     WorkState current_state = work_state_;
     if (current_state == WorkState::kWorkStateDead) {
         // 主控板程序在跑就意味着有电，所以直接从死亡状态进入复活状态

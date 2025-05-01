@@ -147,7 +147,7 @@ class MainFsm : public dart::Fsm
 
         kWorkingStepReady,     ///< 准备状态
         kWorkingStepPulldown,  ///< 拉下状态
-        kWorkingStepGrab,      ///< 抓取状态
+        kWorkingStepFeed,      ///< 抓取状态
         kWorkingStepPullup,    ///< 拉起状态
         kWorkingStepShoot,     ///< 射击状态
         kWorkingStepFinish,    ///< 完成状态
@@ -242,6 +242,7 @@ class MainFsm : public dart::Fsm
     uint8_t grab_step_ = 0;     ///< arm抓取工作步骤
     bool is_grab_ = false;      ///< arm抓取是否完成
     bool is_auto_aim_ = false;  ///< 是否自瞄
+    bool is__ = false;  ///< 供弹是否完成
 
     uint8_t rfr_tx_data_[255] = {0};  ///< 机器人交互数据包发送缓存
     size_t rfr_tx_data_len_ = 0;      ///< 机器人交互数据包发送缓存长度

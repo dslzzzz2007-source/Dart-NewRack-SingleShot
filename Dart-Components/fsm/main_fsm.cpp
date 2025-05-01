@@ -218,9 +218,9 @@ void MainFsm::updateIsShoot()
                 auto_aim_cnt = 0;
             }
 
-            if (rcInner()) {
-                is_next_ = true; //update
-            }
+            // if (rcInner()) {
+            //     is_next_ = true; //update
+            // }
             
             // 0.1s开启自瞄
             if (auto_aim_cnt > 0.1f) {
@@ -471,7 +471,7 @@ void MainFsm::updateWorkingStep()
                 // is_next_ = false;
             }
             break;
-        case kWorkingStepGrab:
+        case kWorkingStepFeed:
             if (is_grab_) {
                 working_step_ = kWorkingStepPullup;
             }
@@ -667,7 +667,7 @@ void MainFsm::genBeltCmd()
             cmd_.belt_cmd.length = kPullLength;
             break;
 
-        case kWorkingStepGrab:
+        case kWorkingStepFeed:
             break;
         
         case kWorkingStepManual:
@@ -725,6 +725,20 @@ void MainFsm::genFeedCmd()
                     default:
                         break;
                 }
+            }
+            break;
+        /* 自动供弹 */
+        case kWorkingStepFeed:
+            if (dart_idx_ < kDartIdxDartNum) {
+                // switch (expression)
+                // {
+                // case constant expression:
+                //     /* code */
+                //     break;
+                
+                // default:
+                //     break;
+                // };
             }
             break;
         default:
