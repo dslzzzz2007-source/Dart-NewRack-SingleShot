@@ -58,64 +58,72 @@ void MainFsm::updateDartData()
 
 void MainFsm::updateDartFeedData()
 {
-    // static float grab_tick = 0;
-    // static const float kGradTick[6] = {1.6f, 0.7, 0.9, 0.6, 0.6, 0.7};
+    // static float feed_tick = 0;
+    // static const float kFeedTick[2] = {0.2f, 0.7f};
 
+    // /*
+    // feed_step:0 down开
+    // feed_step:1 down关mid开
+    // feed_step:2 mid关up开
+    // feed_step:3 常开
+
+    // 1 -> 2 -> 3 -> 1 -> 2 -> 1
+    
+    // feed_step:4 交由拨轮控制
+    // */
     // switch (working_mode_) {
+        
+    //     // comp模式下，供弹状态更新
     //     case kWorkingModeComp:
-    //         if (last_working_step_ == kWorkingStepReady && working_step_ == kWorkingStepPulldown) {
-    //             grab_step_ = 0;
-    //             grab_tick = 0;
+    //         if (last_working_step_ == kWorkingStepPulldown && working_step_ == kWorkingStepPullup) {
+    //             feed_step_ = 0;
+    //             feed_tick = 0;
     //         }
-    //         // comp模式下，抓取状态更新
-    //         if (working_step_ == kWorkingStepPulldown && grab_step_ <= 2) {
-    //             grab_tick += kCtrlPeriod;
-    //             is_grab_ = false;
-    //             if (grab_tick >= kGradTick[grab_step_])  // 0.5s
+            
+            
+    //         if (working_step_ == kWorkingStepPullup) {
+    //             feed_tick += kCtrlPeriod;
+    //             is_feed_ = false;
+    //             if (feed_tick >= kFeedTick[feed_step_])  // 0.5s
     //             {
-    //                 grab_step_++;
-    //                 grab_tick = 0;
+    //                 feed_step_++;
+    //                 feed_tick = 0;
     //             }
-    //         } else {
-    //             if (grab_step_ == 6) {
-    //                 is_grab_ = true;
-    //             }
-    //         }
-
-    //         if (working_step_ == kWorkingStepGrab && grab_step_ <= 5) {
-    //             grab_tick += kCtrlPeriod;
-    //             is_grab_ = false;
-    //             if (grab_tick >= kGradTick[grab_step_])  // 0.5s
+    //         } 
+    //         else {
+    //             switch (dart_idx_)
     //             {
-    //                 grab_step_++;
-    //                 grab_tick = 0;
+    //                 case kDartIdxDart1:
+    //                     if (feed_step_ == 2) {
+    //                         feed_step_ = 0;
+    //                         is_feed_ = true;
+    //                     }
+    //                     break;
+    //                 case kDartIdxDart2:
+    //                     if (feed_step_ == 2) {
+    //                         feed_step_ = 0;
+    //                         is_feed_ = true;
+    //                     }
+    //                     break;
+    //                 case kDartIdxDart3:
+    //                     if (feed_step_ == 2) {
+    //                         feed_step_ = 0;
+    //                         is_feed_ = true;
+    //                     }
+    //                     break;
+    //                 case kDartIdxDart4:
+    //                     if (feed_step_ == 2) {
+    //                         feed_step_ = 0;
+    //                         is_feed_ = true;
+    //                     }
+    //                     break;
+    //                 default:
+    //                     break;
     //             }
-    //         } else {
-    //             if (grab_step_ == 6) {
-    //                 is_grab_ = true;
-    //             }
-    //         }
-    //         break;
-    //     case kWorkingModeFeedTest:
-    //         if (last_working_mode_ != kWorkingModeArmTest || last_dart_idx_ != dart_idx_) {
-    //             grab_step_ = 0;
-    //             grab_tick = 0;
-    //         }
-
-    //         grab_tick += kCtrlPeriod;
-    //         is_grab_ = false;
-    //         if (grab_tick >= kGradTick[grab_step_] && grab_step_ < 6)  // 0.5s
-    //         {
-    //             grab_step_++;
-    //             grab_tick = 0;
+                
     //         }
     //         break;
     //     default:
-    //         // 保证不是comp和arm test模式下，不会一直在抓取状态
-    //         if (working_mode_ != kWorkingModeComp) {
-    //             grab_step_ = 5;
-    //             is_grab_ = false;
-    //         }
     //         break;
     // }
 }
@@ -458,8 +466,11 @@ void MainFsm::updateWorkingStep()
         break;
 
         case kWorkingStepReady:
-            is_grab_ = false;
+            is_feed_ = false;
             shoot_cnt = 0;
+            LED_cnt = 0;
+            feed_cnt = 0;
+            feed_step_ = 0;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
             if (is_shoot_) {
                 working_step_ = kWorkingStepPulldown;
@@ -468,24 +479,25 @@ void MainFsm::updateWorkingStep()
 
         case kWorkingStepPulldown:
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
-                working_step_ = kWorkingStepFeed;
-            }
-            break;
-        case kWorkingStepFeed:
-            feed_cnt += kCtrlPeriod;
-            if (feed_cnt >= 0.5f) {
-                feed_cnt = 0;
                 working_step_ = kWorkingStepPullup;
             }
             break;
         case kWorkingStepPullup:
             LED_cnt += kCtrlPeriod;
-            if (LED_cnt >= 0.1f) {
-                LED_cnt = 0;
-                HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);;
+            feed_cnt += kCtrlPeriod;
+            if (LED_cnt >= 0.3f) {
+                HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
             }
+            
+            if (0.1f <= feed_cnt && feed_cnt <= 0.8f) {
+                feed_step_ = 1;
+            }
+            
+            if (feed_cnt >= 0.8f) {
+                feed_step_ = 2;
+            }
+
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
-                //&& is_next_
                 working_step_ = kWorkingStepShoot;
             }
             break;
@@ -704,6 +716,7 @@ void MainFsm::genShootCmd()
             break;
     }
 }
+
 void MainFsm::genFeedCmd()
 {
     switch (working_step_) {
@@ -735,9 +748,11 @@ void MainFsm::genFeedCmd()
                 switch (dart_idx_)
                 {
                     case kDartIdxDart1:
-                        cmd_.feed_cmd.is_feed_u = false;
-                        cmd_.feed_cmd.is_feed_m = false;
-                        cmd_.feed_cmd.is_feed_d = false;
+                        if(!is_all_shoot){
+                            cmd_.feed_cmd.is_feed_u = false;
+                            cmd_.feed_cmd.is_feed_m = false;
+                            cmd_.feed_cmd.is_feed_d = false;    
+                        }
                     default:
                         break;
                 };
@@ -745,41 +760,72 @@ void MainFsm::genFeedCmd()
             break;
 
         
-        case kWorkingStepFeed:
-            if (dart_idx_ < kDartIdxDartNum) {
-                switch (dart_idx_)
-                {
-                    case kDartIdxDart2:
-                        cmd_.feed_cmd.is_feed_d = true;
-                        break;
-                    case kDartIdxDart3:
-                        cmd_.feed_cmd.is_feed_d = true;
-                        break;
-                    case kDartIdxDart4:
-                        cmd_.feed_cmd.is_feed_d = true;
-                        break;
-                    default:
-                        break;
-                };
-            }
-            break;
+        // case kWorkingStepFeed:
+            // if (dart_idx_ < kDartIdxDartNum) {
+            //     switch (dart_idx_)
+            //     {
+            //         case kDartIdxDart2:
+            //             cmd_.feed_cmd.is_feed_d = true;
+            //             break;
+            //         case kDartIdxDart3:
+            //             cmd_.feed_cmd.is_feed_d = true;
+            //             break;
+            //         case kDartIdxDart4:
+            //             cmd_.feed_cmd.is_feed_d = true;
+            //             break;
+            //         default:
+            //             break;
+            //     };
+            // }
+            // break;
 
         case kWorkingStepPullup:
-            if (dart_idx_ < kDartIdxDartNum) {
-                switch (dart_idx_)
-                {
-                    case kDartIdxDart2:
-                        cmd_.feed_cmd.is_feed_d = false;
-                        cmd_.feed_cmd.is_feed_m = true; 
-                        break;
-                    case kDartIdxDart3:
-                        cmd_.feed_cmd.is_feed_d = false;
-                        cmd_.feed_cmd.is_feed_m = true; 
-                        break;
-                    default:
-                        break;
-                };
+            switch (feed_step_)
+            {
+
+                case 1:    
+                    if (dart_idx_ < kDartIdxDartNum) {
+                        switch (dart_idx_)
+                        {
+                            case kDartIdxDart2:
+                                cmd_.feed_cmd.is_feed_d = true;
+                                break;
+                            case kDartIdxDart3:
+                                cmd_.feed_cmd.is_feed_d = true;
+                                break;
+                            case kDartIdxDart4:
+                                cmd_.feed_cmd.is_feed_d = true;
+                                break;
+                            default:
+                                break;
+                        };
+                    }
+                    
+                break;
+                
+                case 2:
+                 
+                    if (dart_idx_ < kDartIdxDartNum) {
+                        switch (dart_idx_)
+                        {
+                            case kDartIdxDart2:
+                                cmd_.feed_cmd.is_feed_d = false;
+                                cmd_.feed_cmd.is_feed_m = true; 
+                                break;
+                            case kDartIdxDart3:
+                                cmd_.feed_cmd.is_feed_d = false;
+                                cmd_.feed_cmd.is_feed_m = true; 
+                                break;
+                            default:
+                                break;
+                        };
+                    }
+                break;
+
+                default:
+                    break;
             }
+            
             break;
         
         case kWorkingStepFinish:
@@ -802,15 +848,15 @@ void MainFsm::genFeedCmd()
 }
 void MainFsm::genArmCmd()
 {
-    static uint8_t *move_buff = nullptr, *last_move_buff = nullptr;
+    // static uint8_t *move_buff = nullptr, *last_move_buff = nullptr;
 
-    if (dart_idx_ < kDartIdxDartNum && grab_step_ < 6) {
-        move_buff = (uint8_t *)GetMoveBuff(dart_idx_, grab_step_);
-    }
-    if (last_move_buff != move_buff) {
-        HAL_UART_Transmit(arm_huart, (uint8_t *)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 50);
-        last_move_buff = move_buff;
-    }
+    // if (dart_idx_ < kDartIdxDartNum && grab_step_ < 6) {
+    //     move_buff = (uint8_t *)GetMoveBuff(dart_idx_, grab_step_);
+    // }
+    // if (last_move_buff != move_buff) {
+    //     HAL_UART_Transmit(arm_huart, (uint8_t *)GetMoveBuff(dart_idx_, grab_step_), strlen(GetMoveBuff(dart_idx_, grab_step_)), 50);
+    //     last_move_buff = move_buff;
+    // }
 }
 
 #pragma endregion
