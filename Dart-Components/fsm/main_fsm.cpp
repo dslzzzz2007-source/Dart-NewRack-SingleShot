@@ -644,13 +644,13 @@ void MainFsm::genScrewCmd()
             if(USECOMPEN){
                 // 皮筋疲劳补偿
                 if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
-                    cmd_.screw_cmd.height -= kScerwHeightCompensation;
+                    cmd_.screw_cmd.height -= kScrewHeightCompensation;
                 } else if (dart_idx_ == kDartIdxDart3 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
-                    cmd_.screw_cmd.height -= kScerwHeightCompensation;
+                    cmd_.screw_cmd.height -= kScrewHeightCompensation;
                 } else if (last_dart_idx_ == kDartIdxDart1 && dart_idx_ == kDartIdxDart2) {
-                    cmd_.screw_cmd.height += kScerwHeightCompensation;
+                    cmd_.screw_cmd.height += kScrewHeightCompensation;
                 } else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4) {
-                    cmd_.screw_cmd.height += kScerwHeightCompensation;
+                    cmd_.screw_cmd.height += kScrewHeightCompensation;
                 }
             }
             
