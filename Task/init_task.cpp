@@ -63,8 +63,8 @@ void InitTask(void)
     HAL_TIM_Base_Start_IT(&htim3);
     
     HAL_TIM_Base_Start(&htim2);
-    HAL_TIM_Base_Start(&htim5); //wtu
-    HAL_TIM_Base_Start(&htim8); //wtu
+    HAL_TIM_Base_Start(&htim5);
+    HAL_TIM_Base_Start(&htim8);
     
 }
 

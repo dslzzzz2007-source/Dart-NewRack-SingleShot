@@ -1,7 +1,8 @@
 
 
 Breakpoint=C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Dart-Components/fsm/main_fsm.cpp:399, State=BP_STATE_ON
-OpenDocument="main.c", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Core/Src/main.c", Line=107
+OpenDocument="motor_base.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/HW-Components/devices/motor/src/motor_base.cpp", Line=163
+OpenDocument="main.c", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Core/Src/main.c", Line=60
 OpenDocument="can_tx_mgr.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/HW-Components/bsp/comm/src/can_tx_mgr.cpp", Line=86
 OpenDocument="comm_ins.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Instance/comm_ins.cpp", Line=45
 OpenDocument="comm_task.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Task/comm_task.cpp", Line=39
@@ -17,24 +18,26 @@ OpenDocument="main_task.hpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/D
 OpenDocument="belt_fsm.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Dart-Components/modules/belt/belt_fsm.cpp", Line=77
 OpenDocument="servo.hpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/HW-Components/devices/servo/inc/servo.hpp", Line=100
 OpenToolbar="Debug", Floating=0, x=0, y=0
-OpenWindow="Call Stack", DockArea=RIGHT, x=0, y=1, w=180, h=286, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
-OpenWindow="Registers 1", DockArea=RIGHT, x=0, y=3, w=180, h=285, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, FilteredItems=[], RefreshRate=1
-OpenWindow="Source Files", DockArea=LEFT, x=0, y=1, w=1233, h=329, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
-OpenWindow="Disassembly", DockArea=RIGHT, x=0, y=2, w=180, h=285, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
-OpenWindow="Global Data", DockArea=RIGHT, x=0, y=0, w=180, h=285, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
-OpenWindow="Watched Data 1", DockArea=LEFT, x=0, y=0, w=1233, h=814, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Call Stack", DockArea=RIGHT, x=0, y=1, w=180, h=256, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Registers 1", DockArea=RIGHT, x=0, y=3, w=180, h=367, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, FilteredItems=[], RefreshRate=1
+OpenWindow="Source Files", DockArea=LEFT, x=0, y=1, w=1233, h=392, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Disassembly", DockArea=RIGHT, x=0, y=2, w=180, h=259, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Global Data", DockArea=RIGHT, x=0, y=0, w=180, h=259, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Watched Data 1", DockArea=LEFT, x=0, y=0, w=1233, h=751, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Data Sampling", DockArea=BOTTOM, x=1, y=0, w=943, h=232, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, VisibleTab=0, UniformSampleSpacing=0
-OpenWindow="Timeline", DockArea=BOTTOM, x=0, y=0, w=1616, h=232, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=1, DataPaneShown=1, PowerPaneShown=0, CodePaneShown=0, PinCursor="Cursor Movable", TimePerDiv="5 s", TimeStampFormat="Time", DataGraphDrawAsPoints=0, DataGraphLegendShown=1, DataGraphUniformSampleSpacing=0, DataGraphLegendPosition="980;0", PowerGraphDrawAsPoints=0, PowerGraphLegendShown=0, PowerGraphAvgFilterTime=Off, PowerGraphAvgFilterLen=Off, PowerGraphUniformSampleSpacing=0, PowerGraphLegendPosition="1899;-91", CodeGraphLegendShown=0, CodeGraphLegendPosition="1922;0"
-TableHeader="Global Data", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Location";"Size";"Type";"Scope"], ColWidths=[100;105;138;100;100;105]
+OpenWindow="Timeline", DockArea=BOTTOM, x=0, y=0, w=1616, h=232, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=1, DataPaneShown=1, PowerPaneShown=0, CodePaneShown=0, PinCursor="Cursor Movable", TimePerDiv="5 s", TimeStampFormat="Time", DataGraphDrawAsPoints=0, DataGraphLegendShown=1, DataGraphUniformSampleSpacing=0, DataGraphLegendPosition="980;0", PowerGraphDrawAsPoints=0, PowerGraphLegendShown=0, PowerGraphAvgFilterTime=Off, PowerGraphAvgFilterLen=Off, PowerGraphUniformSampleSpacing=0, PowerGraphLegendPosition="530;-91", CodeGraphLegendShown=0, CodeGraphLegendPosition="537;0"
+TableHeader="Global Data", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Location";"Size";"Type";"Scope"], ColWidths=[100;105;138;100;100;520]
 TableHeader="Call Stack", SortCol="Function", SortOrder="ASCENDING", VisibleCols=["Function";"Stack Frame";"Source";"PC";"Return Address";"Stack Used"], ColWidths=[157;183;245;131;300;134]
-TableHeader="Source Files", SortCol="File", SortOrder="ASCENDING", VisibleCols=["File";"Status";"Size";"#Insts";"Path"], ColWidths=[317;116;100;116;894]
+TableHeader="Source Files", SortCol="File", SortOrder="ASCENDING", VisibleCols=["File";"Status";"Size";"#Insts";"Path"], ColWidths=[317;116;100;116;1488]
 TableHeader="Data Sampling Table", SortCol="Index", SortOrder="ASCENDING", VisibleCols=["Index";"Time"], ColWidths=[100;100]
 TableHeader="Data Sampling Setup", SortCol="Expression", SortOrder="DESCENDING", VisibleCols=["Expression";"Type";"Value";"Min";"Max";"Average";"# Changes";"Min. Change";"Max. Change"], ColWidths=[255;100;105;100;100;127;149;171;171]
 TableHeader="Power Sampling", SortCol="Index", SortOrder="ASCENDING", VisibleCols=["Index";"Time";"Ch 0"], ColWidths=[100;100;100]
 TableHeader="Registers 1", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Description"], ColWidths=[103;183;399]
-TableHeader="Watched Data 1", SortCol="Expression", SortOrder="ASCENDING", VisibleCols=["Expression";"Location";"Refresh";"Value"], ColWidths=[400;112;218;469]
+TableHeader="Watched Data 1", SortCol="Expression", SortOrder="ASCENDING", VisibleCols=["Expression";"Location";"Refresh";"Value"], ColWidths=[400;112;218;503]
 TableHeader="RegisterSelectionDialog", SortCol="None", SortOrder="ASCENDING", VisibleCols=[], ColWidths=[]
 TableHeader="TargetExceptionDialog", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Address";"Description"], ColWidths=[200;100;100;1182]
 WatchedExpression="main_fsm_ptr", RefreshRate=5, Window=Watched Data 1
 WatchedExpression="main_task_run_count", RefreshRate=5, Window=Watched Data 1
-WatchedExpression="hcan1", Window=Watched Data 1
+WatchedExpression="hcan1", RefreshRate=5, Window=Watched Data 1
+WatchedExpression="kServoFeedRhStuckAngle", RefreshRate=5, Window=Watched Data 1
+WatchedExpression="main_task_one_time", RefreshRate=5, Window=Watched Data 1

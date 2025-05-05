@@ -233,7 +233,7 @@ class MainFsm : public dart::Fsm
     uint32_t work_tick_ = 0;                                           ///< 记录模块的运行时间，单位为 ms 【reset 无效】
     DartIdx dart_idx_ = kDartIdxDart1;                                 ///< 当前需要发射的飞镖id
     DartIdx last_dart_idx_ = kDartIdxDart1;                            ///< 当前需要发射的飞镖i
-    DartId dart_id_ = kDartIdRed;                                      ///< 飞镖当前是哪方
+    DartId dart_id_ = kDartIdBlue;                                      ///< 飞镖当前是哪方
 
     // 状态
     bool is_shoot_ = false;     ///< 是否射击

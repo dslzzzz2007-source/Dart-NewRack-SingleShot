@@ -216,7 +216,7 @@ void MainFsm::updateIsShoot()
              * @brief       手动内八发射
              * @arg         None
              * @retval       None
-             * @note       人手动开始后不会会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
+             * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
              */
             if (rcInner() || autoShoot()) {
                 shoot_cnt += kCtrlPeriod;
@@ -563,8 +563,9 @@ void MainFsm::genLaserCmd()
 void MainFsm::genScrewCmd()
 {
     const float kHalfArmor = 0.0028f;                     ///<  半块装甲板
+    const float kScrewMcZero = 0.0112f;                     ///<  机械标定零点
     static float kScrewZero = 0;                          ///< 记录当前为零点
-    const float kYawSideOffset[2] = {1 * kHalfArmor, 0};  ///< 红蓝双方不同yaw的偏差,red--0,blue--1
+    const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};  ///< 红蓝双方不同yaw的偏差,red--0,blue--1
     static float yaw_offset[2] = {0};                     ///< 记录两次的自瞄回传yaw值
     static bool is_calibration = false;                   ///< 是否已标定
     static bool is_shoot_first_time = false;
@@ -631,8 +632,8 @@ void MainFsm::genScrewCmd()
             }
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
-                // cmd_.screw_cmd.yaw = target_angle;
-                cmd_.screw_cmd.yaw = 0; //update:无自瞄，自锁
+                cmd_.screw_cmd.yaw = target_angle;
+                // cmd_.screw_cmd.yaw = 0; //update:无自瞄，自锁
             }
 
             if (USEGRAD) {
