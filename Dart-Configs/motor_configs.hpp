@@ -121,7 +121,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltReset = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltRhs = {
     {
         .auto_reset = true,
-        .kp = 30,
+        .kp = 50,
         .ki = 0.02,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
@@ -148,7 +148,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltRhs = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltLhs = {
     {
         .auto_reset = true,
-        .kp = 30,
+        .kp = 50,
         .ki = 0.02,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
