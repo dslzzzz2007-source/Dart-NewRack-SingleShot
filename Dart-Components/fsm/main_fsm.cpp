@@ -257,7 +257,7 @@ void MainFsm::updateIsShoot()
     }
 
     // 开始射击后，关闭自瞄
-    if (is_shoot_) {
+    if (is_start_shoot_) {
         is_auto_aim_ = false;
     }
 }
@@ -471,6 +471,7 @@ void MainFsm::updateWorkingStep()
             LED_cnt = 0;
             feed_cnt = 0;
             feed_step_ = 0;
+            is_start_shoot_ = false;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
             if (is_shoot_) {
                 working_step_ = kWorkingStepPulldown;
@@ -504,6 +505,7 @@ void MainFsm::updateWorkingStep()
 
         case kWorkingStepShoot:
             shoot_cnt += kCtrlPeriod;
+            is_start_shoot_ = true;
             // 等待1.0s后完成射击
             if (shoot_cnt >= 1.0f) {
                 working_step_ = kWorkingStepFinish;
@@ -633,7 +635,9 @@ void MainFsm::genScrewCmd()
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
                 cmd_.screw_cmd.yaw = target_angle;
-                // cmd_.screw_cmd.yaw = 0; //update:无自瞄，自锁
+            }
+            else{
+                cmd_.screw_cmd.yaw = 0;
             }
 
             if (USEGRAD) {

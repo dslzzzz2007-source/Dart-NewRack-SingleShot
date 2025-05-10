@@ -237,12 +237,12 @@ class MainFsm : public dart::Fsm
 
     // 状态
     bool is_shoot_ = false;     ///< 是否射击
+    bool is_start_shoot_ = false;     ///< 开始射击
     bool is_next_ = false;     ///< update是否进入下一步
     bool is_all_shoot = false;  ///< 是否全部射击
     uint8_t feed_step_ = 0;     ///< 供弹工作步骤
     bool is_feed_ = false;      ///< 供弹是否完成
     bool is_auto_aim_ = false;  ///< 是否自瞄
-    bool is__ = false;  ///< 供弹是否完成
 
     uint8_t rfr_tx_data_[255] = {0};  ///< 机器人交互数据包发送缓存
     size_t rfr_tx_data_len_ = 0;      ///< 机器人交互数据包发送缓存长度
