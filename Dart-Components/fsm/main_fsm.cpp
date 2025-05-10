@@ -285,7 +285,7 @@ bool MainFsm::autoShoot()
 
     last_is_auto_shoot = is_auto_shoot;
 
-    is_auto_shoot = ((comp_status_pkg_->getData().game_progress == hw_rfr::kCompStageOngoing) &&
+    is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
                      (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
 
     if (is_auto_shoot && !last_is_auto_shoot) {

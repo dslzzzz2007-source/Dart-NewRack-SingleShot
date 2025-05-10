@@ -36,7 +36,7 @@ bool LaserComm::encode(size_t& len, uint8_t* data)
     is_update_ = true;
     return true;
 }
-bool LaserComm::decode(size_t len, const uint8_t* data)
+bool LaserComm::decode(size_t len, const uint8_t* data, uint32_t rx_id)
 {
     /* 变量检查 */
 #pragma region

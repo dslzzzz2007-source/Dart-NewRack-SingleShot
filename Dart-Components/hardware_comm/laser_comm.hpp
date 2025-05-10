@@ -53,7 +53,8 @@ class LaserComm : public hw_comm::Transmitter, public hw_comm::Receiver
     virtual uint32_t rxId(void) const override { return kRxID; };
     virtual void txSuccessCb(void) override { encode_success_cnt_++; }
     virtual bool encode(size_t& len, uint8_t* data) override;
-    virtual bool decode(size_t len, const uint8_t* data) override;
+    virtual bool decode(size_t len, const uint8_t* data, uint32_t rx_id) override;
+    virtual const RxIds &rxIds(void) const override {return rx_ids_;}
     bool isOffline(void) { return oc_.isOffline(); }
     virtual void txCpltCb(void) {};
     virtual bool isUpdate(void) const { return is_update_; };
@@ -69,6 +70,7 @@ class LaserComm : public hw_comm::Transmitter, public hw_comm::Receiver
    private:
     const uint32_t kRxID = 0x0;
     const uint32_t kTxID = 0x0;
+    RxIds rx_ids_ = {0};
     uint8_t low_working_mode_ = 0;
     size_t len_ = 8;
     uint8_t encode_fail_cnt_ = 0;
