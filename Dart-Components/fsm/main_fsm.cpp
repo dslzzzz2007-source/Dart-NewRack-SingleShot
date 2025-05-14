@@ -486,7 +486,7 @@ void MainFsm::updateWorkingStep()
         case kWorkingStepPullup:
             LED_cnt += kCtrlPeriod;
             feed_cnt += kCtrlPeriod;
-            if (LED_cnt >= 0.3f) {
+            if (LED_cnt >= 0.9f) {
                 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
             }
             
@@ -595,6 +595,8 @@ void MainFsm::genScrewCmd()
             if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
                 // 开启自瞄
                 cmd_.screw_cmd.yaw = target_angle;
+                // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
+                yaw_offset[0] = target_angle;
             }
             break;
         
@@ -612,18 +614,19 @@ void MainFsm::genScrewCmd()
             }
             //
             if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time) {
-                yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
+                // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
+                yaw_offset[0] = target_angle;
                 if (yaw_offset[0] > 0) {
                     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
                 } else if (yaw_offset[0] < 0) {
                     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
                 }
-                // is_shoot_first_time = true; 
-                is_shoot_first_time = false; //update 
+                is_shoot_first_time = true;  
             }
 
             if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time) {
-                yaw_offset[1] = dart_comm_ptr_->getTargetYaw() - yaw_offset[0];
+                // yaw_offset[1] = dart_comm_ptr_->getTargetYaw() - yaw_offset[0];
+                yaw_offset[1] = target_angle - yaw_offset[0];                
                 if (yaw_offset[1] > 0) {
                     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
                 } else if (yaw_offset[1] < 0) {
@@ -938,8 +941,8 @@ void MainFsm::runOnWorking()
 
     HW_ASSERT(shoot_fsm_ptr_ != nullptr, "Shoot FSM pointer is null", shoot_fsm_ptr_);
     shoot_fsm_ptr_->update();
-    shoot_fsm_ptr_->genCmd(cmd_.shoot_cmd);
     shoot_fsm_ptr_->run();
+    shoot_fsm_ptr_->genCmd(cmd_.shoot_cmd);
 
     HW_ASSERT(feed_fsm_ptr_ != nullptr, "Feed FSM pointer is null", feed_fsm_ptr_);
     feed_fsm_ptr_->update();
