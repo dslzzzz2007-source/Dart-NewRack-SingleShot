@@ -143,8 +143,9 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart1:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart2;
-
-                            is_shoot_ = false;
+                            if(!DOUBLESHOOT){
+                                is_shoot_ = false;
+                            }
                         }
                         break;
                     case kDartIdxDart2:
@@ -156,7 +157,9 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart3:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart4;
-                            is_shoot_ = false; //update
+                            if(!DOUBLESHOOT){
+                                is_shoot_ = false;
+                            }
                         }
                         break;
                     case kDartIdxDart4:
@@ -220,20 +223,20 @@ void MainFsm::updateIsShoot()
              */
             if (rcInner() || autoShoot()) {
                 shoot_cnt += kCtrlPeriod;
-                auto_aim_cnt += kCtrlPeriod;
+                // auto_aim_cnt += kCtrlPeriod;
             } else {
                 shoot_cnt = 0;
-                auto_aim_cnt = 0;
+                // auto_aim_cnt = 0;
             }
-
-            // if (rcInner()) {
-            //     is_next_ = true; //update
-            // }
             
             // 0.1s开启自瞄
-            if (auto_aim_cnt > 0.1f) {
+            if(comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit)){
                 is_auto_aim_ = true;
             }
+            else{
+                is_auto_aim_ = false;
+            }
+
             // 3.1s发射
             if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f) {
                 is_shoot_ = true;
@@ -248,6 +251,7 @@ void MainFsm::updateIsShoot()
             break;
         case kWorkingModeManual:
             is_shoot_ = true;
+            is_auto_aim_ = false;
             break;
 
         default:
@@ -257,9 +261,9 @@ void MainFsm::updateIsShoot()
     }
 
     // 开始射击后，关闭自瞄
-    if (is_start_shoot_) {
-        is_auto_aim_ = false;
-    }
+    // if (is_start_shoot_) {
+    //     is_auto_aim_ = false;
+    // }
 }
 bool MainFsm::rcInner()
 {
@@ -282,9 +286,9 @@ bool MainFsm::autoShoot()
     const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
     const float kSecondWaitTime = 90.0 - kWaitTime;  ///< 第一二发镖发射70s后才开始进行检测
     static float shoot_wait;                         ///< 比赛开始后的等待时间
-
+    static float zzxmonitor;
     last_is_auto_shoot = is_auto_shoot;
-
+    zzxmonitor = comp_status_pkg_->getData().game_progress;
     is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
                      (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
 
@@ -471,7 +475,7 @@ void MainFsm::updateWorkingStep()
             LED_cnt = 0;
             feed_cnt = 0;
             feed_step_ = 0;
-            is_start_shoot_ = false;
+            // is_start_shoot_ = false;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
             if (is_shoot_) {
                 working_step_ = kWorkingStepPulldown;
@@ -505,13 +509,12 @@ void MainFsm::updateWorkingStep()
 
         case kWorkingStepShoot:
             shoot_cnt += kCtrlPeriod;
-            is_start_shoot_ = true;
             // 等待1.0s后完成射击
             if (shoot_cnt >= 1.0f) {
+                // is_start_shoot_ = true;
                 working_step_ = kWorkingStepFinish;
             }
             break;
-
         case kWorkingStepFinish:
             break;
         default:
@@ -565,7 +568,7 @@ void MainFsm::genLaserCmd()
 void MainFsm::genScrewCmd()
 {
     const float kHalfArmor = 0.0028f;                     ///<  半块装甲板
-    const float kScrewMcZero = 0.0112f;                     ///<  机械标定零点
+    const float kScrewMcZero = 0.0f;                     ///<  机械标定零点
     static float kScrewZero = 0;                          ///< 记录当前为零点
     const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};  ///< 红蓝双方不同yaw的偏差,red--0,blue--1
     static float yaw_offset[2] = {0};                     ///< 记录两次的自瞄回传yaw值
@@ -615,23 +618,23 @@ void MainFsm::genScrewCmd()
             //
             if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time) {
                 // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
-                yaw_offset[0] = target_angle;
-                if (yaw_offset[0] > 0) {
-                    cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                } else if (yaw_offset[0] < 0) {
-                    cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
-                }
+                // yaw_offset[0] = target_angle;
+                // if (yaw_offset[0] > 0) {
+                //     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                // } else if (yaw_offset[0] < 0) {
+                //     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                // }
                 is_shoot_first_time = true;  
             }
 
             if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time) {
                 // yaw_offset[1] = dart_comm_ptr_->getTargetYaw() - yaw_offset[0];
-                yaw_offset[1] = target_angle - yaw_offset[0];                
-                if (yaw_offset[1] > 0) {
-                    cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                } else if (yaw_offset[1] < 0) {
-                    cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
-                }
+                // yaw_offset[1] = target_angle - yaw_offset[0];                
+                // if (yaw_offset[1] > 0) {
+                //     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+                // } else if (yaw_offset[1] < 0) {
+                //     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+                // }
 
                 is_shoot_second_time = true;
             }
