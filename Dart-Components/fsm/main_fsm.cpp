@@ -229,7 +229,7 @@ void MainFsm::updateIsShoot()
                 // auto_aim_cnt = 0;
             }
             
-            // 0.1s开启自瞄
+            //仅在自检阶段自瞄
             if(comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit)){
                 is_auto_aim_ = true;
             }
@@ -284,7 +284,7 @@ bool MainFsm::autoShoot()
     static bool is_auto_shoot = false, last_is_auto_shoot = false;  ///< 是否满足自动射击条件
     static bool is_first_shoot = false;
     const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
-    const float kSecondWaitTime = 90.0 - kWaitTime;  ///< 第一二发镖发射70s后才开始进行检测
+    const float kSecondWaitTime = 30.0 - kWaitTime;  ///< 第一二发镖发射35s后才开始进行检测
     static float shoot_wait;                         ///< 比赛开始后的等待时间
     static float zzxmonitor;
     last_is_auto_shoot = is_auto_shoot;
@@ -568,7 +568,7 @@ void MainFsm::genLaserCmd()
 void MainFsm::genScrewCmd()
 {
     const float kHalfArmor = 0.0028f;                     ///<  半块装甲板
-    const float kScrewMcZero = 0.0f;                     ///<  机械标定零点
+    const float kScrewMcZero = 0.0f;                     ///<  机械标定零点 正右左负
     static float kScrewZero = 0;                          ///< 记录当前为零点
     const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};  ///< 红蓝双方不同yaw的偏差,red--0,blue--1
     static float yaw_offset[2] = {0};                     ///< 记录两次的自瞄回传yaw值
@@ -617,6 +617,7 @@ void MainFsm::genScrewCmd()
             }
             //
             if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time) {
+                /* 制导镖架不补偿 */ 
                 // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
                 // yaw_offset[0] = target_angle;
                 // if (yaw_offset[0] > 0) {
@@ -643,13 +644,16 @@ void MainFsm::genScrewCmd()
                 cmd_.screw_cmd.yaw = target_angle;
             }
             else{
+                //防止丝杆爆转，代价是有概率is_auto_aim持续时间不长时，无法转到底
                 cmd_.screw_cmd.yaw = 0;
             }
 
             if (USEGRAD) {
                 // TODO: 梯度测试 1.0
-                static const float kGrad = 10.0f;
-                cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
+                static const float kGrad = 2.5f; // -> 0.5
+                if(dart_idx_ == kDartIdxDart3){
+                    cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
+                }
             }
 
             if(USECOMPEN){
