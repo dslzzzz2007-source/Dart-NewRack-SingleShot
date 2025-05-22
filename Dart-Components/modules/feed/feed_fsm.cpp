@@ -107,12 +107,12 @@ void FeedFsm::ctrl(void)
         case kFeedWorkingModeStandby:
             // 待机模式下，电机不转
             // servos_[kServoIdxFeed]->disable();
-            servos_[kServoIdxFeedLH]->setAngle(kServoFeedResetAngle);
-            servos_[kServoIdxFeedLM]->setAngle(kServoFeedResetAngle);
-            servos_[kServoIdxFeedLD]->setAngle(kServoFeedResetAngle);
-            servos_[kServoIdxFeedRH]->setAngle(kServoFeedResetAngle);
-            servos_[kServoIdxFeedRM]->setAngle(kServoFeedResetAngle);
-            servos_[kServoIdxFeedRD]->setAngle(kServoFeedResetAngle);
+            servos_[kServoIdxFeedLH]->setAngle(kServoFeedLhStuckAngle);
+            servos_[kServoIdxFeedLM]->setAngle(kServoFeedLmStuckAngle);
+            servos_[kServoIdxFeedLD]->setAngle(kServoFeedLdStuckAngle);
+            servos_[kServoIdxFeedRH]->setAngle(kServoFeedRhStuckAngle);
+            servos_[kServoIdxFeedRM]->setAngle(kServoFeedRmStuckAngle);
+            servos_[kServoIdxFeedRD]->setAngle(kServoFeedRdStuckAngle);
             break;
         default:
             servos_[kServoIdxFeedLH]->disable();

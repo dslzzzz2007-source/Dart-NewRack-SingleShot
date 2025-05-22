@@ -2,29 +2,34 @@
 GraphedExpression="yaw_offset[1]", Color=#a00909
 GraphedExpression="yaw_offset[0]", Color=#09a01b
 GraphedExpression="kScrewZero", Color=#09a087
-GraphedExpression="zzxmonitor", Color=#0984a0
+OpenDocument="stm32f4xx_hal_tim.c", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.c", Line=406
+OpenDocument="init_task.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Task/init_task.cpp", Line=60
+OpenDocument="_default_types.h", FilePath="D:/arm-none-eabi/arm-none-eabi/include/machine/_default_types.h", Line=0
 OpenDocument="stm32f4xx_it.c", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Core/Src/stm32f4xx_it.c", Line=98
 OpenDocument="main.c", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Core/Src/main.c", Line=65
 OpenDocument="rfr_pkg_0x0001_comp_status.hpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/HW-Components/devices/referee/inc/rfr_pkg/rfr_pkg_0x0001_comp_status.hpp", Line=52
-OpenDocument="main_fsm.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Dart-Components/fsm/main_fsm.cpp", Line=556
+OpenDocument="main_fsm.cpp", FilePath="C:/Users/zzx/Desktop/RoboMaster/RMCode/Dart2025/Dart-Components/fsm/main_fsm.cpp", Line=430
 OpenDocument="_ansi.h", FilePath="D:/arm-none-eabi/arm-none-eabi/include/_ansi.h", Line=0
 OpenToolbar="Debug", Floating=0, x=0, y=0
 OpenWindow="Call Stack", DockArea=RIGHT, x=0, y=1, w=180, h=163, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Registers 1", DockArea=RIGHT, x=0, y=3, w=180, h=163, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, FilteredItems=[], RefreshRate=1
+OpenWindow="Source Files", DockArea=LEFT, x=0, y=0, w=976, h=368, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Disassembly", DockArea=RIGHT, x=0, y=2, w=180, h=163, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Global Data", DockArea=RIGHT, x=0, y=0, w=180, h=163, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
-OpenWindow="Watched Data 1", DockArea=LEFT, x=0, y=0, w=976, h=655, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
+OpenWindow="Watched Data 1", DockArea=LEFT, x=0, y=1, w=976, h=286, FilterBarShown=1, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Data Sampling", DockArea=BOTTOM, x=2, y=0, w=750, h=721, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0, VisibleTab=0, UniformSampleSpacing=0
-OpenWindow="Timeline", DockArea=BOTTOM, x=1, y=0, w=1521, h=721, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=1, DataPaneShown=1, PowerPaneShown=0, CodePaneShown=0, PinCursor="Cursor Movable", TimePerDiv="20 s", TimeStampFormat="Time", DataGraphDrawAsPoints=0, DataGraphLegendShown=1, DataGraphUniformSampleSpacing=0, DataGraphLegendPosition="160;0", PowerGraphDrawAsPoints=0, PowerGraphLegendShown=0, PowerGraphAvgFilterTime=Off, PowerGraphAvgFilterLen=Off, PowerGraphUniformSampleSpacing=0, PowerGraphLegendPosition="1231;-91", CodeGraphLegendShown=0, CodeGraphLegendPosition="1254;0"
+OpenWindow="Timeline", DockArea=BOTTOM, x=1, y=0, w=1521, h=721, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=1, DataPaneShown=1, PowerPaneShown=0, CodePaneShown=0, PinCursor="Cursor Movable", TimePerDiv="20 s", TimeStampFormat="Time", DataGraphDrawAsPoints=0, DataGraphLegendShown=1, DataGraphUniformSampleSpacing=0, DataGraphLegendPosition="160;0", PowerGraphDrawAsPoints=0, PowerGraphLegendShown=0, PowerGraphAvgFilterTime=Off, PowerGraphAvgFilterLen=Off, PowerGraphUniformSampleSpacing=0, PowerGraphLegendPosition="569;-91", CodeGraphLegendShown=0, CodeGraphLegendPosition="576;0"
 OpenWindow="Console", DockArea=BOTTOM, x=0, y=0, w=287, h=721, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
-TableHeader="Global Data", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Location";"Size";"Type";"Scope"], ColWidths=[100;105;138;100;100;520]
+TableHeader="Global Data", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Location";"Size";"Type";"Scope"], ColWidths=[100;105;138;100;100;105]
 TableHeader="Call Stack", SortCol="Function", SortOrder="ASCENDING", VisibleCols=["Function";"Stack Frame";"Source";"PC";"Return Address";"Stack Used"], ColWidths=[157;183;245;131;300;134]
-TableHeader="Data Sampling Table", SortCol="Index", SortOrder="ASCENDING", VisibleCols=[" yaw_offset[1]";" yaw_offset[0]";"Index";"Time";" kScrewZero";" zzxmonitor"], ColWidths=[100;100;100;100;100;100]
+TableHeader="Data Sampling Table", SortCol="None", SortOrder="ASCENDING", VisibleCols=["Index";"Time";" yaw_offset[1]";" yaw_offset[0]";" kScrewZero"], ColWidths=[100;100;100;100;100]
 TableHeader="Data Sampling Setup", SortCol="Expression", SortOrder="DESCENDING", VisibleCols=["Expression";"Type";"Value";"Min";"Max";"Average";"# Changes";"Min. Change";"Max. Change"], ColWidths=[255;170;105;100;100;127;149;171;171]
 TableHeader="Power Sampling", SortCol="Index", SortOrder="ASCENDING", VisibleCols=["Index";"Time";"Ch 0"], ColWidths=[100;100;100]
-TableHeader="Registers 1", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Description"], ColWidths=[103;183;157]
+TableHeader="Registers 1", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Description"], ColWidths=[103;183;399]
 TableHeader="Watched Data 1", SortCol="Expression", SortOrder="ASCENDING", VisibleCols=["Expression";"Location";"Refresh";"Value"], ColWidths=[400;112;93;371]
 TableHeader="RegisterSelectionDialog", SortCol="None", SortOrder="ASCENDING", VisibleCols=[], ColWidths=[]
+TableHeader="TargetExceptionDialog", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Address";"Description"], ColWidths=[200;100;100;1182]
+TableHeader="Source Files", SortCol="File", SortOrder="ASCENDING", VisibleCols=["File";"Status";"Size";"#Insts";"Path"], ColWidths=[198;100;100;100;872]
 WatchedExpression="main_fsm_ptr", RefreshRate=5, Window=Watched Data 1
 WatchedExpression="main_task_run_count", RefreshRate=5, Window=Watched Data 1
 WatchedExpression="hcan1", RefreshRate=5, Window=Watched Data 1

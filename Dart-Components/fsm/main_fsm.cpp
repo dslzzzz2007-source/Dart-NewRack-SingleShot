@@ -143,7 +143,7 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart1:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart2;
-                            if(!DOUBLESHOOT){
+                            if(!DOUBLESHOOT && !QUADSHOOT){
                                 is_shoot_ = false;
                             }
                         }
@@ -151,13 +151,15 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart2:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart3;
-                            is_shoot_ = false;
+                            if(!QUADSHOOT){
+                                is_shoot_ = false;
+                            }
                         }
                         break;
                     case kDartIdxDart3:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart4;
-                            if(!DOUBLESHOOT){
+                            if(!DOUBLESHOOT && !QUADSHOOT){
                                 is_shoot_ = false;
                             }
                         }
@@ -229,7 +231,7 @@ void MainFsm::updateIsShoot()
                 // auto_aim_cnt = 0;
             }
             
-            //仅在自检阶段自瞄
+            // 仅在自检阶段自瞄
             if(comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit)){
                 is_auto_aim_ = true;
             }
@@ -286,9 +288,8 @@ bool MainFsm::autoShoot()
     const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
     const float kSecondWaitTime = 30.0 - kWaitTime;  ///< 第一二发镖发射35s后才开始进行检测
     static float shoot_wait;                         ///< 比赛开始后的等待时间
-    static float zzxmonitor;
+
     last_is_auto_shoot = is_auto_shoot;
-    zzxmonitor = comp_status_pkg_->getData().game_progress;
     is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
                      (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
 
@@ -422,7 +423,7 @@ void MainFsm::updateWorkingStep()
     static float feed_cnt = 0;  ///< 记录供弹时间
 
     last_working_step_ = working_step_;
-
+    
     switch (working_mode_) {
         case WorkingMode::kWorkingModeManual:
             working_step_ = kWorkingStepManual;
@@ -477,6 +478,9 @@ void MainFsm::updateWorkingStep()
             feed_step_ = 0;
             // is_start_shoot_ = false;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
+            if(LEDON){
+                HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
+            }
             if (is_shoot_) {
                 working_step_ = kWorkingStepPulldown;
             }
@@ -858,6 +862,9 @@ void MainFsm::genFeedCmd()
             }
             break;
         default:
+            cmd_.feed_cmd.is_feed_u = false; 
+            cmd_.feed_cmd.is_feed_m = false; 
+            cmd_.feed_cmd.is_feed_d = false;
             break;
     }
 }
@@ -928,7 +935,6 @@ void MainFsm::runOnResurrection()
     feed_fsm_ptr_->reset();
     feed_fsm_ptr_->update();
 }
-
 void MainFsm::runOnWorking()
 {
     HW_ASSERT(buzzer_ptr_ != nullptr, "Buzzer pointer is null", buzzer_ptr_);
