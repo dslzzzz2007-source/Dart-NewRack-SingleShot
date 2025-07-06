@@ -68,7 +68,7 @@ const hw_servo::ServoInfo kServoFeed{
 const hw_motor::OptionalParams kMotorParamsFeedRight{
     .input_type = hw_motor::InputType::kRaw,
     .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
-    .dir = hw_motor::kDirFwd,
+    .dir = hw_motor::kDirRev,
     /** 是否移除电机自带的减速器 */
     .remove_build_in_reducer = false,
     /** 电机输出端实际角度与规定角度的差值 */
@@ -79,7 +79,7 @@ const hw_motor::OptionalParams kMotorParamsFeedRight{
 const hw_motor::OptionalParams kMotorParamsFeedLeft{
     .input_type = hw_motor::InputType::kRaw,
     .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
-    .dir = hw_motor::kDirRev,
+    .dir = hw_motor::kDirFwd,
     /** 是否移除电机自带的减速器 */
     .remove_build_in_reducer = false,
     /** 电机输出端实际角度与规定角度的差值 */
@@ -142,7 +142,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedReset = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedRight = {
     {
         .auto_reset = true,
-        .kp = 50,
+        .kp = 15,
         .ki = 0.02,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
@@ -169,7 +169,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedRight = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedLeft = {
     {
         .auto_reset = true,
-        .kp = 50,
+        .kp = 15,
         .ki = 0.02,
         .kd = 0,
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),

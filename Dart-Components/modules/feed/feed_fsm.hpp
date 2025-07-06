@@ -37,7 +37,7 @@ union FeedCmd {
     struct {
         bool is_feed_u;
         bool is_feed_m;
-        bool is_feed_d;
+
         float length;
     };
     
@@ -46,7 +46,7 @@ union FeedCmd {
         if (this != &other) {  // 防止自赋值
             is_feed_u = other.is_feed_u;
             is_feed_m = other.is_feed_m;
-            is_feed_d = other.is_feed_d;
+
             length = other.length;
         }
         return *this;
@@ -57,7 +57,7 @@ union FeedCmd {
         return {
             is_feed_u || other.is_feed_u,
             is_feed_m || other.is_feed_m,
-            is_feed_d || other.is_feed_d,
+
             length + other.length};
     }
 
@@ -66,7 +66,7 @@ union FeedCmd {
         return {
             is_feed_u && !other.is_feed_u,
             is_feed_m && !other.is_feed_m,
-            is_feed_d && !other.is_feed_d,
+
             length - other.length};
     }
 
@@ -74,7 +74,7 @@ union FeedCmd {
     {
         return {is_feed_u,
             is_feed_m,
-            is_feed_d,
+
             length * scalar};
     }
 
@@ -82,7 +82,7 @@ union FeedCmd {
     {
         is_feed_u = is_feed_u || other.is_feed_u;
         is_feed_m = is_feed_m || other.is_feed_m;
-        is_feed_d = is_feed_d || other.is_feed_d;
+
         length += other.length;
         return *this;
     }
@@ -91,7 +91,7 @@ union FeedCmd {
     {
         is_feed_u = is_feed_u && !other.is_feed_u;
         is_feed_m = is_feed_m && !other.is_feed_m;
-        is_feed_d = is_feed_d && !other.is_feed_d;
+
         length -= other.length;
         return *this;
     }
@@ -100,7 +100,7 @@ union FeedCmd {
     {
         return is_feed_u == other.is_feed_u &&
                is_feed_m == other.is_feed_m &&
-               is_feed_d == other.is_feed_d &&
+
                length == other.length;
     }
 };

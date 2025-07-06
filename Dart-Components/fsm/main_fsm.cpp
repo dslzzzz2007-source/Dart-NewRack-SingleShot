@@ -648,7 +648,7 @@ void MainFsm::genScrewCmd()
                 cmd_.screw_cmd.yaw = target_angle;
             }
             else{
-                //防止丝杆爆转，代价是有概率is_auto_aim持续时间不长时，无法转到底
+                //防止丝杆爆转
                 cmd_.screw_cmd.yaw = 0;
             }
 
@@ -681,37 +681,37 @@ void MainFsm::genScrewCmd()
 }
 void MainFsm::genBeltCmd()
 {
-    static const float kPullDownLength = -837.0f;
-    // static const float kPullDownLength = -132.0f;
-    static const float kPullUpLength = -5.0f;
-    static const float kPullPeriod = 1.0f;
-    static float kPullLength =  kPullUpLength;
+    static const float kBeltPullDownLength = -837.0f;
+    // static const float kBeltPullDownLength = -132.0f;
+    static const float kBeltPullUpLength = -5.0f;
+    static const float kBeltPullPeriod = 1.0f;
+    static float kBeltPullLength =  kBeltPullUpLength;
 
     switch (working_step_) {
         case kWorkingStepPulldown:
-            kPullLength -= kPullPeriod;
-            kPullLength =  hello_world::Bound(kPullLength, kPullDownLength, kPullUpLength);
-            cmd_.belt_cmd.length = kPullLength;
+            kBeltPullLength -= kBeltPullPeriod;
+            kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
+            cmd_.belt_cmd.length = kBeltPullLength;
             break;
 
         case kWorkingStepPullup:
-            kPullLength += kPullPeriod;
-            kPullLength =  hello_world::Bound(kPullLength, kPullDownLength, kPullUpLength);
-            cmd_.belt_cmd.length = kPullLength;
+            kBeltPullLength += kBeltPullPeriod;
+            kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
+            cmd_.belt_cmd.length = kBeltPullLength;
             break;
 
         case kWorkingStepFeed:
             break;
         
         case kWorkingStepManual:
-            kPullLength += (kPullUpLength - kPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
-            kPullLength =  hello_world::Bound(kPullLength, kPullDownLength, kPullUpLength);
-            cmd_.belt_cmd.length = kPullLength; 
+            kBeltPullLength += (kBeltPullUpLength - kBeltPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
+            kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
+            cmd_.belt_cmd.length = kBeltPullLength; 
             break;
         
         default:
-            kPullLength = kPullUpLength;
-            cmd_.belt_cmd.length = kPullUpLength;
+            kBeltPullLength = kBeltPullUpLength;
+            cmd_.belt_cmd.length = kBeltPullUpLength;
             break;
     }
 }
@@ -738,8 +738,13 @@ void MainFsm::genShootCmd()
 
 void MainFsm::genFeedCmd()
 {
-    switch (working_step_) {
+    static const float kFeedPullDownLength = -450.0f;
+    static const float kFeedPullUpLength = -5.0f;
+    static const float kFeedPullPeriod = 1.0f;
+    static float kFeedPullLength =  kFeedPullUpLength;
 
+    switch (working_step_) {
+        /* 手动供弹 */
         case kWorkingStepFeedTest:
             static bool feed_rc_ptr_flag,feed_last_rc_ptr_flag;
             feed_last_rc_ptr_flag = feed_rc_ptr_flag;
@@ -753,13 +758,14 @@ void MainFsm::genFeedCmd()
                     case kDartIdxDart3:
                         cmd_.feed_cmd.is_feed_m = !cmd_.feed_cmd.is_feed_m;
                         break;
-                    case kDartIdxDart4:
-                        cmd_.feed_cmd.is_feed_d = !cmd_.feed_cmd.is_feed_d;
-                        break;
                     default:
                         break;
                 }
             }
+
+            kFeedPullLength += (kFeedPullUpLength - kFeedPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
+            kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
+            cmd_.feed_cmd.length = kFeedPullLength; 
             break;
         /* 自动供弹 */
         case kWorkingStepReady:
@@ -770,12 +776,15 @@ void MainFsm::genFeedCmd()
                         if(!is_all_shoot){
                             cmd_.feed_cmd.is_feed_u = false;
                             cmd_.feed_cmd.is_feed_m = false;
-                            cmd_.feed_cmd.is_feed_d = false;    
+                            // cmd_.feed_cmd.is_feed_d = false;    
                         }
                     default:
                         break;
                 };
             }
+
+            kFeedPullLength = kFeedPullUpLength;
+            cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
 
         
@@ -802,25 +811,25 @@ void MainFsm::genFeedCmd()
             switch (feed_step_)
             {
 
-                case 1:    
-                    if (dart_idx_ < kDartIdxDartNum) {
-                        switch (dart_idx_)
-                        {
-                            case kDartIdxDart2:
-                                cmd_.feed_cmd.is_feed_d = true;
-                                break;
-                            case kDartIdxDart3:
-                                cmd_.feed_cmd.is_feed_d = true;
-                                break;
-                            case kDartIdxDart4:
-                                cmd_.feed_cmd.is_feed_d = true;
-                                break;
-                            default:
-                                break;
-                        };
-                    }
+                // case 1:    
+                //     if (dart_idx_ < kDartIdxDartNum) {
+                //         switch (dart_idx_)
+                //         {
+                //             case kDartIdxDart2:
+                //                 cmd_.feed_cmd.is_feed_d = true;
+                //                 break;
+                //             case kDartIdxDart3:
+                //                 cmd_.feed_cmd.is_feed_d = true;
+                //                 break;
+                //             case kDartIdxDart4:
+                //                 cmd_.feed_cmd.is_feed_d = true;
+                //                 break;
+                //             default:
+                //                 break;
+                //         };
+                //     }
                     
-                break;
+                // break;
                 
                 case 2:
                  
@@ -828,11 +837,11 @@ void MainFsm::genFeedCmd()
                         switch (dart_idx_)
                         {
                             case kDartIdxDart2:
-                                cmd_.feed_cmd.is_feed_d = false;
+                                // cmd_.feed_cmd.is_feed_d = false;
                                 cmd_.feed_cmd.is_feed_m = true; 
                                 break;
                             case kDartIdxDart3:
-                                cmd_.feed_cmd.is_feed_d = false;
+                                // cmd_.feed_cmd.is_feed_d = false;
                                 cmd_.feed_cmd.is_feed_m = true; 
                                 break;
                             default:
@@ -845,6 +854,8 @@ void MainFsm::genFeedCmd()
                     break;
             }
             
+            kFeedPullLength = kFeedPullUpLength;
+            cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
         
         case kWorkingStepFinish:
@@ -860,11 +871,17 @@ void MainFsm::genFeedCmd()
                         break;
                 };
             }
+
+            kFeedPullLength = kFeedPullUpLength;
+            cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
         default:
             cmd_.feed_cmd.is_feed_u = false; 
             cmd_.feed_cmd.is_feed_m = false; 
-            cmd_.feed_cmd.is_feed_d = false;
+            // cmd_.feed_cmd.is_feed_d = false;
+
+            kFeedPullLength = kFeedPullUpLength;
+            cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
     }
 }

@@ -46,6 +46,10 @@ void CommTask()
 {
     CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltLhs());
     CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorBeltRhs());
+
+    CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorFeedLeft());
+    CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorFeedRight());
+
     CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorScrew());
 
     CreateCan1TxMgr()->startTransmit();

@@ -205,10 +205,14 @@ static void CommInit()
     // CAN滤波器初始化+打开
     can1_rx_mgr_ptr->addReceiver(CreateMotorBeltLhs());
     can1_rx_mgr_ptr->addReceiver(CreateMotorBeltRhs());
+    can1_rx_mgr_ptr->addReceiver(CreateMotorFeedLeft());
+    can1_rx_mgr_ptr->addReceiver(CreateMotorFeedRight());
     can1_rx_mgr_ptr->addReceiver(CreateMotorScrew());
 
     can1_tx_mgr_ptr->addTransmitter(CreateMotorBeltLhs());
     can1_tx_mgr_ptr->addTransmitter(CreateMotorBeltRhs());
+    can1_tx_mgr_ptr->addTransmitter(CreateMotorFeedLeft());
+    can1_tx_mgr_ptr->addTransmitter(CreateMotorFeedRight());
     can1_tx_mgr_ptr->addTransmitter(CreateMotorScrew());
 
     can1_rx_mgr_ptr->filterInit();
