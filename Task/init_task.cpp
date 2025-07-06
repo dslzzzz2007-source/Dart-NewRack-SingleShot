@@ -144,10 +144,9 @@ static void FeedFsmInit()
 
     feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLH, CreateServoFeedLh());
     feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLM, CreateServoFeedLm());
-    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLD, CreateServoFeedLd());
     feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRH, CreateServoFeedRh());
     feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRM, CreateServoFeedRm());
-    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRD, CreateServoFeedRd());
+
 }
 static void RfrInit()
 {
