@@ -65,6 +65,28 @@ const hw_servo::ServoInfo kServoFeed{
 
 // 电机都采用电流输入控制
 //  底盘初始化,根据自己车的设置方向来设置
+const hw_motor::OptionalParams kMotorParamsFeedRight{
+    .input_type = hw_motor::InputType::kRaw,
+    .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
+    .dir = hw_motor::kDirFwd,
+    /** 是否移除电机自带的减速器 */
+    .remove_build_in_reducer = false,
+    /** 电机输出端实际角度与规定角度的差值 */
+    .angle_offset = 0,
+    .offline_tick_thres = 300,
+};
+
+const hw_motor::OptionalParams kMotorParamsFeedLeft{
+    .input_type = hw_motor::InputType::kRaw,
+    .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
+    .dir = hw_motor::kDirRev,
+    /** 是否移除电机自带的减速器 */
+    .remove_build_in_reducer = false,
+    /** 电机输出端实际角度与规定角度的差值 */
+    .angle_offset = 0,
+    .offline_tick_thres = 300,
+};
+
 const hw_motor::OptionalParams kMotorParamsBeltRhs{
     .input_type = hw_motor::InputType::kRaw,
     .angle_range = hw_motor::AngleRange::kNegInfToPosInf,
@@ -102,6 +124,75 @@ const hw_motor::OptionalParams kMotorParamsScrew{
 // TODO: 这里的 PID params 需要按照实际情况修改
 //* 电机PID相关配置 *//
 #pragma region pid configs
+const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedReset = {
+    {
+        .auto_reset = true,
+        .kp = 600,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -10000.0f, 10000.0f),
+    },
+};
+
+const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedRight = {
+    {
+        .auto_reset = true,
+        .kp = 50,
+        .ki = 0.02,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -1.0f, 1.0f),
+        .inte_separation = hw_pid::InteSeparation(true, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -60.0f, 60.0f),
+    },
+    {
+        .auto_reset = true,
+        .kp = 600,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(true, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -10000.0f, 10000.0f),
+    },
+};
+
+const hw_pid::MultiNodesPid::ParamsList kPidParamsFeedLeft = {
+    {
+        .auto_reset = true,
+        .kp = 50,
+        .ki = 0.02,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -1.0f, 1.0f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+
+        .out_limit = hw_pid::OutLimit(true, -60.0f, 60.0f),
+    },
+    {
+        .auto_reset = true,
+        .kp = 600,
+        .ki = 0.0,
+        .kd = 0,
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(false, -0.5f, 0.5f),
+        .inte_separation = hw_pid::InteSeparation(false, -0.1f, 0.1f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -10000.0f, 10000.0f),
+    },
+};
 
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltReset = {
     {
