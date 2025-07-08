@@ -130,10 +130,8 @@ class FeedFsm : public dart::Fsm
     };
 
     enum ServoIdx : uint8_t {
-        kServoIdxFeedLH = 0,
-        kServoIdxFeedLM,
-        kServoIdxFeedRH,
-        kServoIdxFeedRM,
+        kServoIdxFeedH = 0,
+        kServoIdxFeedM,
         kServoIdxNum,
     };
 

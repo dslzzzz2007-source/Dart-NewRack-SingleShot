@@ -471,7 +471,6 @@ void MainFsm::updateWorkingStep()
         break;
 
         case kWorkingStepReady:
-            is_feed_ = false;
             shoot_cnt = 0;
             LED_cnt = 0;
             feed_cnt = 0;
@@ -506,7 +505,7 @@ void MainFsm::updateWorkingStep()
                 feed_step_ = 2;
             }
 
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_fsm_ptr_->isAtPos(cmd_.feed_cmd)) {
                 working_step_ = kWorkingStepShoot;
             }
             break;
@@ -516,6 +515,11 @@ void MainFsm::updateWorkingStep()
             // 等待1.0s后完成射击
             if (shoot_cnt >= 1.0f) {
                 // is_start_shoot_ = true;
+                working_step_ = kWorkingStepFeedup;
+            }
+            break;
+        case kWorkingStepFeedup:
+            if (feed_fsm_ptr_->isAtPos(cmd_.feed_cmd)) {
                 working_step_ = kWorkingStepFinish;
             }
             break;
@@ -700,9 +704,6 @@ void MainFsm::genBeltCmd()
             cmd_.belt_cmd.length = kBeltPullLength;
             break;
 
-        case kWorkingStepFeed:
-            break;
-        
         case kWorkingStepManual:
             kBeltPullLength += (kBeltPullUpLength - kBeltPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
             kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
@@ -739,7 +740,7 @@ void MainFsm::genShootCmd()
 void MainFsm::genFeedCmd()
 {
     static const float kFeedPullDownLength = -450.0f;
-    static const float kFeedPullUpLength = -5.0f;
+    static const float kFeedPullUpLength = -12.0f;
     static const float kFeedPullPeriod = 1.0f;
     static float kFeedPullLength =  kFeedPullUpLength;
 
@@ -776,7 +777,6 @@ void MainFsm::genFeedCmd()
                         if(!is_all_shoot){
                             cmd_.feed_cmd.is_feed_u = false;
                             cmd_.feed_cmd.is_feed_m = false;
-                            // cmd_.feed_cmd.is_feed_d = false;    
                         }
                     default:
                         break;
@@ -787,75 +787,28 @@ void MainFsm::genFeedCmd()
             cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
 
-        
-        // case kWorkingStepFeed:
-            // if (dart_idx_ < kDartIdxDartNum) {
-            //     switch (dart_idx_)
-            //     {
-            //         case kDartIdxDart2:
-            //             cmd_.feed_cmd.is_feed_d = true;
-            //             break;
-            //         case kDartIdxDart3:
-            //             cmd_.feed_cmd.is_feed_d = true;
-            //             break;
-            //         case kDartIdxDart4:
-            //             cmd_.feed_cmd.is_feed_d = true;
-            //             break;
-            //         default:
-            //             break;
-            //     };
-            // }
-            // break;
+        case kWorkingStepPulldown:
+            if (dart_idx_ < kDartIdxDartNum) {
+                switch (dart_idx_)
+                {
+                    case kDartIdxDart3:
+                        cmd_.feed_cmd.is_feed_m = true; 
+                        break;
+                    case kDartIdxDart4:
+                        cmd_.feed_cmd.is_feed_m = true; 
+                        break;
+                    default:
+                        break;
+                };
+            }
+            break;
 
         case kWorkingStepPullup:
-            switch (feed_step_)
-            {
-
-                // case 1:    
-                //     if (dart_idx_ < kDartIdxDartNum) {
-                //         switch (dart_idx_)
-                //         {
-                //             case kDartIdxDart2:
-                //                 cmd_.feed_cmd.is_feed_d = true;
-                //                 break;
-                //             case kDartIdxDart3:
-                //                 cmd_.feed_cmd.is_feed_d = true;
-                //                 break;
-                //             case kDartIdxDart4:
-                //                 cmd_.feed_cmd.is_feed_d = true;
-                //                 break;
-                //             default:
-                //                 break;
-                //         };
-                //     }
-                    
-                // break;
-                
-                case 2:
-                 
-                    if (dart_idx_ < kDartIdxDartNum) {
-                        switch (dart_idx_)
-                        {
-                            case kDartIdxDart2:
-                                // cmd_.feed_cmd.is_feed_d = false;
-                                cmd_.feed_cmd.is_feed_m = true; 
-                                break;
-                            case kDartIdxDart3:
-                                // cmd_.feed_cmd.is_feed_d = false;
-                                cmd_.feed_cmd.is_feed_m = true; 
-                                break;
-                            default:
-                                break;
-                        };
-                    }
-                break;
-
-                default:
-                    break;
+            if(dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1){
+                kFeedPullLength -= kFeedPullPeriod;
+                kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
+                cmd_.feed_cmd.length = kFeedPullLength;    
             }
-            
-            kFeedPullLength = kFeedPullUpLength;
-            cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
         
         case kWorkingStepFinish:
@@ -871,17 +824,15 @@ void MainFsm::genFeedCmd()
                         break;
                 };
             }
-
-            kFeedPullLength = kFeedPullUpLength;
-            cmd_.feed_cmd.length = kFeedPullUpLength;
+            break;
+        case kWorkingStepFeedup:
+            if(dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1){
+                kFeedPullLength += kFeedPullPeriod;
+                kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
+                cmd_.feed_cmd.length = kFeedPullLength;    
+            }
             break;
         default:
-            cmd_.feed_cmd.is_feed_u = false; 
-            cmd_.feed_cmd.is_feed_m = false; 
-            // cmd_.feed_cmd.is_feed_d = false;
-
-            kFeedPullLength = kFeedPullUpLength;
-            cmd_.feed_cmd.length = kFeedPullUpLength;
             break;
     }
 }

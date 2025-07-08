@@ -142,10 +142,8 @@ static void FeedFsmInit()
 {
     HW_ASSERT(feed_fsm_ptr != nullptr, "Feed FSM pointer is nullptr", feed_fsm_ptr);
 
-    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLH, CreateServoFeedLh());
-    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedLM, CreateServoFeedLm());
-    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRH, CreateServoFeedRh());
-    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedRM, CreateServoFeedRm());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedH, CreateServoFeedH());
+    feed_fsm_ptr->registerServo(FeedFsm::kServoIdxFeedM, CreateServoFeedM());
 
     feed_fsm_ptr->registerMotor(FeedFsm::kMotorIdxFeedLeft, CreateMotorFeedLeft());
     feed_fsm_ptr->registerMotor(FeedFsm::kMotorIdxFeedRight, CreateMotorFeedRight());

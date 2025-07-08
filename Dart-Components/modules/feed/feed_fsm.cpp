@@ -113,30 +113,22 @@ void FeedFsm::ctrl(void)
                 motors_[i]->setInput(out_ls[0]);
             }
 
-            servos_[kServoIdxFeedLH]->enable();
-            servos_[kServoIdxFeedLM]->enable();
-
-            servos_[kServoIdxFeedRH]->enable();
-            servos_[kServoIdxFeedRM]->enable();
-  
+            servos_[kServoIdxFeedH]->enable();
+            servos_[kServoIdxFeedM]->enable();
             
             if (cmd_.is_feed_u) {
-                servos_[kServoIdxFeedLH]->setAngle(kServoFeedResetAngle);
-                servos_[kServoIdxFeedRH]->setAngle(kServoFeedResetAngle);
+                servos_[kServoIdxFeedH]->setAngle(kServoFeedResetAngle);
             } 
             else{
-                servos_[kServoIdxFeedLH]->setAngle(kServoFeedLhStuckAngle);
-                servos_[kServoIdxFeedRH]->setAngle(kServoFeedRhStuckAngle);
+                servos_[kServoIdxFeedH]->setAngle(kServoFeedhStuckAngle);
             }
             
             if(cmd_.is_feed_m)
             {
-                servos_[kServoIdxFeedLM]->setAngle(kServoFeedResetAngle); 
-                servos_[kServoIdxFeedRM]->setAngle(kServoFeedResetAngle);
+                servos_[kServoIdxFeedM]->setAngle(kServoFeedResetAngle);
             }
             else{
-                servos_[kServoIdxFeedLM]->setAngle(kServoFeedLmStuckAngle); 
-                servos_[kServoIdxFeedRM]->setAngle(kServoFeedRmStuckAngle);
+                servos_[kServoIdxFeedM]->setAngle(kServoFeedmStuckAngle); 
             }
             break;
         case kFeedWorkingModeReset:
@@ -159,11 +151,8 @@ void FeedFsm::ctrl(void)
                     motors_[i]->setInput(out_ls[0]);
                 }
             }
-            servos_[kServoIdxFeedLH]->disable();
-            servos_[kServoIdxFeedLM]->disable();
-            servos_[kServoIdxFeedRH]->disable();
-            servos_[kServoIdxFeedRM]->disable();
-
+            servos_[kServoIdxFeedH]->disable();
+            servos_[kServoIdxFeedM]->disable();
             break;
 
         case kFeedWorkingModeStandby:
@@ -172,39 +161,31 @@ void FeedFsm::ctrl(void)
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
                 motors_[i]->setInput(0);
             }
-            servos_[kServoIdxFeedLH]->setAngle(kServoFeedLhStuckAngle);
-            servos_[kServoIdxFeedLM]->setAngle(kServoFeedLmStuckAngle);
-            servos_[kServoIdxFeedRH]->setAngle(kServoFeedRhStuckAngle);
-            servos_[kServoIdxFeedRM]->setAngle(kServoFeedRmStuckAngle);
+            servos_[kServoIdxFeedH]->setAngle(kServoFeedhStuckAngle);
+            servos_[kServoIdxFeedM]->setAngle(kServoFeedmStuckAngle);
             break;
         case kFeedWorkingModeOffline:
             // 离线模式下，电机不转
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
                 motors_[i]->setInput(0);
             }
-            servos_[kServoIdxFeedLH]->disable();
-            servos_[kServoIdxFeedLM]->disable();
-            servos_[kServoIdxFeedRH]->disable();
-            servos_[kServoIdxFeedRM]->disable();
+            servos_[kServoIdxFeedH]->disable();
+            servos_[kServoIdxFeedM]->disable();
             break;
         case kFeedWorkingModeStuck:
             // 堵转模式下，电机不转
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
                 motors_[i]->setInput(0);
             }
-            servos_[kServoIdxFeedLH]->disable();
-            servos_[kServoIdxFeedLM]->disable();
-            servos_[kServoIdxFeedRH]->disable();
-            servos_[kServoIdxFeedRM]->disable();
+            servos_[kServoIdxFeedH]->disable();
+            servos_[kServoIdxFeedM]->disable();
             break;
         default:
             for (uint8_t i = 0; i < kMotorIdxNum; i++) {
                 motors_[i]->setInput(0);
             }
-            servos_[kServoIdxFeedLH]->disable();
-            servos_[kServoIdxFeedLM]->disable();
-            servos_[kServoIdxFeedRH]->disable();
-            servos_[kServoIdxFeedRM]->disable();
+            servos_[kServoIdxFeedH]->disable();
+            servos_[kServoIdxFeedM]->disable();
             break;
     }
 }   

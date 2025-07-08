@@ -40,10 +40,8 @@ hw_servo::Servo *CreateServoShoot();
 
 hw_motor::Motor *CreateMotorFeedLeft();
 hw_motor::Motor *CreateMotorFeedRight();
-hw_servo::Servo *CreateServoFeedLh();
-hw_servo::Servo *CreateServoFeedLm();
-hw_servo::Servo *CreateServoFeedRh();
-hw_servo::Servo *CreateServoFeedRm();
+hw_servo::Servo *CreateServoFeedH();
+hw_servo::Servo *CreateServoFeedM();
 dart::SteppingMotor *CreateSteppingMotor();
 
 //* 电机PID实例化 *//

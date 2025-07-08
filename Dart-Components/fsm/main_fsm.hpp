@@ -130,8 +130,8 @@ class MainFsm : public dart::Fsm
     };
 
     enum DartIdx : uint8_t {
-        kDartIdxDart2,
         kDartIdxDart1,
+        kDartIdxDart2,
         kDartIdxDart3,
         kDartIdxDart4,
         kDartIdxDartNum,
@@ -147,9 +147,9 @@ class MainFsm : public dart::Fsm
 
         kWorkingStepReady,     ///< 准备状态
         kWorkingStepPulldown,  ///< 拉下状态
-        kWorkingStepFeed,      ///< 抓取状态
         kWorkingStepPullup,    ///< 拉起状态
         kWorkingStepShoot,     ///< 射击状态
+        kWorkingStepFeedup,     ///< 供弹复位状态 
         kWorkingStepFinish,    ///< 完成状态
     };
 

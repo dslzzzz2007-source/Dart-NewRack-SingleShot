@@ -30,12 +30,10 @@ namespace hw_iksolver = hello_world::chassis_ik_solver;
 /* Exported macro ------------------------------------------------------------*/
 static const float kServoFeedResetAngle = 90.0f;    // 舵机复位，供弹
 static const float kServoFeedStuckAngle = 85.0f;
-static const float kServoFeedLhStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -2.0f; //舵机初始位置与此处耦合，需调整
-static const float kServoFeedLmStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle -4.0f; //由于舵机反装，左右互换
-static const float kServoFeedLdStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle -4.0f;
-static const float kServoFeedRhStuckAngle = kServoFeedResetAngle - kServoFeedStuckAngle +1.0f;
-static const float kServoFeedRmStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -3.0f;
-static const float kServoFeedRdStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle +2.0f;
+
+static const float kServoFeedhStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -2.0f; //舵机初始位置与此处耦合，需调整
+
+static const float kServoFeedmStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle;
 
 /* Exported constants --------------------------------------------------------*/
 const hw_pid::OutLimit kC620OutLimit = hw_pid::OutLimit(true, -16000.0f, 16000.0f);
