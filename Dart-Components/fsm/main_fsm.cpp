@@ -58,74 +58,6 @@ void MainFsm::updateDartData()
 
 void MainFsm::updateDartFeedData()
 {
-    // static float feed_tick = 0;
-    // static const float kFeedTick[2] = {0.2f, 0.7f};
-
-    // /*
-    // feed_step:0 down开
-    // feed_step:1 down关mid开
-    // feed_step:2 mid关up开
-    // feed_step:3 常开
-
-    // 1 -> 2 -> 3 -> 1 -> 2 -> 1
-    
-    // feed_step:4 交由拨轮控制
-    // */
-    // switch (working_mode_) {
-        
-    //     // comp模式下，供弹状态更新
-    //     case kWorkingModeComp:
-    //         if (last_working_step_ == kWorkingStepPulldown && working_step_ == kWorkingStepPullup) {
-    //             feed_step_ = 0;
-    //             feed_tick = 0;
-    //         }
-            
-            
-    //         if (working_step_ == kWorkingStepPullup) {
-    //             feed_tick += kCtrlPeriod;
-    //             is_feed_ = false;
-    //             if (feed_tick >= kFeedTick[feed_step_])  // 0.5s
-    //             {
-    //                 feed_step_++;
-    //                 feed_tick = 0;
-    //             }
-    //         } 
-    //         else {
-    //             switch (dart_idx_)
-    //             {
-    //                 case kDartIdxDart1:
-    //                     if (feed_step_ == 2) {
-    //                         feed_step_ = 0;
-    //                         is_feed_ = true;
-    //                     }
-    //                     break;
-    //                 case kDartIdxDart2:
-    //                     if (feed_step_ == 2) {
-    //                         feed_step_ = 0;
-    //                         is_feed_ = true;
-    //                     }
-    //                     break;
-    //                 case kDartIdxDart3:
-    //                     if (feed_step_ == 2) {
-    //                         feed_step_ = 0;
-    //                         is_feed_ = true;
-    //                     }
-    //                     break;
-    //                 case kDartIdxDart4:
-    //                     if (feed_step_ == 2) {
-    //                         feed_step_ = 0;
-    //                         is_feed_ = true;
-    //                     }
-    //                     break;
-    //                 default:
-    //                     break;
-    //             }
-                
-    //         }
-    //         break;
-    //     default:
-    //         break;
-    // }
 }
 
 void MainFsm::updateDartIdx()
@@ -178,6 +110,11 @@ void MainFsm::updateDartIdx()
                         dart_idx_ = kDartIdxDart1;
                         break;
                 }
+            }
+            break;
+        case kWorkingModeOneShoot:
+            if (last_working_mode_ != kWorkingModeOneShoot) {
+                dart_idx_ = kDartIdxDart1;
             }
             break;
         case kWorkingModeFeedTest:
@@ -239,6 +176,35 @@ void MainFsm::updateIsShoot()
                 is_auto_aim_ = false;
             }
 
+            // 3.1s发射
+            if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f) {
+                is_shoot_ = true;
+            }
+            if (is_all_shoot) {
+                is_shoot_ = false;
+            }
+
+            break;
+
+        case kWorkingModeOneShoot:
+            if (last_working_mode_ != kWorkingModeOneShoot) {
+                is_all_shoot = false;
+            }
+
+            /**
+             * @brief       手动内八发射
+             * @arg         None
+             * @retval       None
+             * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
+             */
+            if (rcInner() || autoShoot()) {
+                shoot_cnt += kCtrlPeriod;
+                // auto_aim_cnt += kCtrlPeriod;
+            } else {
+                shoot_cnt = 0;
+                // auto_aim_cnt = 0;
+            }
+            
             // 3.1s发射
             if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f) {
                 is_shoot_ = true;
@@ -397,7 +363,7 @@ void MainFsm::updateWorkingMode()
                     working_mode_ = WorkingMode::kWorkingModeStandby;
                     break;    
                 case hw_rc::SwitchState::kDown:
-                    working_mode_ = WorkingMode::kWorkingModeStandby;
+                    working_mode_ = WorkingMode::kWorkingModeOneShoot;
                     break;
                 case hw_rc::SwitchState::kErr:
                     working_mode_ = WorkingMode::kWorkingModeStandby;
@@ -442,7 +408,17 @@ void MainFsm::updateWorkingStep()
                 shoot_cnt = 0;
             }
             break;
-
+        
+        case WorkingMode::kWorkingModeOneShoot:
+            if (!is_shoot_) {
+                working_step_ = kWorkingStepReady;
+            }
+            if (rcInner()) {
+                working_step_ = kWorkingStepReady;
+                shoot_cnt = 0;
+            }
+            break;
+        
         case WorkingMode::kWorkingModeStandby:
             working_step_ = kWorkingStepReady;
             break;

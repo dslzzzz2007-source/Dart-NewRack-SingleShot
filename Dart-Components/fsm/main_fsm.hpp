@@ -127,6 +127,7 @@ class MainFsm : public dart::Fsm
         kWorkingModeCompPreparation,  ///< 比赛准备模式
         kWorkingModeControlPose,      ///< 自瞄测试
         kWorkingModeFeedTest,          ///< 供弹测试
+        kWorkingModeOneShoot,        ///< 单发射击
     };
 
     enum DartIdx : uint8_t {
