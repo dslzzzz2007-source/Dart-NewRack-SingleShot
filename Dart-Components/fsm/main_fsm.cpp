@@ -664,7 +664,7 @@ void MainFsm::genBeltCmd()
     static const float kBeltPullDownLength = -837.0f;
     // static const float kBeltPullDownLength = -132.0f;
     static const float kBeltPullUpLength = -5.0f;
-    static const float kBeltPullPeriod = 1.2f;
+    static const float kBeltPullPeriod = 1.1f;
     static float kBeltPullLength =  kBeltPullUpLength;
 
     switch (working_step_) {
@@ -715,9 +715,9 @@ void MainFsm::genShootCmd()
 
 void MainFsm::genFeedCmd()
 {
-    static const float kFeedPullDownLength = -450.0f;
+    static const float kFeedPullDownLength = -454.0f;
     static const float kFeedPullUpLength = -12.0f;
-    static const float kFeedPullPeriod = 1.2f;
+    static const float kFeedPullPeriod = 1.1f;
     static float kFeedPullLength =  kFeedPullUpLength;
 
     switch (working_step_) {
