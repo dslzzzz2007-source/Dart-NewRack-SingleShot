@@ -28,8 +28,8 @@ namespace hw_motor = hello_world::motor;
 namespace hw_servo = hello_world::servo;
 namespace hw_iksolver = hello_world::chassis_ik_solver;
 /* Exported macro ------------------------------------------------------------*/
-static const float kServoFeedResetAngle = 90.0f;    // 舵机复位，供弹
-static const float kServoFeedStuckAngle = 85.0f;
+static const float kServoFeedResetAngle = 120.0f;    // 舵机复位，供弹
+static const float kServoFeedStuckAngle = 55.0f;
 
 static const float kServoFeedhStuckAngle = kServoFeedResetAngle + kServoFeedStuckAngle -2.0f; //舵机初始位置与此处耦合，需调整
 

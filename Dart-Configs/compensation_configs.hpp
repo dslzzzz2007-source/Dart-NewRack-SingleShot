@@ -28,7 +28,7 @@
 #define USEGRAD 0
 #define USECOMPEN 0
 #define DOUBLESHOOT 0
-#define QUADSHOOT 0
+#define QUADSHOOT 1
 #define LEDON 0
 #endif  // !USEGRAD
 

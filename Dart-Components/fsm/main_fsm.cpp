@@ -688,7 +688,7 @@ void MainFsm::genBeltCmd()
     static const float kBeltPullDownLength = -837.0f;
     // static const float kBeltPullDownLength = -132.0f;
     static const float kBeltPullUpLength = -5.0f;
-    static const float kBeltPullPeriod = 1.0f;
+    static const float kBeltPullPeriod = 1.2f;
     static float kBeltPullLength =  kBeltPullUpLength;
 
     switch (working_step_) {
@@ -741,7 +741,7 @@ void MainFsm::genFeedCmd()
 {
     static const float kFeedPullDownLength = -450.0f;
     static const float kFeedPullUpLength = -12.0f;
-    static const float kFeedPullPeriod = 1.0f;
+    static const float kFeedPullPeriod = 1.2f;
     static float kFeedPullLength =  kFeedPullUpLength;
 
     switch (working_step_) {
@@ -809,13 +809,10 @@ void MainFsm::genFeedCmd()
                 kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
                 cmd_.feed_cmd.length = kFeedPullLength;    
             }
-            break;
-        
-        case kWorkingStepFinish:
-            if (dart_idx_ < kDartIdxDartNum) {
+                        if (dart_idx_ < kDartIdxDartNum) {
                 switch (dart_idx_)
                 {
-                    case kDartIdxDart2:
+                    case kDartIdxDart3:
                         cmd_.feed_cmd.is_feed_m = false;
                         cmd_.feed_cmd.is_feed_u = true; 
                         break;
@@ -824,6 +821,9 @@ void MainFsm::genFeedCmd()
                         break;
                 };
             }
+            break;
+        
+        case kWorkingStepFinish:
             break;
         case kWorkingStepFeedup:
             if(dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1){
