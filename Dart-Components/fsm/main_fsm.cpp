@@ -31,6 +31,12 @@ namespace dart
 /* External functions prototypes---------------------------------------------------------*/
 #pragma region update functions
 
+static const float kBeltPullDownLength = -840.0f;
+// static const float kBeltPullDownLength = -132.0f;
+static const float kBeltPullUpLength = -5.0f;
+static const float kBeltPullPeriod = 1.0f;
+static float kBeltPullLength =  kBeltPullUpLength;
+
 void MainFsm::update()
 {
     updateData();
@@ -113,9 +119,7 @@ void MainFsm::updateDartIdx()
             }
             break;
         case kWorkingModeOneShoot:
-            if (last_working_mode_ != kWorkingModeOneShoot) {
-                dart_idx_ = kDartIdxDart1;
-            }
+            dart_idx_ = kDartIdxDart1;
             break;
         case kWorkingModeFeedTest:
             switch (rc_ptr_->rc_r_switch()) {
@@ -386,7 +390,6 @@ void MainFsm::updateWorkingStep()
 {
     static float shoot_cnt = 0;  ///< 记录射击时间
     static float LED_cnt = 0;  ///< 记录LED时间
-    static float feed_cnt = 0;  ///< 记录供弹时间
 
     last_working_step_ = working_step_;
     
@@ -413,7 +416,7 @@ void MainFsm::updateWorkingStep()
             if (!is_shoot_) {
                 working_step_ = kWorkingStepReady;
             }
-            if (rcInner()) {
+            if (rcInner() && working_step_ == kWorkingStepFinish) {
                 working_step_ = kWorkingStepReady;
                 shoot_cnt = 0;
             }
@@ -449,8 +452,6 @@ void MainFsm::updateWorkingStep()
         case kWorkingStepReady:
             shoot_cnt = 0;
             LED_cnt = 0;
-            feed_cnt = 0;
-            feed_step_ = 0;
             // is_start_shoot_ = false;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
             if(LEDON){
@@ -468,17 +469,8 @@ void MainFsm::updateWorkingStep()
             break;
         case kWorkingStepPullup:
             LED_cnt += kCtrlPeriod;
-            feed_cnt += kCtrlPeriod;
             if (LED_cnt >= 0.9f) {
                 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
-            }
-            
-            if (0.1f <= feed_cnt && feed_cnt <= 0.8f) {
-                feed_step_ = 1;
-            }
-            
-            if (feed_cnt >= 0.8f) {
-                feed_step_ = 2;
             }
 
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_fsm_ptr_->isAtPos(cmd_.feed_cmd)) {
@@ -659,25 +651,16 @@ void MainFsm::genScrewCmd()
             break;
     }
 }
+
 void MainFsm::genBeltCmd()
 {
-    static const float kBeltPullDownLength = -837.0f;
-    // static const float kBeltPullDownLength = -132.0f;
-    static const float kBeltPullUpLength = -5.0f;
-    static const float kBeltPullPeriod = 1.1f;
-    static float kBeltPullLength =  kBeltPullUpLength;
-
     switch (working_step_) {
         case kWorkingStepPulldown:
-            kBeltPullLength -= kBeltPullPeriod;
-            kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
-            cmd_.belt_cmd.length = kBeltPullLength;
+            cmd_.belt_cmd.length = kBeltPullDownLength;
             break;
 
         case kWorkingStepPullup:
-            kBeltPullLength += kBeltPullPeriod;
-            kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
-            cmd_.belt_cmd.length = kBeltPullLength;
+            cmd_.belt_cmd.length = kBeltPullUpLength;
             break;
 
         case kWorkingStepManual:
@@ -717,7 +700,7 @@ void MainFsm::genFeedCmd()
 {
     static const float kFeedPullDownLength = -454.0f;
     static const float kFeedPullUpLength = -12.0f;
-    static const float kFeedPullPeriod = 1.1f;
+    static const float kFeedPullPeriod = 1.0f;
     static float kFeedPullLength =  kFeedPullUpLength;
 
     switch (working_step_) {
@@ -785,7 +768,7 @@ void MainFsm::genFeedCmd()
                 kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
                 cmd_.feed_cmd.length = kFeedPullLength;    
             }
-                        if (dart_idx_ < kDartIdxDartNum) {
+            if (dart_idx_ < kDartIdxDartNum) {
                 switch (dart_idx_)
                 {
                     case kDartIdxDart3:

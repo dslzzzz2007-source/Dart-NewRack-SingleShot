@@ -78,8 +78,8 @@ void BeltFsm::ctrl(void)
 {
     HW_ASSERT(is_init_finished_, "Belt is not initialized");
 
-    pid_data_[0] = motor_pids_[kMotorIdxBeltLhs]->getDatasAt(0);
-    pid_data_[1] = motor_pids_[kMotorIdxBeltLhs]->getDatasAt(1);
+    // pid_data_[0] = motor_pids_[kMotorIdxBeltLhs]->getDatasAt(0);
+    // pid_data_[1] = motor_pids_[kMotorIdxBeltLhs]->getDatasAt(1);
 
     if (last_work_mode_ != kBeltWorkingModeReset && last_work_mode_ != kBeltWorkingModeWorking && last_work_mode_ != kBeltWorkingModeStuck) {
         for (uint8_t i = 0; i < kMotorIdxNum; i++) {
@@ -153,6 +153,7 @@ void BeltFsm::updateData()
 {
     offlineCheck();
     updateIsAtPos();
+    updateIsInPos();
     switch (work_mode_) {
         case BeltWorkingMode::kBeltWorkingModeReset:
             resetCheck();
@@ -225,6 +226,22 @@ void BeltFsm::updateIsAtPos(void)
     }
 }
 
+void BeltFsm::updateIsInPos(void)
+{
+    static const float kInPosThres_[1] = {1.0f};
+
+    is_in_pos_ = true;
+    length_ = (motors_[kMotorIdxBeltLhs]->angle() + motors_[kMotorIdxBeltRhs]->angle()) / 2.0f / kLength2Angle_;
+    if (abs(length_ - target_length_) > kInPosThres_[0]) {
+        is_in_pos_ = false;
+    }
+}
+
+void BeltFsm::SetTargetLength(float target_length)
+{
+    target_length_ = target_length;
+}
+
 //* 状态设置 *//
 void BeltFsm::reset(void)
 {
@@ -264,6 +281,11 @@ bool BeltFsm::isAtPos(Cmd& cmd)
     } else {
         return false;
     }
+}
+
+bool BeltFsm::isInPos(Cmd& cmd)
+{
+    return is_in_pos_;
 }
 
 void BeltFsm::initFinishCheck(void)

@@ -148,11 +148,14 @@ class BeltFsm : public dart::Fsm
 
     void run(void);
 
+    void SetTargetLength(float target_length);
+
     //* 状态设置 *//
     void reset(void);
     void clearResetFlag(void);
     void setStandbyFlag(bool flag);
     bool isAtPos(Cmd& cmd);
+    bool isInPos(Cmd& cmd);
 
    private:
     //* update函数 *//
@@ -160,6 +163,7 @@ class BeltFsm : public dart::Fsm
     void updateWorkState();
     void updateWorkingMode();
     void updateIsAtPos(void);
+    void updateIsInPos(void);
 
     //* 控制函数 *//
     void ctrl(void);
@@ -184,6 +188,7 @@ class BeltFsm : public dart::Fsm
     const float kLengthMax_ = -0.1f;     ///< 最高抬升高度
     const float kLengthMin_ = -850.0f;   ///< 最低抬升高度
     float length_ = 0.0f;                ///< 当前抬升高度
+    float target_length_ = 0.0f;         ///< 目标抬升高度
 
     //* 离线检测相关 *//
     bool is_motor_offline_ = true;
@@ -201,7 +206,7 @@ class BeltFsm : public dart::Fsm
     //* 堵转相关 */
     /* 堵转电流阈值 */
     float kStuckCurrThres_[kMotorIdxNum] = {20.0, 20.0};
-    float kStuckTickThres_ = 50;  ///< 堵转检测阈值
+    float kStuckTickThres_ = 200;  ///< 堵转检测阈值
     uint16_t stuck_tick_[kMotorIdxNum] = {0};
 
     //* 状态 *//
@@ -212,6 +217,7 @@ class BeltFsm : public dart::Fsm
     bool is_stuck_ = false;    ///< 是否堵转
     bool is_standby_ = false;  ///< 是否待机
     bool is_at_pos_ = false;   ///< 是否到位
+    bool is_in_pos_ = false;   ///< 是否到位
     BeltWorkingMode work_mode_ = kBeltWorkingModeStandby;
     BeltWorkingMode last_work_mode_ = kBeltWorkingModeStandby;
     ErrorCode error_code_ = ErrorCode(kErrCodeNoErr | kErrCodeOffline);
