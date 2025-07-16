@@ -54,6 +54,8 @@ hw_pid::MultiNodesPid unique_motor_pid_feed_reset_right(kPidTypeCascade, kC610Ou
 
 hw_pid::MultiNodesPid unique_motor_pid_screw(kPidTypeCascade, kC620OutLimit, kPidParamsScrew);
 
+// 同步带差分PID控制器
+hw_pid::MultiNodesPid unique_motor_pid_belt_sync(kPidTypeCascade,hw_pid::OutLimit(true, -1600.0f, 1600.0f),kPidParamsBeltSync);
 /* External variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
 //* 电机实例化 *//
@@ -105,5 +107,5 @@ hw_pid::MultiNodesPid *CreateMotorPidFeedResetLeft() { return &unique_motor_pid_
 hw_pid::MultiNodesPid *CreateMotorPidFeedResetRight() { return &unique_motor_pid_feed_reset_right; }
 
 hw_pid::MultiNodesPid *CreateMotorPidScrew() { return &unique_motor_pid_screw; }
-
-/* Private function prototypes -----------------------------------------------*/
+// 同步带差分PID创建函数
+hw_pid::MultiNodesPid *CreateMotorPidBeltSync() { return &unique_motor_pid_belt_sync; }

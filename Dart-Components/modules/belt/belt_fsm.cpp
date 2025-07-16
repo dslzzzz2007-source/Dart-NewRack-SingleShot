@@ -50,6 +50,13 @@ void BeltFsm::registerResetPid(MotorIdx idx, MultiNodesPid* reset_pid_ptr)
     initFinishCheck();
 }
 
+void BeltFsm::registerSyncPid(MultiNodesPid* sync_pid_ptr)
+{
+    HW_ASSERT(sync_pid_ptr != nullptr, "Sync PID pointer is nullptr");
+    sync_pid_ = sync_pid_ptr;
+    initFinishCheck();
+}
+
 //* 运行函数，按顺序定时调用 *//
 
 void BeltFsm::update(void)
@@ -78,7 +85,7 @@ void BeltFsm::ctrl(void)
 {
     HW_ASSERT(is_init_finished_, "Belt is not initialized");
 
-    // pid_data_[0] = motor_pids_[kMotorIdxBeltLhs]->getDatasAt(0);
+    pid_data_[0] = &(sync_pid_->getParamsAt(0));
     // pid_data_[1] = motor_pids_[kMotorIdxBeltLhs]->getDatasAt(1);
 
     if (last_work_mode_ != kBeltWorkingModeReset && last_work_mode_ != kBeltWorkingModeWorking && last_work_mode_ != kBeltWorkingModeStuck) {
@@ -88,15 +95,37 @@ void BeltFsm::ctrl(void)
     }
     switch (work_mode_) {
         case kBeltWorkingModeWorking:
-            // 电机PID控制
-            for (uint8_t i = 0; i < kMotorIdxNum; i++) {
-                float ref_ls[1] = {cmd_.length * kLength2Angle_};
-                float fdb_ls[2] = {motors_[i]->angle(), motors_[i]->vel()};
-                float ffd_ls[1] = {0};
-                float out_ls[1] = {};
+            // 同步控制 + 位置控制
+            {
+                // 计算同步误差 (左 - 右)
+                float sync_error = motors_[kMotorIdxBeltLhs]->angle() - motors_[kMotorIdxBeltRhs]->angle();
+                
+                // 同步PID计算补偿量
+                float sync_compensation = 0.0f;
+                if (sync_pid_ != nullptr) {
+                    float sync_ref_ls[1] = {0.0f};  // 期望同步误差为0
+                    float sync_fdb_ls[1] = {sync_error};
+                    float sync_ffd_ls[1] = {0};
+                    float sync_out_ls[1] = {};
+                    
+                    sync_pid_->calc(sync_ref_ls, sync_fdb_ls, sync_ffd_ls, sync_out_ls);
+                    sync_compensation = sync_out_ls[0];
+                }
+                
+                // 电机PID控制，加入同步补偿
+                for (uint8_t i = 0; i < kMotorIdxNum; i++) {
+                    float ref_ls[1] = {cmd_.length * kLength2Angle_};
+                    float fdb_ls[2] = {motors_[i]->angle(), motors_[i]->vel()};
+                    float ffd_ls[1] = {0};
+                    float out_ls[1] = {};
 
-                motor_pids_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
-                motors_[i]->setInput(out_ls[0]);
+                    motor_pids_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
+
+                    float compensation = (i == kMotorIdxBeltLhs) ? sync_compensation/2.0f : -sync_compensation/2.0f;
+                    float motor_input = out_ls[0] + compensation;
+                    motor_input = hello_world::Bound(motor_input, -16000.0f, 16000.0f);
+                    motors_[i]->setInput(motor_input);
+                }
             }
             break;
         case kBeltWorkingModeReset:
@@ -264,6 +293,11 @@ void BeltFsm::reset(void)
     if (reset_pid_[0] != nullptr) {
         reset_pid_[0]->reset();
     }
+
+    // 重置同步PID
+    if (sync_pid_ != nullptr) {
+        sync_pid_->reset();
+    }
 }
 
 void BeltFsm::clearResetFlag(void)
@@ -302,6 +336,12 @@ void BeltFsm::initFinishCheck(void)
             is_init_finished_ = false;
             return;
         }
+    }
+
+    // 检查同步PID
+    if (sync_pid_ == nullptr) {
+        is_init_finished_ = false;
+        return;
     }
 
     is_init_finished_ = true;

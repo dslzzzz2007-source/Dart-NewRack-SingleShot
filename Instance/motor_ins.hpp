@@ -57,4 +57,7 @@ hw_pid::MultiNodesPid *CreateMotorPidFeedResetRight();
 
 hw_pid::MultiNodesPid *CreateMotorPidScrew();
 
+// 同步带差分PID创建函数声明
+hw_pid::MultiNodesPid *CreateMotorPidBeltSync();
+
 #endif /* ENGINEER_CANOPY_INSTANCE_MOTOR_INS_HPP_ */

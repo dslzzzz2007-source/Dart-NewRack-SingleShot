@@ -290,6 +290,21 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
 
 };  ///< 输出限制 @see OutLimit
 
+// 同步带差分PID参数 - 用于保持两个同步带转角相同
+const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltSync = {
+    {
+        .auto_reset = true,
+        .kp = 5000.0,                  // 同步控制比例增益
+        .ki = 0.0,                  // 积分增益，消除稳态同步误差
+        .kd = 0.0,                   // 微分增益，提高同步响应速度
+        .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),
+        .period_sub = hw_pid::PeriodSub(false, 2 * PI),
+        .inte_anti_windup = hw_pid::InteAntiWindup(true, -0.2f, 0.2f),
+        .inte_separation = hw_pid::InteSeparation(true, -0.05f, 0.05f),
+        .diff_filter = hw_pid::DiffFilter(true, -0.0f, 0.0f, 0.0f),
+        .out_limit = hw_pid::OutLimit(true, -1600.0f, 1600.0f),  // 同步补偿输出限制
+    },
+};
 #pragma endregion
 
 /* Exported types ------------------------------------------------------------*/

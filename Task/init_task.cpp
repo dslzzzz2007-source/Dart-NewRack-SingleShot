@@ -124,6 +124,7 @@ static void BeltFsmInit()
     belt_fsm_ptr->registerMotorPid(BeltFsm::kMotorIdxBeltRhs, CreateMotorPidBeltRhs());
     belt_fsm_ptr->registerResetPid(BeltFsm::kMotorIdxBeltLhs, CreateMotorPidBeltResetLhs());
     belt_fsm_ptr->registerResetPid(BeltFsm::kMotorIdxBeltRhs, CreateMotorPidBeltResetRhs());
+    belt_fsm_ptr->registerSyncPid(CreateMotorPidBeltSync());  // 注册同步PID
 }
 static void ScrewFsmInit()
 {

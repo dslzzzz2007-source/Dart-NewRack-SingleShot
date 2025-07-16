@@ -139,6 +139,7 @@ class BeltFsm : public dart::Fsm
     void registerMotor(MotorIdx idx, Motor* motor_ptr);
     void registerMotorPid(MotorIdx idx, MultiNodesPid* pid_ptr);
     void registerResetPid(MotorIdx idx, MultiNodesPid* reset_pid_ptr);
+    void registerSyncPid(MultiNodesPid* sync_pid_ptr);  // 注册同步PID
 
     //* 运行函数，按顺序定时调用 *//
 
@@ -179,8 +180,9 @@ class BeltFsm : public dart::Fsm
 
     //* 电机模块 *//
     MultiNodesPid* motor_pids_[kMotorIdxNum] = {nullptr};
-    MultiNodesPid::Datas pid_data_[2];
+    MultiNodesPid::Params* pid_data_[2] = {nullptr};
     MultiNodesPid* reset_pid_[kMotorIdxNum] = {nullptr};  ///< 同步带复位 PID 控制器
+    MultiNodesPid* sync_pid_ = nullptr;                    ///< 同步带差分 PID 控制器
     Motor* motors_[kMotorIdxNum] = {nullptr};
 
     //* Belt参数 *//
