@@ -294,7 +294,7 @@ const hw_pid::MultiNodesPid::ParamsList kPidParamsScrew = {
 const hw_pid::MultiNodesPid::ParamsList kPidParamsBeltSync = {
     {
         .auto_reset = true,
-        .kp = 5000.0,                  // 同步控制比例增益
+        .kp = 2300.0,                  // 同步控制比例增益
         .ki = 0.0,                  // 积分增益，消除稳态同步误差
         .kd = 0.0,                   // 微分增益，提高同步响应速度
         .setpoint_ramping = hw_pid::SetpointRamping(false, -0.1, 0.1, 0.1),

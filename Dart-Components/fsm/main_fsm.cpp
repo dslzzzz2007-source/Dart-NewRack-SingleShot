@@ -566,7 +566,7 @@ void MainFsm::genScrewCmd()
     }
     switch (working_mode_) {
         case WorkingMode::kWorkingModeCompPreparation:
-            cmd_.screw_cmd.yaw = kCtrlPeriod * rc_rh;
+            cmd_.screw_cmd.yaw = 2 * kCtrlPeriod * rc_rh;
             cmd_.screw_cmd.height += rc_lv * kRc2Height;
             break;
 
