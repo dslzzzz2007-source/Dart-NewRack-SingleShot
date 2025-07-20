@@ -117,7 +117,7 @@ void FeedFsm::ctrl(void)
             servos_[kServoIdxFeedM]->enable();
             
             if (cmd_.is_feed_u) {
-                servos_[kServoIdxFeedH]->setAngle(kServoFeedResetAngle);
+                servos_[kServoIdxFeedH]->setAngle(kServoFeedhResetAngle);
             } 
             else{
                 servos_[kServoIdxFeedH]->setAngle(kServoFeedhStuckAngle);
@@ -125,7 +125,7 @@ void FeedFsm::ctrl(void)
             
             if(cmd_.is_feed_m)
             {
-                servos_[kServoIdxFeedM]->setAngle(kServoFeedResetAngle);
+                servos_[kServoIdxFeedM]->setAngle(kServoFeedmResetAngle);
             }
             else{
                 servos_[kServoIdxFeedM]->setAngle(kServoFeedmStuckAngle); 
