@@ -156,6 +156,7 @@ void MainFsm::updateIsShoot()
         case kWorkingModeComp:
             if (last_working_mode_ != kWorkingModeComp) {
                 is_all_shoot = false;
+                is_shoot_ = false;
             }
 
             /**

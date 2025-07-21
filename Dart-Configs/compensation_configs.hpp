@@ -26,7 +26,7 @@
 
 #ifndef USEGRAD
 #define USEGRAD 0
-#define USECOMPEN 0
+#define USECOMPEN 1
 #define DOUBLESHOOT 1
 #define QUADSHOOT 0
 #define LEDON 0
