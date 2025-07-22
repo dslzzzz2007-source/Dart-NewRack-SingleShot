@@ -29,7 +29,7 @@ namespace hw_servo = hello_world::servo;
 namespace hw_iksolver = hello_world::chassis_ik_solver;
 /* Exported macro ------------------------------------------------------------*/
 static const float kServoFeedhResetAngle = 103.0f;    // 舵机复位，供弹
-static const float kServoFeedhStuckAngle = 63.0f;
+static const float kServoFeedhStuckAngle = 59.0f;
 
 static const float kServoFeedmResetAngle = 135.0f;    // 舵机复位，供弹
 static const float kServoFeedmStuckAngle = 175.0f;

@@ -700,7 +700,8 @@ void MainFsm::genShootCmd()
 void MainFsm::genFeedCmd()
 {
     static const float kFeedPullDownLength = -454.0f;
-    static const float kFeedPullUpLength = -12.0f;
+    static const float kFeedPullUpLength = -10.0f;
+    static const float kFeedCatchLength = -50.0f;
     static const float kFeedPullPeriod = 1.0f;
     static float kFeedPullLength =  kFeedPullUpLength;
 
@@ -751,10 +752,18 @@ void MainFsm::genFeedCmd()
             if (dart_idx_ < kDartIdxDartNum) {
                 switch (dart_idx_)
                 {
+                    case kDartIdxDart1:
+                        break;
+                    case kDartIdxDart2:
+                        break;
                     case kDartIdxDart3:
+                        kFeedPullLength = kFeedCatchLength;
+                        cmd_.feed_cmd.length = kFeedPullLength;
                         cmd_.feed_cmd.is_feed_m = true; 
                         break;
                     case kDartIdxDart4:
+                        kFeedPullLength = kFeedCatchLength;
+                        cmd_.feed_cmd.length = kFeedPullLength;
                         cmd_.feed_cmd.is_feed_m = true; 
                         break;
                     default:
