@@ -124,13 +124,13 @@ void MainFsm::updateDartIdx()
         case kWorkingModeFeedTest:
             switch (rc_ptr_->rc_r_switch()) {
                 case hw_rc::SwitchState::kUp:
-                    dart_idx_ = kDartIdxDart2;
+                    dart_idx_ = kDartIdxDart1;
                     break;
                 case hw_rc::SwitchState::kMid:
-                    dart_idx_ = kDartIdxDart3;
+                    dart_idx_ = kDartIdxDart2;
                     break;
                 case hw_rc::SwitchState::kDown:
-                    dart_idx_ = kDartIdxDart4;
+                    dart_idx_ = kDartIdxDart3;
                     break;
                 default:
                     break;
@@ -257,7 +257,7 @@ bool MainFsm::autoShoot()
     static bool is_auto_shoot = false, last_is_auto_shoot = false;  ///< 是否满足自动射击条件
     static bool is_first_shoot = false;
     const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
-    const float kSecondWaitTime = 30.0 - kWaitTime;  ///< 第一二发镖发射35s后才开始进行检测
+    const float kSecondWaitTime = 30.0 - kWaitTime;  ///< 第一二发镖发射30s后才开始进行检测
     static float shoot_wait;                         ///< 比赛开始后的等待时间
 
     last_is_auto_shoot = is_auto_shoot;
@@ -329,7 +329,16 @@ void MainFsm::updateWorkingMode()
         case hw_rc::SwitchState::kUp:
             switch (rc_ptr_->rc_r_switch()) {
                 case hw_rc::SwitchState::kUp:
-                    working_mode_ = WorkingMode::kWorkingModeComp;
+                    if(comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)
+                        || comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit)
+                        || comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kCountdown)
+                        || COMP_TESTING)
+                    {
+                        working_mode_ = WorkingMode::kWorkingModeComp;
+                    }
+                    else{
+                        working_mode_ = WorkingMode::kWorkingModeStandby;
+                    }
                     break;
                 case hw_rc::SwitchState::kMid:
                     working_mode_ = WorkingMode::kWorkingModeCompPreparation;
@@ -714,10 +723,10 @@ void MainFsm::genFeedCmd()
             if(feed_rc_ptr_flag != feed_last_rc_ptr_flag && feed_rc_ptr_flag == false){
                 switch (dart_idx_)
                 {
-                    case kDartIdxDart2:
+                    case kDartIdxDart1:
                         cmd_.feed_cmd.is_feed_u = !cmd_.feed_cmd.is_feed_u;
                         break;
-                    case kDartIdxDart3:
+                    case kDartIdxDart2:
                         cmd_.feed_cmd.is_feed_m = !cmd_.feed_cmd.is_feed_m;
                         break;
                     default:
