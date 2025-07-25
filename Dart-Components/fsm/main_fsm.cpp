@@ -714,6 +714,15 @@ void MainFsm::genFeedCmd()
     static const float kFeedPullPeriod = 1.0f;
     static float kFeedPullLength =  kFeedPullUpLength;
 
+    switch (working_mode_) {
+        case WorkingMode::kWorkingModeCompPreparation:
+            cmd_.feed_cmd.is_feed_u = false;
+            cmd_.feed_cmd.is_feed_m = false;
+            break;
+        default:
+            break;
+    }
+
     switch (working_step_) {
         /* 手动供弹 */
         case kWorkingStepFeedTest:
@@ -738,6 +747,7 @@ void MainFsm::genFeedCmd()
             kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
             cmd_.feed_cmd.length = kFeedPullLength; 
             break;
+
         /* 自动供弹 */
         case kWorkingStepReady:
             if (dart_idx_ < kDartIdxDartNum) {
@@ -748,6 +758,7 @@ void MainFsm::genFeedCmd()
                             cmd_.feed_cmd.is_feed_u = false;
                             cmd_.feed_cmd.is_feed_m = false;
                         }
+                        break;
                     default:
                         break;
                 };

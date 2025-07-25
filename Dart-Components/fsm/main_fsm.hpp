@@ -143,7 +143,7 @@ class MainFsm : public dart::Fsm
         kDartIdBlue = 1,
     };
     enum WorkingStep : uint8_t {
-        kWorkingStepManual,    ///< 手动调整状态，自循环
+        kWorkingStepManual = 0,    ///< 手动调整状态，自循环
         kWorkingStepFeedTest,    ///< 供弹测试状态，自循环
 
         kWorkingStepReady,     ///< 准备状态

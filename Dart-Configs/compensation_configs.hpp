@@ -31,7 +31,7 @@
 #define DOUBLESHOOT 1
 #define QUADSHOOT 0
 
-#define COMP_TESTING 0
+#define COMP_TESTING 1
 
 #define LEDON 0
 #endif  // !USEGRAD
