@@ -29,6 +29,7 @@
 #define USECOMPEN 1
 
 #define DOUBLESHOOT 1
+#define TRIPSHOOT 0
 #define QUADSHOOT 0
 
 #define COMP_TESTING 1

@@ -81,7 +81,7 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart1:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart2;
-                            if(!DOUBLESHOOT && !QUADSHOOT){
+                            if(!DOUBLESHOOT && !QUADSHOOT && !TRIPSHOOT){
                                 is_shoot_ = false;
                             }
                         }
@@ -89,7 +89,7 @@ void MainFsm::updateDartIdx()
                     case kDartIdxDart2:
                         if (working_step_ == kWorkingStepFinish) {
                             dart_idx_ = kDartIdxDart3;
-                            if(!QUADSHOOT){
+                            if(!QUADSHOOT && !TRIPSHOOT){
                                 is_shoot_ = false;
                             }
                         }
@@ -400,6 +400,8 @@ void MainFsm::updateWorkingStep()
 {
     static float shoot_cnt = 0;  ///< 记录射击时间
     static float LED_cnt = 0;  ///< 记录LED时间
+    static float delay_cnt = 0;  ///< 延时时间 
+    static float delay_thre = 0;
 
     last_working_step_ = working_step_;
     
@@ -462,16 +464,43 @@ void MainFsm::updateWorkingStep()
         case kWorkingStepReady:
             shoot_cnt = 0;
             LED_cnt = 0;
+            delay_cnt = 0;
             // is_start_shoot_ = false;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
             if(LEDON){
                 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
             }
             if (is_shoot_) {
+                working_step_ = kWorkingStepDelay;
+            }
+            break;
+        case kWorkingStepDelay:
+            delay_cnt += kCtrlPeriod;
+            switch (dart_idx_)
+            {
+                case kDartIdxDart1:
+                    delay_thre = 1.0f;
+                    break;
+                
+                case kDartIdxDart3:
+                    if(TRIPSHOOT){
+                        delay_thre = 5.0f;
+                    }
+                    else{
+                        delay_thre = 0.0f;
+                    }
+                    break;
+                
+                default:
+                    delay_thre = 0.0f;
+                    break;
+            }
+            
+            if (delay_cnt >= delay_thre) {  // 延时0.5s
+                delay_cnt = 0;
                 working_step_ = kWorkingStepPulldown;
             }
             break;
-
         case kWorkingStepPulldown:
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
                 working_step_ = kWorkingStepPullup;
@@ -708,7 +737,7 @@ void MainFsm::genShootCmd()
 
 void MainFsm::genFeedCmd()
 {
-    static const float kFeedPullDownLength = -454.0f;
+    static const float kFeedPullDownLength = -457.0f;
     static const float kFeedPullUpLength = -10.0f;
     static const float kFeedCatchLength = -50.0f;
     static const float kFeedPullPeriod = 1.0f;

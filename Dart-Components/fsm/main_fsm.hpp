@@ -147,6 +147,7 @@ class MainFsm : public dart::Fsm
         kWorkingStepFeedTest,    ///< 供弹测试状态，自循环
 
         kWorkingStepReady,     ///< 准备状态
+        kWorkingStepDelay,     ///< 延时等待状态
         kWorkingStepPulldown,  ///< 拉下状态
         kWorkingStepPullup,    ///< 拉起状态
         kWorkingStepShoot,     ///< 射击状态
