@@ -31,7 +31,7 @@ namespace dart
 /* External functions prototypes---------------------------------------------------------*/
 #pragma region update functions
 
-static const float kBeltPullDownLength = -840.0f;
+static const float kBeltPullDownLength = -835.0f;
 // static const float kBeltPullDownLength = -132.0f;
 static const float kBeltPullUpLength = -5.0f;
 static const float kBeltPullPeriod = 1.0f;
@@ -257,7 +257,7 @@ bool MainFsm::autoShoot()
     static bool is_auto_shoot = false, last_is_auto_shoot = false;  ///< 是否满足自动射击条件
     static bool is_first_shoot = false;
     const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
-    const float kSecondWaitTime = 30.0 - kWaitTime;  ///< 第一二发镖发射30s后才开始进行检测
+    const float kSecondWaitTime = 50.0f;             ///< 第一二发镖发射30s后才开始进行检测
     static float shoot_wait;                         ///< 比赛开始后的等待时间
 
     last_is_auto_shoot = is_auto_shoot;
@@ -585,7 +585,8 @@ void MainFsm::genScrewCmd()
     const float kHalfArmor = 0.0028f;                     ///<  半块装甲板
     const float kScrewMcZero = 0.0f;                     ///<  机械标定零点 正右左负
     static float kScrewZero = 0;                          ///< 记录当前为零点
-    const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};  ///< 红蓝双方不同yaw的偏差,red--0,blue--1
+    const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};  
+                                    ///< 红蓝双方不同yaw的偏差,red--0,blue--1 加正数往右偏 加负数往左偏
     static float yaw_offset[2] = {0};                     ///< 记录两次的自瞄回传yaw值
     static bool is_calibration = false;                   ///< 是否已标定
     static bool is_shoot_first_time = false;
@@ -665,10 +666,7 @@ void MainFsm::genScrewCmd()
 
             if (USEGRAD) {
                 // TODO: 梯度测试 1.0
-                static const float kGrad = 2.5f; // -> 0.5
-                if(dart_idx_ == kDartIdxDart3){
-                    cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
-                }
+                cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
             }
 
             if(USECOMPEN){
@@ -684,6 +682,15 @@ void MainFsm::genScrewCmd()
                 }
             }
             
+            if(NOWING_TEST){
+                // 无翼镖梯度补偿
+                if (dart_idx_ == kDartIdxDart2 && last_dart_idx_ == kDartIdxDart1) {
+                    cmd_.screw_cmd.height += kNowingGrad;
+                }
+                if (dart_idx_ == kDartIdxDart3 && last_dart_idx_ == kDartIdxDart2) {
+                    cmd_.screw_cmd.height -= kNowingCompensation;
+                }
+            }
             break;
 
         default:

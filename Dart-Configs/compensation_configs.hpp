@@ -27,6 +27,7 @@
 #ifndef USEGRAD
 #define USEGRAD 0
 #define USECOMPEN 1
+#define NOWING_TEST 0
 
 #define DOUBLESHOOT 1
 #define TRIPSHOOT 0
@@ -35,7 +36,7 @@
 #define COMP_TESTING 1
 
 #define LEDON 0
-#endif  // !USEGRAD
+#endif // !USEGRAD
 
 /* Includes ------------------------------------------------------------------*/
 /* Exported macro ------------------------------------------------------------*/
@@ -43,10 +44,15 @@
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 
-static const float kScrewHeightCompensation = 4.0f;  ///< 皮筋疲劳补偿
-static const float kRandomCompensation = 2.5f;       ///< 随机靶补偿
-static const float kMove2YawLhs = 0.01183;           ///< 随机靶移动到左边yaw的偏差值
-static const float kMove2YawRhs = 0.01111;           ///< 随机靶移动到右边yaw的偏差值
+static const float kGrad = 2.5f;                    ///< 梯度测试补偿 (单位mm)
+static const float kScrewHeightCompensation = 4.0f; ///< 皮筋疲劳补偿 (单位mm)
+
+static const float kNowingCompensation = 60.0f;       ///< 无控镖补偿 (单位mm)
+static const float kNowingGrad = 10.0f;       ///< 无控镖梯度 (单位mm)
+
+static const float kRandomCompensation = 2.5f;      ///< 随机靶补偿
+static const float kMove2YawLhs = 0.01183;          ///< 随机靶移动到左边yaw的偏差值
+static const float kMove2YawRhs = 0.01111;          ///< 随机靶移动到右边yaw的偏差值
 
 /* Exported function prototypes ----------------------------------------------*/
 
