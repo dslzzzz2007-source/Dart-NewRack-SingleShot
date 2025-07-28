@@ -31,116 +31,130 @@ namespace dart
 /* External functions prototypes---------------------------------------------------------*/
 #pragma region update functions
 
-static const float kBeltPullDownLength = -835.0f;
-// static const float kBeltPullDownLength = -132.0f;
-static const float kBeltPullUpLength = -5.0f;
-static const float kBeltPullPeriod = 1.0f;
-static float kBeltPullLength =  kBeltPullUpLength;
+    static const float kBeltPullDownLength = -835.0f;
+    // static const float kBeltPullDownLength = -132.0f;
+    static const float kBeltPullUpLength = -5.0f;
+    static const float kBeltPullPeriod = 1.0f;
+    static float kBeltPullLength = kBeltPullUpLength;
 
-void MainFsm::update()
-{
-    updateData();
+    void MainFsm::update()
+    {
+        updateData();
 
-    updateWorkState();
-    updateWorkingMode();
-    updateWorkingStep();
-}
+        updateWorkState();
+        updateWorkingMode();
+        updateWorkingStep();
+    }
 
-//  数据更新和工作状态更新，由 update 函数调用
-void MainFsm::updateData()
-{
-    HAL_IWDG_Refresh(&hiwdg);
-    work_tick_ = getCurrentTickMs();
-    laser_comm_ptr_->isOffline();
-    updateIsShoot();
-    updateDartData();
-    updateRfrData();
-}
-void MainFsm::updateDartData()
-{
-    updateDartIdx();
-    updateDartFeedData();
-}
+    //  数据更新和工作状态更新，由 update 函数调用
+    void MainFsm::updateData()
+    {
+        HAL_IWDG_Refresh(&hiwdg);
+        work_tick_ = getCurrentTickMs();
+        laser_comm_ptr_->isOffline();
+        updateIsShoot();
+        updateDartData();
+        updateRfrData();
+    }
+    void MainFsm::updateDartData()
+    {
+        updateDartIdx();
+        updateDartFeedData();
+    }
 
-void MainFsm::updateDartFeedData()
-{
-}
+    void MainFsm::updateDartFeedData()
+    {
+        switch (working_mode_)
+        {
+            case kWorkingModeFeedTest:
+                switch (rc_ptr_->rc_r_switch())
+                {
+                case hw_rc::SwitchState::kUp:
+                    feed_idx_ = kFeedIdxH;
+                    break;
+                case hw_rc::SwitchState::kMid:
+                    feed_idx_ = kFeedIdxM;
+                    break;
+                default:
+                    break;
+                }
+                break;
+            default:
+                break;  
+        }
+    }
 
-void MainFsm::updateDartIdx()
-{
-    last_dart_idx_ = dart_idx_;
-
-    switch (working_mode_) {
+    void MainFsm::updateDartIdx()
+    {
+        last_dart_idx_ = dart_idx_;
+        switch (working_mode_)
+        {
         case kWorkingModeComp:
-            if (last_working_mode_ != kWorkingModeComp) {
+            if (last_working_mode_ != kWorkingModeComp)
+            {
                 dart_idx_ = kDartIdxDart1;
             }
 
-            if (is_shoot_) {
-                switch (dart_idx_) {
-                    case kDartIdxDart1:
-                        if (working_step_ == kWorkingStepFinish) {
-                            dart_idx_ = kDartIdxDart2;
-                            if(!DOUBLESHOOT && !QUADSHOOT && !TRIPSHOOT){
-                                is_shoot_ = false;
-                            }
-                        }
-                        break;
-                    case kDartIdxDart2:
-                        if (working_step_ == kWorkingStepFinish) {
-                            dart_idx_ = kDartIdxDart3;
-                            if(!QUADSHOOT && !TRIPSHOOT){
-                                is_shoot_ = false;
-                            }
-                        }
-                        break;
-                    case kDartIdxDart3:
-                        if (working_step_ == kWorkingStepFinish) {
-                            dart_idx_ = kDartIdxDart4;
-                            if(!DOUBLESHOOT && !QUADSHOOT){
-                                is_shoot_ = false;
-                            }
-                        }
-                        break;
-                    case kDartIdxDart4:
-                        if (working_step_ == kWorkingStepFinish) {
-                            dart_idx_ = kDartIdxDart1;
-                            is_all_shoot = true;
+            if (is_shoot_)
+            {
+                switch (dart_idx_)
+                {
+                case kDartIdxDart1:
+                    if (working_step_ == kWorkingStepFinish)
+                    {
+                        dart_idx_ = kDartIdxDart2;
+                        if (!DOUBLESHOOT && !QUADSHOOT && !TRIPSHOOT)
+                        {
                             is_shoot_ = false;
                         }
-                        break;
-                    case kDartIdxDartNum:
-                        is_shoot_ = false;
-                        break;
-                    default:
+                    }
+                    break;
+                case kDartIdxDart2:
+                    if (working_step_ == kWorkingStepFinish)
+                    {
+                        dart_idx_ = kDartIdxDart3;
+                        if (!QUADSHOOT && !TRIPSHOOT)
+                        {
+                            is_shoot_ = false;
+                        }
+                    }
+                    break;
+                case kDartIdxDart3:
+                    if (working_step_ == kWorkingStepFinish)
+                    {
+                        dart_idx_ = kDartIdxDart4;
+                        if (!DOUBLESHOOT && !QUADSHOOT)
+                        {
+                            is_shoot_ = false;
+                        }
+                    }
+                    break;
+                case kDartIdxDart4:
+                    if (working_step_ == kWorkingStepFinish)
+                    {
                         dart_idx_ = kDartIdxDart1;
-                        break;
+                        is_all_shoot = true;
+                        is_shoot_ = false;
+                    }
+                    break;
+                case kDartIdxDartNum:
+                    is_shoot_ = false;
+                    break;
+                default:
+                    dart_idx_ = kDartIdxDart1;
+                    break;
                 }
             }
             break;
         case kWorkingModeOneShoot:
             dart_idx_ = kDartIdxDart1;
             break;
-        case kWorkingModeFeedTest:
-            switch (rc_ptr_->rc_r_switch()) {
-                case hw_rc::SwitchState::kUp:
-                    dart_idx_ = kDartIdxDart1;
-                    break;
-                case hw_rc::SwitchState::kMid:
-                    dart_idx_ = kDartIdxDart2;
-                    break;
-                case hw_rc::SwitchState::kDown:
-                    dart_idx_ = kDartIdxDart3;
-                    break;
-                default:
-                    break;
-            }
-            break;
         default:
             is_shoot_ = false;
             break;
+        }
     }
-}
+
 /**
  * @brief       更新is_shoot_ and is_auto_aim_
  * @arg         None
@@ -152,85 +166,100 @@ void MainFsm::updateIsShoot()
     static float shoot_cnt = 0;
     static float auto_aim_cnt = 0;
 
-    switch (working_mode_) {
-        case kWorkingModeComp:
-            if (last_working_mode_ != kWorkingModeComp) {
-                is_all_shoot = false;
-                is_shoot_ = false;
-            }
-
-            /**
-             * @brief       手动内八发射
-             * @arg         None
-             * @retval       None
-             * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
-             */
-            if (rcInner() || autoShoot()) {
-                shoot_cnt += kCtrlPeriod;
-                // auto_aim_cnt += kCtrlPeriod;
-            } else {
-                shoot_cnt = 0;
-                // auto_aim_cnt = 0;
-            }
-            
-            // 仅在自检阶段自瞄
-            if(comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit)){
-                is_auto_aim_ = true;
-            }
-            else{
-                is_auto_aim_ = false;
-            }
-
-            // 3.1s发射
-            if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f) {
-                is_shoot_ = true;
-            }
-            if (is_all_shoot) {
-                is_shoot_ = false;
-            }
-
-            break;
-
-        case kWorkingModeOneShoot:
-            if (last_working_mode_ != kWorkingModeOneShoot) {
-                is_all_shoot = false;
-            }
-
-            /**
-             * @brief       手动内八发射
-             * @arg         None
-             * @retval       None
-             * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
-             */
-            if (rcInner() || autoShoot()) {
-                shoot_cnt += kCtrlPeriod;
-                // auto_aim_cnt += kCtrlPeriod;
-            } else {
-                shoot_cnt = 0;
-                // auto_aim_cnt = 0;
-            }
-            
-            // 3.1s发射
-            if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f) {
-                is_shoot_ = true;
-            }
-            if (is_all_shoot) {
-                is_shoot_ = false;
-            }
-
-            break;
-        case kWorkingModeControlPose:
-            is_auto_aim_ = true;
-            break;
-        case kWorkingModeManual:
-            is_shoot_ = true;
-            is_auto_aim_ = false;
-            break;
-
-        default:
-            is_auto_aim_ = false;
+    switch (working_mode_)
+    {
+    case kWorkingModeComp:
+        if (last_working_mode_ != kWorkingModeComp)
+        {
+            is_all_shoot = false;
             is_shoot_ = false;
-            break;
+        }
+
+        /**
+         * @brief       手动内八发射
+         * @arg         None
+         * @retval       None
+         * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
+         */
+        if (rcInner() || autoShoot())
+        {
+            shoot_cnt += kCtrlPeriod;
+            // auto_aim_cnt += kCtrlPeriod;
+        }
+        else
+        {
+            shoot_cnt = 0;
+            // auto_aim_cnt = 0;
+        }
+
+        // 仅在自检阶段自瞄
+        if (comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit))
+        {
+            is_auto_aim_ = true;
+        }
+        else
+        {
+            is_auto_aim_ = false;
+        }
+
+        // 3.1s发射
+        if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f)
+        {
+            is_shoot_ = true;
+        }
+        if (is_all_shoot)
+        {
+            is_shoot_ = false;
+        }
+
+        break;
+
+    case kWorkingModeOneShoot:
+        if (last_working_mode_ != kWorkingModeOneShoot)
+        {
+            is_all_shoot = false;
+        }
+
+        /**
+         * @brief       手动内八发射
+         * @arg         None
+         * @retval       None
+         * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
+         */
+        if (rcInner() || autoShoot())
+        {
+            shoot_cnt += kCtrlPeriod;
+            // auto_aim_cnt += kCtrlPeriod;
+        }
+        else
+        {
+            shoot_cnt = 0;
+            // auto_aim_cnt = 0;
+        }
+
+        // 3.1s发射
+        if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f)
+        {
+            is_shoot_ = true;
+        }
+        if (is_all_shoot)
+        {
+            is_shoot_ = false;
+        }
+
+        break;
+    case kWorkingModeControlPose:
+        is_auto_aim_ = true;
+        break;
+    case kWorkingModeManual:
+        is_shoot_ = true;
+        is_auto_aim_ = false;
+        break;
+
+    default:
+        is_auto_aim_ = false;
+        is_shoot_ = false;
+        break;
     }
 
     // 开始射击后，关闭自瞄
@@ -253,36 +282,43 @@ bool MainFsm::rcInner()
  */
 bool MainFsm::autoShoot()
 {
-    static bool shoot_flag = false;                                 ///< 是否auto发射
-    static bool is_auto_shoot = false, last_is_auto_shoot = false;  ///< 是否满足自动射击条件
+    static bool shoot_flag = false;                                ///< 是否auto发射
+    static bool is_auto_shoot = false, last_is_auto_shoot = false; ///< 是否满足自动射击条件
     static bool is_first_shoot = false;
-    const float kWaitTime = 20.0f;                   ///< 比赛开始20s后才能开始发射
-    const float kSecondWaitTime = 50.0f;             ///< 第一二发镖发射30s后才开始进行检测
-    static float shoot_wait;                         ///< 比赛开始后的等待时间
+    const float kWaitTime = 20.0f;       ///< 比赛开始20s后才能开始发射
+    const float kSecondWaitTime = 50.0f; ///< 第一二发镖发射30s后才开始进行检测
+    static float shoot_wait;             ///< 比赛开始后的等待时间
 
     last_is_auto_shoot = is_auto_shoot;
     is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
                      (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
 
-    if (is_auto_shoot && !last_is_auto_shoot) {
+    if (is_auto_shoot && !last_is_auto_shoot)
+    {
         shoot_flag = true;
-    } else if (!is_auto_shoot) {
+    }
+    else if (!is_auto_shoot)
+    {
         shoot_flag = false;
     }
 
     // 第一次发射后置位is_first_shoot;且消除shoot_flag
-    if (is_shoot_) {
+    if (is_shoot_)
+    {
         shoot_flag = false;
         is_first_shoot = true;
     }
 
-    if (shoot_wait < kWaitTime) {
+    if (shoot_wait < kWaitTime)
+    {
         shoot_wait += kCtrlPeriod;
         shoot_flag = false;
     }
-    if (is_first_shoot) {
+    if (is_first_shoot)
+    {
         shoot_wait += kCtrlPeriod;
-        if (shoot_wait < kSecondWaitTime) {
+        if (shoot_wait < kSecondWaitTime)
+        {
             shoot_flag = false;
         }
     }
@@ -297,19 +333,26 @@ void MainFsm::updateWorkState()
 {
     static float resurrection_tick = 0;
     WorkState current_state = work_state_;
-    if (current_state == WorkState::kWorkStateDead) {
+    if (current_state == WorkState::kWorkStateDead)
+    {
         // 主控板程序在跑就意味着有电，所以直接从死亡状态进入复活状态
         current_state = WorkState::kWorkStateResurrection;
-    } else if (current_state == WorkState::kWorkStateResurrection) {
+    }
+    else if (current_state == WorkState::kWorkStateResurrection)
+    {
         // 工程无复活模式，直接进入工作状态
         resurrection_tick += kCtrlPeriod;
-        if (resurrection_tick >= 1.5f)  // 1s
+        if (resurrection_tick >= 1.5f) // 1s
         {
             current_state = WorkState::kWorkStateWorking;
         }
-    } else if (current_state == WorkState::kWorkStateWorking) {
+    }
+    else if (current_state == WorkState::kWorkStateWorking)
+    {
         // 工作状态下，保持当前状态
-    } else {
+    }
+    else
+    {
         // 其他状态，认为是死亡状态
         current_state = WorkState::kWorkStateDead;
     }
@@ -325,68 +368,70 @@ void MainFsm::updateWorkState()
 void MainFsm::updateWorkingMode()
 {
     last_working_mode_ = working_mode_;
-    switch (rc_ptr_->rc_l_switch()) {
+    switch (rc_ptr_->rc_l_switch())
+    {
+    case hw_rc::SwitchState::kUp:
+        switch (rc_ptr_->rc_r_switch())
+        {
         case hw_rc::SwitchState::kUp:
-            switch (rc_ptr_->rc_r_switch()) {
-                case hw_rc::SwitchState::kUp:
-                    if(comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)
-                        || comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit)
-                        || comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kCountdown)
-                        || COMP_TESTING)
-                    {
-                        working_mode_ = WorkingMode::kWorkingModeComp;
-                    }
-                    else{
-                        working_mode_ = WorkingMode::kWorkingModeStandby;
-                    }
-                    break;
-                case hw_rc::SwitchState::kMid:
-                    working_mode_ = WorkingMode::kWorkingModeCompPreparation;
-                    break;
-                case hw_rc::SwitchState::kDown:
-                    working_mode_ = WorkingMode::kWorkingModeControlPose;
-                    break;
-                case hw_rc::SwitchState::kErr:
-                    working_mode_ = WorkingMode::kWorkingModeStandby;
-                    break;
+            if (comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing) || comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kInit) || comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kCountdown) || COMP_TESTING)
+            {
+                working_mode_ = WorkingMode::kWorkingModeComp;
+            }
+            else
+            {
+                working_mode_ = WorkingMode::kWorkingModeStandby;
             }
             break;
         case hw_rc::SwitchState::kMid:
-            switch (rc_ptr_->rc_r_switch()) {
-                case hw_rc::SwitchState::kUp:
-                    working_mode_ = WorkingMode::kWorkingModeFeedTest;
-                    break;
-                case hw_rc::SwitchState::kMid:
-                    working_mode_ = WorkingMode::kWorkingModeFeedTest;
-                    break;
-                case hw_rc::SwitchState::kDown:
-                    working_mode_ = WorkingMode::kWorkingModeFeedTest;
-                    break;
-                case hw_rc::SwitchState::kErr:
-                    working_mode_ = WorkingMode::kWorkingModeStandby;
-                    break;
-            }
+            working_mode_ = WorkingMode::kWorkingModeCompPreparation;
             break;
         case hw_rc::SwitchState::kDown:
-            switch (rc_ptr_->rc_r_switch()) {
-                case hw_rc::SwitchState::kUp:
-                    is_shoot_ = true;
-                    working_mode_ = WorkingMode::kWorkingModeManual;
-                    break;
-                case hw_rc::SwitchState::kMid:
-                    working_mode_ = WorkingMode::kWorkingModeStandby;
-                    break;    
-                case hw_rc::SwitchState::kDown:
-                    working_mode_ = WorkingMode::kWorkingModeOneShoot;
-                    break;
-                case hw_rc::SwitchState::kErr:
-                    working_mode_ = WorkingMode::kWorkingModeStandby;
-                    break;
-            }
+            working_mode_ = WorkingMode::kWorkingModeControlPose;
             break;
-        default:
+        case hw_rc::SwitchState::kErr:
             working_mode_ = WorkingMode::kWorkingModeStandby;
             break;
+        }
+        break;
+    case hw_rc::SwitchState::kMid:
+        switch (rc_ptr_->rc_r_switch())
+        {
+        case hw_rc::SwitchState::kUp:
+            working_mode_ = WorkingMode::kWorkingModeFeedTest;
+            break;
+        case hw_rc::SwitchState::kMid:
+            working_mode_ = WorkingMode::kWorkingModeFeedTest;
+            break;
+        case hw_rc::SwitchState::kDown:
+            working_mode_ = WorkingMode::kWorkingModeFeedTest;
+            break;
+        case hw_rc::SwitchState::kErr:
+            working_mode_ = WorkingMode::kWorkingModeStandby;
+            break;
+        }
+        break;
+    case hw_rc::SwitchState::kDown:
+        switch (rc_ptr_->rc_r_switch())
+        {
+        case hw_rc::SwitchState::kUp:
+            is_shoot_ = true;
+            working_mode_ = WorkingMode::kWorkingModeManual;
+            break;
+        case hw_rc::SwitchState::kMid:
+            working_mode_ = WorkingMode::kWorkingModeStandby;
+            break;
+        case hw_rc::SwitchState::kDown:
+            working_mode_ = WorkingMode::kWorkingModeOneShoot;
+            break;
+        case hw_rc::SwitchState::kErr:
+            working_mode_ = WorkingMode::kWorkingModeStandby;
+            break;
+        }
+        break;
+    default:
+        working_mode_ = WorkingMode::kWorkingModeStandby;
+        break;
     }
 }
 
@@ -398,142 +443,161 @@ void MainFsm::updateWorkingMode()
  */
 void MainFsm::updateWorkingStep()
 {
-    static float shoot_cnt = 0;  ///< 记录射击时间
-    static float LED_cnt = 0;  ///< 记录LED时间
-    static float delay_cnt = 0;  ///< 延时时间 
+    static float shoot_cnt = 0; ///< 记录射击时间
+    static float LED_cnt = 0;   ///< 记录LED时间
+    static float delay_cnt = 0; ///< 延时时间
     static float delay_thre = 0;
 
     last_working_step_ = working_step_;
-    
-    switch (working_mode_) {
-        case WorkingMode::kWorkingModeManual:
-            working_step_ = kWorkingStepManual;
-            break;
 
-        case WorkingMode::kWorkingModeFeedTest:
-            working_step_ = kWorkingStepFeedTest;
-            break;
+    switch (working_mode_)
+    {
+    case WorkingMode::kWorkingModeManual:
+        working_step_ = kWorkingStepManual;
+        break;
 
-        case WorkingMode::kWorkingModeComp:
-            if (!is_shoot_) {
-                working_step_ = kWorkingStepReady;
-            }
-            if (last_dart_idx_ != dart_idx_) {
-                working_step_ = kWorkingStepReady;
-                shoot_cnt = 0;
-            }
-            break;
-        
-        case WorkingMode::kWorkingModeOneShoot:
-            if (!is_shoot_) {
-                working_step_ = kWorkingStepReady;
-            }
-            if (rcInner() && working_step_ == kWorkingStepFinish) {
-                working_step_ = kWorkingStepReady;
-                shoot_cnt = 0;
-            }
-            break;
-        
-        case WorkingMode::kWorkingModeStandby:
+    case WorkingMode::kWorkingModeFeedTest:
+        working_step_ = kWorkingStepFeedTest;
+        break;
+
+    case WorkingMode::kWorkingModeComp:
+        if (!is_shoot_)
+        {
             working_step_ = kWorkingStepReady;
-            break;
-        
-        default:
+        }
+        if (last_dart_idx_ != dart_idx_)
+        {
             working_step_ = kWorkingStepReady;
-            break;
+            shoot_cnt = 0;
+        }
+        break;
+
+    case WorkingMode::kWorkingModeOneShoot:
+        if (!is_shoot_)
+        {
+            working_step_ = kWorkingStepReady;
+        }
+        if (rcInner() && working_step_ == kWorkingStepFinish)
+        {
+            working_step_ = kWorkingStepReady;
+            shoot_cnt = 0;
+        }
+        break;
+
+    case WorkingMode::kWorkingModeStandby:
+        working_step_ = kWorkingStepReady;
+        break;
+
+    default:
+        working_step_ = kWorkingStepReady;
+        break;
     }
     // 保证working_step_只更新一次
-    if (last_working_step_ != working_step_) {
+    if (last_working_step_ != working_step_)
+    {
         return;
     }
 
-    switch (working_step_) {
-        
-        case kWorkingStepManual:
-            if (last_working_mode_ != working_mode_) {
-                working_step_ = kWorkingStepReady; //只要不从此模式切换出去，step一直为Manual
-            }
+    switch (working_step_)
+    {
+
+    case kWorkingStepManual:
+        if (last_working_mode_ != working_mode_)
+        {
+            working_step_ = kWorkingStepReady; // 只要不从此模式切换出去，step一直为Manual
+        }
         break;
 
-        case kWorkingStepFeedTest:
-            if (last_working_mode_ != working_mode_) {
-                working_step_ = kWorkingStepReady; //只要不从此模式切换出去，step一直为FeedTest
-            }
+    case kWorkingStepFeedTest:
+        if (last_working_mode_ != working_mode_)
+        {
+            working_step_ = kWorkingStepReady; // 只要不从此模式切换出去，step一直为FeedTest
+        }
         break;
 
-        case kWorkingStepReady:
-            shoot_cnt = 0;
-            LED_cnt = 0;
-            delay_cnt = 0;
-            // is_start_shoot_ = false;
-            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
-            if(LEDON){
-                HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
-            }
-            if (is_shoot_) {
-                working_step_ = kWorkingStepDelay;
-            }
+    case kWorkingStepReady:
+        shoot_cnt = 0;
+        LED_cnt = 0;
+        delay_cnt = 0;
+        // is_start_shoot_ = false;
+        HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
+        if (LEDON)
+        {
+            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
+        }
+        if (is_shoot_)
+        {
+            working_step_ = kWorkingStepDelay;
+        }
+        break;
+    case kWorkingStepDelay:
+        delay_cnt += kCtrlPeriod;
+        switch (dart_idx_)
+        {
+        case kDartIdxDart1:
+            delay_thre = 1.0f;
             break;
-        case kWorkingStepDelay:
-            delay_cnt += kCtrlPeriod;
-            switch (dart_idx_)
+
+        case kDartIdxDart3:
+            if (TRIPSHOOT)
             {
-                case kDartIdxDart1:
-                    delay_thre = 1.0f;
-                    break;
-                
-                case kDartIdxDart3:
-                    if(TRIPSHOOT){
-                        delay_thre = 5.0f;
-                    }
-                    else{
-                        delay_thre = 0.0f;
-                    }
-                    break;
-                
-                default:
-                    delay_thre = 0.0f;
-                    break;
+                delay_thre = 5.0f;
             }
-            
-            if (delay_cnt >= delay_thre) {  // 延时0.5s
-                delay_cnt = 0;
-                working_step_ = kWorkingStepPulldown;
-            }
-            break;
-        case kWorkingStepPulldown:
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd)) {
-                working_step_ = kWorkingStepPullup;
-            }
-            break;
-        case kWorkingStepPullup:
-            LED_cnt += kCtrlPeriod;
-            if (LED_cnt >= 0.9f) {
-                HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
-            }
-
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_fsm_ptr_->isAtPos(cmd_.feed_cmd)) {
-                working_step_ = kWorkingStepShoot;
+            else
+            {
+                delay_thre = 0.0f;
             }
             break;
 
-        case kWorkingStepShoot:
-            shoot_cnt += kCtrlPeriod;
-            // 等待1.0s后完成射击
-            if (shoot_cnt >= 1.0f) {
-                // is_start_shoot_ = true;
-                working_step_ = kWorkingStepFeedup;
-            }
-            break;
-        case kWorkingStepFeedup:
-            if (feed_fsm_ptr_->isAtPos(cmd_.feed_cmd)) {
-                working_step_ = kWorkingStepFinish;
-            }
-            break;
-        case kWorkingStepFinish:
-            break;
         default:
+            delay_thre = 0.0f;
             break;
+        }
+
+        if (delay_cnt >= delay_thre)
+        { // 延时0.5s
+            delay_cnt = 0;
+            working_step_ = kWorkingStepPulldown;
+        }
+        break;
+    case kWorkingStepPulldown:
+        if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd))
+        {
+            working_step_ = kWorkingStepPullup;
+        }
+        break;
+    case kWorkingStepPullup:
+        LED_cnt += kCtrlPeriod;
+        if (LED_cnt >= 0.9f)
+        {
+            HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
+        }
+
+        if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_fsm_ptr_->isAtPos(cmd_.feed_cmd))
+        {
+            working_step_ = kWorkingStepShoot;
+        }
+        break;
+
+    case kWorkingStepShoot:
+        shoot_cnt += kCtrlPeriod;
+        // 等待1.0s后完成射击
+        if (shoot_cnt >= 1.0f)
+        {
+            // is_start_shoot_ = true;
+            working_step_ = kWorkingStepFeedup;
+        }
+        break;
+    case kWorkingStepFeedup:
+        if (feed_fsm_ptr_->isAtPos(cmd_.feed_cmd))
+        {
+            working_step_ = kWorkingStepFinish;
+        }
+        break;
+    case kWorkingStepFinish:
+        break;
+    default:
+        break;
     }
 }
 #pragma endregion
@@ -549,13 +613,16 @@ void MainFsm::genCmd()
 {
     last_cmd_ = cmd_;
 
-    if (working_mode_ == kWorkingModeStandby) {
+    if (working_mode_ == kWorkingModeStandby)
+    {
         belt_fsm_ptr_->setStandbyFlag(true);
         screw_fsm_ptr_->setStandbyFlag(true);
         shoot_fsm_ptr_->setStandbyFlag(true);
         feed_fsm_ptr_->setStandbyFlag(true);
         is_shoot_ = false;
-    } else if (last_working_mode_ == kWorkingModeStandby && working_mode_ != kWorkingModeStandby) {
+    }
+    else if (last_working_mode_ == kWorkingModeStandby && working_mode_ != kWorkingModeStandby)
+    {
         belt_fsm_ptr_->setStandbyFlag(false);
         screw_fsm_ptr_->setStandbyFlag(false);
         shoot_fsm_ptr_->setStandbyFlag(false);
@@ -572,9 +639,12 @@ void MainFsm::genCmd()
 
 void MainFsm::genLaserCmd()
 {
-    if (is_auto_aim_) {
+    if (is_auto_aim_)
+    {
         is_laser_on_ = false;
-    } else {
+    }
+    else
+    {
         is_laser_on_ = true;
     }
     is_laser_on_ = true;
@@ -582,13 +652,13 @@ void MainFsm::genLaserCmd()
 
 void MainFsm::genScrewCmd()
 {
-    const float kHalfArmor = 0.0028f;                     ///<  半块装甲板
-    const float kScrewMcZero = 0.0f;                     ///<  机械标定零点 正右左负
-    static float kScrewZero = 0;                          ///< 记录当前为零点
-    const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};  
-                                    ///< 红蓝双方不同yaw的偏差,red--0,blue--1 加正数往右偏 加负数往左偏
-    static float yaw_offset[2] = {0};                     ///< 记录两次的自瞄回传yaw值
-    static bool is_calibration = false;                   ///< 是否已标定
+    const float kHalfArmor = 0.0028f; ///<  半块装甲板
+    const float kScrewMcZero = 0.0f;  ///<  机械标定零点 正右左负
+    static float kScrewZero = 0;      ///< 记录当前为零点
+    const float kYawSideOffset[2] = {kScrewMcZero + 1 * kHalfArmor, kScrewMcZero};
+    ///< 红蓝双方不同yaw的偏差,red--0,blue--1 加正数往右偏 加负数往左偏
+    static float yaw_offset[2] = {0};   ///< 记录两次的自瞄回传yaw值
+    static bool is_calibration = false; ///< 是否已标定
     static bool is_shoot_first_time = false;
     static bool is_shoot_second_time = false;
 
@@ -598,147 +668,179 @@ void MainFsm::genScrewCmd()
 
     float rc_lv = hello_world::IsInRange(rc_ptr_->rc_lv(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_lv();
     float rc_rh = hello_world::IsInRange(rc_ptr_->rc_rh(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_rh();
-    
+
     float target_angle = 0;
 
-    if (dart_comm_ptr_->isGreenlightDetected()) {
+    if (dart_comm_ptr_->isGreenlightDetected())
+    {
         target_angle = dart_comm_ptr_->getTargetYaw() + kYawSideOffset[dart_id_];
     }
-    switch (working_mode_) {
-        case WorkingMode::kWorkingModeCompPreparation:
-            cmd_.screw_cmd.yaw = 2 * kCtrlPeriod * rc_rh;
-            cmd_.screw_cmd.height += rc_lv * kRc2Height;
-            break;
+    switch (working_mode_)
+    {
+    case WorkingMode::kWorkingModeCompPreparation:
+        cmd_.screw_cmd.yaw = 2 * kCtrlPeriod * rc_rh;
+        cmd_.screw_cmd.height += rc_lv * kRc2Height;
+        break;
 
-        case WorkingMode::kWorkingModeControlPose:
-            if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
-                // 开启自瞄
-                cmd_.screw_cmd.yaw = target_angle;
-                // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
-                yaw_offset[0] = target_angle;
-            }
-            break;
-        
-        case WorkingMode::kWorkingModeManual:
-            cmd_.screw_cmd.height += rc_lv * kRc2Height;
-            break;
+    case WorkingMode::kWorkingModeControlPose:
+        if (!dart_comm_ptr_->isOffline() && is_auto_aim_)
+        {
+            // 开启自瞄
+            cmd_.screw_cmd.yaw = target_angle;
+            // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
+            yaw_offset[0] = target_angle;
+        }
+        break;
 
-        case WorkingMode::kWorkingModeComp:
-            // 首次进入comp模式，进行标定
-            if (last_working_mode_ != kWorkingModeComp) {
-                kScrewZero = cmd_.screw_cmd.height;  ///< 记录当前为零点
-                is_shoot_first_time = false;
-                is_shoot_second_time = false;
-                is_calibration = true;
-            }
-            //
-            if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time) {
-                /* 制导镖架不补偿 */ 
-                // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
-                // yaw_offset[0] = target_angle;
-                // if (yaw_offset[0] > 0) {
-                //     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                // } else if (yaw_offset[0] < 0) {
-                //     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
-                // }
-                is_shoot_first_time = true;  
-            }
+    case WorkingMode::kWorkingModeManual:
+        cmd_.screw_cmd.height += rc_lv * kRc2Height;
+        break;
 
-            if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time) {
-                // yaw_offset[1] = dart_comm_ptr_->getTargetYaw() - yaw_offset[0];
-                // yaw_offset[1] = target_angle - yaw_offset[0];                
-                // if (yaw_offset[1] > 0) {
-                //     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
-                // } else if (yaw_offset[1] < 0) {
-                //     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
-                // }
+    case WorkingMode::kWorkingModeComp:
+        // 首次进入comp模式，进行标定
+        if (last_working_mode_ != kWorkingModeComp)
+        {
+            kScrewZero = cmd_.screw_cmd.height; ///< 记录当前为零点
+            is_shoot_first_time = false;
+            is_shoot_second_time = false;
+            is_calibration = true;
+        }
+        //
+        if (dart_idx_ == DartIdx::kDartIdxDart1 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_first_time)
+        {
+            /* 制导镖架不补偿 */
+            // yaw_offset[0] = dart_comm_ptr_->getTargetYaw();
+            // yaw_offset[0] = target_angle;
+            // if (yaw_offset[0] > 0) {
+            //     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+            // } else if (yaw_offset[0] < 0) {
+            //     cmd_.screw_cmd.height = yaw_offset[0] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+            // }
+            is_shoot_first_time = true;
+        }
 
-                is_shoot_second_time = true;
-            }
-            if (!dart_comm_ptr_->isOffline() && is_auto_aim_) {
-                // 开启自瞄
-                cmd_.screw_cmd.yaw = target_angle;
-            }
-            else{
-                //防止丝杆爆转
-                cmd_.screw_cmd.yaw = 0;
-            }
+        if (dart_idx_ == DartIdx::kDartIdxDart3 && dart_comm_ptr_->getTargetYaw() && is_calibration && is_shoot_ && !is_shoot_second_time)
+        {
+            // yaw_offset[1] = dart_comm_ptr_->getTargetYaw() - yaw_offset[0];
+            // yaw_offset[1] = target_angle - yaw_offset[0];
+            // if (yaw_offset[1] > 0) {
+            //     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawRhs * kRandomCompensation + kScrewZero;
+            // } else if (yaw_offset[1] < 0) {
+            //     cmd_.screw_cmd.height = yaw_offset[1] / kMove2YawLhs * kRandomCompensation + kScrewZero;
+            // }
 
-            if (USEGRAD) {
-                // TODO: 梯度测试 1.0
-                cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
-            }
+            is_shoot_second_time = true;
+        }
+        if (!dart_comm_ptr_->isOffline() && is_auto_aim_)
+        {
+            // 开启自瞄
+            cmd_.screw_cmd.yaw = target_angle;
+        }
+        else
+        {
+            // 防止丝杆爆转
+            cmd_.screw_cmd.yaw = 0;
+        }
 
-            if(USECOMPEN){
-                // 皮筋疲劳补偿
-                if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
+        if (USEGRAD)
+        {
+            // TODO: 梯度测试 1.0
+            cmd_.screw_cmd.height += (dart_idx_ - last_dart_idx_) * kGrad;
+        }
+
+        if (USECOMPEN)
+        {
+            // 皮筋疲劳补偿
+            if (DOUBLESHOOT)
+            {
+                if (dart_idx_ == kDartIdxDart1 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4))
+                {
                     cmd_.screw_cmd.height -= kScrewHeightCompensation;
-                } else if (dart_idx_ == kDartIdxDart3 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4)) {
+                }
+                else if (dart_idx_ == kDartIdxDart3 && (last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart4))
+                {
                     cmd_.screw_cmd.height -= kScrewHeightCompensation;
-                } else if (last_dart_idx_ == kDartIdxDart1 && dart_idx_ == kDartIdxDart2) {
+                }
+                else if (last_dart_idx_ == kDartIdxDart1 && dart_idx_ == kDartIdxDart2)
+                {
                     cmd_.screw_cmd.height += kScrewHeightCompensation;
-                } else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4) {
+                }
+                else if (last_dart_idx_ == kDartIdxDart3 && dart_idx_ == kDartIdxDart4)
+                {
                     cmd_.screw_cmd.height += kScrewHeightCompensation;
                 }
             }
-            
-            if(NOWING_TEST){
-                // 无翼镖梯度补偿
-                if (dart_idx_ == kDartIdxDart2 && last_dart_idx_ == kDartIdxDart1) {
-                    cmd_.screw_cmd.height += kNowingGrad;
+            if (TRIPSHOOT)
+            {
+                if ((last_dart_idx_ == kDartIdxDart2 || last_dart_idx_ == kDartIdxDart3) && (dart_idx_ == kDartIdxDart1 || dart_idx_ == kDartIdxDart4))
+                {
+                    cmd_.screw_cmd.height -= kScrewHeightCompensation;
                 }
-                if (dart_idx_ == kDartIdxDart3 && last_dart_idx_ == kDartIdxDart2) {
-                    cmd_.screw_cmd.height -= kNowingCompensation;
+                else if ((last_dart_idx_ == kDartIdxDart1 || last_dart_idx_ == kDartIdxDart4) && (dart_idx_ == kDartIdxDart2 || dart_idx_ == kDartIdxDart3))
+                {
+                    cmd_.screw_cmd.height += kScrewHeightCompensation;
                 }
             }
-            break;
+        }
 
-        default:
-            break;
+        if (USENOWINGCOMPEN)
+        {
+            if (dart_idx_ == kDartIdxDart3 && last_dart_idx_ == kDartIdxDart2)
+            {
+                cmd_.screw_cmd.height -= kNoWingCompensation;
+            }
+        }
+        break;
+
+    default:
+        break;
     }
 }
 
 void MainFsm::genBeltCmd()
 {
-    switch (working_step_) {
-        case kWorkingStepPulldown:
-            cmd_.belt_cmd.length = kBeltPullDownLength;
-            break;
+    switch (working_step_)
+    {
+    case kWorkingStepPulldown:
+        cmd_.belt_cmd.length = kBeltPullDownLength;
+        break;
 
-        case kWorkingStepPullup:
-            cmd_.belt_cmd.length = kBeltPullUpLength;
-            break;
+    case kWorkingStepPullup:
+        cmd_.belt_cmd.length = kBeltPullUpLength;
+        break;
 
-        case kWorkingStepManual:
-            kBeltPullLength += (kBeltPullUpLength - kBeltPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
-            kBeltPullLength =  hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
-            cmd_.belt_cmd.length = kBeltPullLength; 
-            break;
-        
-        default:
-            kBeltPullLength = kBeltPullUpLength;
-            cmd_.belt_cmd.length = kBeltPullUpLength;
-            break;
+    case kWorkingStepManual:
+        kBeltPullLength += (kBeltPullUpLength - kBeltPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
+        kBeltPullLength = hello_world::Bound(kBeltPullLength, kBeltPullDownLength, kBeltPullUpLength);
+        cmd_.belt_cmd.length = kBeltPullLength;
+        break;
+
+    default:
+        kBeltPullLength = kBeltPullUpLength;
+        cmd_.belt_cmd.length = kBeltPullUpLength;
+        break;
     }
 }
 
 void MainFsm::genShootCmd()
 {
-    switch (working_step_) {
-        case kWorkingStepShoot:
-            cmd_.shoot_cmd.is_shoot = true;
-            break;
-        case kWorkingStepManual:
-            static bool shoot_rc_ptr_flag,shoot_last_rc_ptr_flag;
-            shoot_last_rc_ptr_flag = shoot_rc_ptr_flag;
-            shoot_rc_ptr_flag = ( rc_ptr_->rc_wheel() - 0.98f > 0)? false : true;
-            if(shoot_rc_ptr_flag != shoot_last_rc_ptr_flag && shoot_rc_ptr_flag == false){
-                cmd_.shoot_cmd.is_shoot = !cmd_.shoot_cmd.is_shoot;
-            }
-            break;
-        default:
-            cmd_.shoot_cmd.is_shoot = false;
-            break;
+    switch (working_step_)
+    {
+    case kWorkingStepShoot:
+        cmd_.shoot_cmd.is_shoot = true;
+        break;
+    case kWorkingStepManual:
+        static bool shoot_rc_ptr_flag, shoot_last_rc_ptr_flag;
+        shoot_last_rc_ptr_flag = shoot_rc_ptr_flag;
+        shoot_rc_ptr_flag = (rc_ptr_->rc_wheel() - 0.98f > 0) ? false : true;
+        if (shoot_rc_ptr_flag != shoot_last_rc_ptr_flag && shoot_rc_ptr_flag == false)
+        {
+            cmd_.shoot_cmd.is_shoot = !cmd_.shoot_cmd.is_shoot;
+        }
+        break;
+    default:
+        cmd_.shoot_cmd.is_shoot = false;
+        break;
     }
 }
 
@@ -748,117 +850,126 @@ void MainFsm::genFeedCmd()
     static const float kFeedPullUpLength = -10.0f;
     static const float kFeedCatchLength = -50.0f;
     static const float kFeedPullPeriod = 1.0f;
-    static float kFeedPullLength =  kFeedPullUpLength;
+    static float kFeedPullLength = kFeedPullUpLength;
 
-    switch (working_mode_) {
-        case WorkingMode::kWorkingModeCompPreparation:
-            cmd_.feed_cmd.is_feed_u = false;
-            cmd_.feed_cmd.is_feed_m = false;
-            break;
-        default:
-            break;
+    switch (working_mode_)
+    {
+    case WorkingMode::kWorkingModeCompPreparation:
+        cmd_.feed_cmd.is_feed_u = false;
+        cmd_.feed_cmd.is_feed_m = false;
+        break;
+    default:
+        break;
     }
 
-    switch (working_step_) {
-        /* 手动供弹 */
-        case kWorkingStepFeedTest:
-            static bool feed_rc_ptr_flag,feed_last_rc_ptr_flag;
-            feed_last_rc_ptr_flag = feed_rc_ptr_flag;
-            feed_rc_ptr_flag = ( rc_ptr_->rc_wheel() - 0.98f > 0)? false : true;
-            if(feed_rc_ptr_flag != feed_last_rc_ptr_flag && feed_rc_ptr_flag == false){
-                switch (dart_idx_)
+    switch (working_step_)
+    {
+    /* 手动供弹 */
+    case kWorkingStepFeedTest:
+        static bool feed_rc_ptr_flag, feed_last_rc_ptr_flag;
+        feed_last_rc_ptr_flag = feed_rc_ptr_flag;
+        feed_rc_ptr_flag = (rc_ptr_->rc_wheel() - 0.98f > 0) ? false : true;
+        if (feed_rc_ptr_flag != feed_last_rc_ptr_flag && feed_rc_ptr_flag == false)
+        {
+            switch (feed_idx_)
+            {
+            case kFeedIdxH:
+                cmd_.feed_cmd.is_feed_u = !cmd_.feed_cmd.is_feed_u;
+                break;
+            case kFeedIdxM:
+                cmd_.feed_cmd.is_feed_m = !cmd_.feed_cmd.is_feed_m;
+                break;
+            default:
+                break;
+            }
+        }
+
+        kFeedPullLength += (kFeedPullUpLength - kFeedPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
+        kFeedPullLength = hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
+        cmd_.feed_cmd.length = kFeedPullLength;
+        break;
+
+    /* 自动供弹 */
+    case kWorkingStepReady:
+        if (dart_idx_ < kDartIdxDartNum)
+        {
+            switch (dart_idx_)
+            {
+            case kDartIdxDart1:
+                if (!is_all_shoot)
                 {
-                    case kDartIdxDart1:
-                        cmd_.feed_cmd.is_feed_u = !cmd_.feed_cmd.is_feed_u;
-                        break;
-                    case kDartIdxDart2:
-                        cmd_.feed_cmd.is_feed_m = !cmd_.feed_cmd.is_feed_m;
-                        break;
-                    default:
-                        break;
+                    cmd_.feed_cmd.is_feed_u = false;
+                    cmd_.feed_cmd.is_feed_m = false;
                 }
-            }
+                break;
+            default:
+                break;
+            };
+        }
 
-            kFeedPullLength += (kFeedPullUpLength - kFeedPullDownLength) * rc_ptr_->rc_rv() / 1000.0f;
-            kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
-            cmd_.feed_cmd.length = kFeedPullLength; 
-            break;
+        kFeedPullLength = kFeedPullUpLength;
+        cmd_.feed_cmd.length = kFeedPullUpLength;
+        break;
 
-        /* 自动供弹 */
-        case kWorkingStepReady:
-            if (dart_idx_ < kDartIdxDartNum) {
-                switch (dart_idx_)
-                {
-                    case kDartIdxDart1:
-                        if(!is_all_shoot){
-                            cmd_.feed_cmd.is_feed_u = false;
-                            cmd_.feed_cmd.is_feed_m = false;
-                        }
-                        break;
-                    default:
-                        break;
-                };
-            }
+    case kWorkingStepPulldown:
+        if (dart_idx_ < kDartIdxDartNum)
+        {
+            switch (dart_idx_)
+            {
+            case kDartIdxDart1:
+                break;
+            case kDartIdxDart2:
+                break;
+            case kDartIdxDart3:
+                kFeedPullLength = kFeedCatchLength;
+                cmd_.feed_cmd.length = kFeedPullLength;
+                cmd_.feed_cmd.is_feed_m = true;
+                break;
+            case kDartIdxDart4:
+                kFeedPullLength = kFeedCatchLength;
+                cmd_.feed_cmd.length = kFeedPullLength;
+                cmd_.feed_cmd.is_feed_m = true;
+                break;
+            default:
+                break;
+            };
+        }
+        break;
 
-            kFeedPullLength = kFeedPullUpLength;
-            cmd_.feed_cmd.length = kFeedPullUpLength;
-            break;
+    case kWorkingStepPullup:
+        if (dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1)
+        {
+            kFeedPullLength -= kFeedPullPeriod;
+            kFeedPullLength = hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
+            cmd_.feed_cmd.length = kFeedPullLength;
+        }
+        if (dart_idx_ < kDartIdxDartNum)
+        {
+            switch (dart_idx_)
+            {
+            case kDartIdxDart3:
+                cmd_.feed_cmd.is_feed_m = false;
+                cmd_.feed_cmd.is_feed_u = true;
+                break;
 
-        case kWorkingStepPulldown:
-            if (dart_idx_ < kDartIdxDartNum) {
-                switch (dart_idx_)
-                {
-                    case kDartIdxDart1:
-                        break;
-                    case kDartIdxDart2:
-                        break;
-                    case kDartIdxDart3:
-                        kFeedPullLength = kFeedCatchLength;
-                        cmd_.feed_cmd.length = kFeedPullLength;
-                        cmd_.feed_cmd.is_feed_m = true; 
-                        break;
-                    case kDartIdxDart4:
-                        kFeedPullLength = kFeedCatchLength;
-                        cmd_.feed_cmd.length = kFeedPullLength;
-                        cmd_.feed_cmd.is_feed_m = true; 
-                        break;
-                    default:
-                        break;
-                };
-            }
-            break;
+            default:
+                break;
+            };
+        }
+        break;
 
-        case kWorkingStepPullup:
-            if(dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1){
-                kFeedPullLength -= kFeedPullPeriod;
-                kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
-                cmd_.feed_cmd.length = kFeedPullLength;    
-            }
-            if (dart_idx_ < kDartIdxDartNum) {
-                switch (dart_idx_)
-                {
-                    case kDartIdxDart3:
-                        cmd_.feed_cmd.is_feed_m = false;
-                        cmd_.feed_cmd.is_feed_u = true; 
-                        break;
-                    
-                    default:
-                        break;
-                };
-            }
-            break;
-        
-        case kWorkingStepFinish:
-            break;
-        case kWorkingStepFeedup:
-            if(dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1){
-                kFeedPullLength += kFeedPullPeriod;
-                kFeedPullLength =  hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
-                cmd_.feed_cmd.length = kFeedPullLength;    
-            }
-            break;
-        default:
-            break;
+    case kWorkingStepFinish:
+        break;
+    case kWorkingStepFeedup:
+        if (dart_idx_ < kDartIdxDartNum && dart_idx_ != kDartIdxDart1)
+        {
+            kFeedPullLength += kFeedPullPeriod;
+            kFeedPullLength = hello_world::Bound(kFeedPullLength, kFeedPullDownLength, kFeedPullUpLength);
+            cmd_.feed_cmd.length = kFeedPullLength;
+        }
+        break;
+    default:
+        break;
     }
 }
 void MainFsm::genArmCmd()
@@ -879,13 +990,20 @@ void MainFsm::genArmCmd()
 #pragma region run functions
 void MainFsm::run()
 {
-    if (work_state_ == WorkState::kWorkStateDead) {
+    if (work_state_ == WorkState::kWorkStateDead)
+    {
         runOnDead();
-    } else if (work_state_ == WorkState::kWorkStateResurrection) {
+    }
+    else if (work_state_ == WorkState::kWorkStateResurrection)
+    {
         runOnResurrection();
-    } else if (work_state_ == WorkState::kWorkStateWorking) {
+    }
+    else if (work_state_ == WorkState::kWorkStateWorking)
+    {
         runOnWorking();
-    } else {
+    }
+    else
+    {
         runOnDead();
     }
 }
@@ -931,7 +1049,8 @@ void MainFsm::runOnResurrection()
 void MainFsm::runOnWorking()
 {
     HW_ASSERT(buzzer_ptr_ != nullptr, "Buzzer pointer is null", buzzer_ptr_);
-    if (buzzer_ptr_->is_playing()) {
+    if (buzzer_ptr_->is_playing())
+    {
         buzzer_ptr_->play();
     }
 
@@ -955,9 +1074,12 @@ void MainFsm::runOnWorking()
     feed_fsm_ptr_->genCmd(cmd_.feed_cmd);
     feed_fsm_ptr_->run();
 
-    if (is_laser_on_) {
+    if (is_laser_on_)
+    {
         HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_SET);
-    } else {
+    }
+    else
+    {
         HAL_GPIO_WritePin(laser_gpiox_, laser_gpio_pin_, GPIO_PIN_RESET);
     }
 }
@@ -1054,4 +1176,4 @@ void MainFsm::registerArmUart(UART_HandleTypeDef *huart)
 
 #pragma endregion
 
-}  // namespace dart
+} // namespace dart
