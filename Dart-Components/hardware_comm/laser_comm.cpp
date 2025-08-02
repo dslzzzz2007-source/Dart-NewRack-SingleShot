@@ -61,9 +61,9 @@ bool LaserComm::decode(size_t len, const uint8_t* data, uint32_t rx_id)
 }
 void LaserComm::updateDoorStatus()
 {
-    if (amp_ > 100 && temp_ > 30 && dist_ > 1000) {
+    if (amp_ > 100 && temp_ > 30 && dist_ > 300) {
         is_door_open_ = true;
-    } else if (amp_ > 100 && temp_ > 30 && dist_ < 1000) {
+    } else if (amp_ > 100 && temp_ > 30 && dist_ < 300) {
         is_door_open_ = false;
     } else if (amp_ < 100) {
         is_door_open_ = true;

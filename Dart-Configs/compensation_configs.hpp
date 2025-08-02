@@ -25,18 +25,16 @@
 #define DART_CONFIGS_COMPENSATION_CONFIGS_HPP_
 
 #ifndef USEGRAD
-#define USEGRAD 0
-
-#define USECOMPEN 1
+#define USEGRAD 1
 #define USENOWINGCOMPEN 0
 
-#define DOUBLESHOOT 1
+#define DOUBLESHOOT 0
 #define TRIPSHOOT 0
-#define QUADSHOOT 0
+#define QUADSHOOT 1
 
-#define COMP_TESTING 1
-
-#define LEDON 0
+#define COMP_TESTING 0
+#define USECOMPEN 1
+#define LEDON 1
 #endif // !USEGRAD
 
 /* Includes ------------------------------------------------------------------*/
@@ -45,11 +43,10 @@
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 
-static const float kGrad = 10.0f;                    ///< 梯度测试补偿 (单位mm)
+static const float kGrad = 2.5f;               ///< 梯度测试补偿 (单位mm)
+static const float kNoWing = 50.0f; ///< 无控镖补偿 (单位mm)
+
 static const float kScrewHeightCompensation = 4.0f; ///< 皮筋疲劳补偿 (单位mm)
-
-static const float kNoWingCompensation = 70.0f; ///< 无控镖补偿 (单位mm)
-
 // static const float kRandomCompensation = 2.5f; ///< 随机靶补偿
 // static const float kMove2YawLhs = 0.01183;     ///< 随机靶移动到左边yaw的偏差值
 // static const float kMove2YawRhs = 0.01111;     ///< 随机靶移动到右边yaw的偏差值
