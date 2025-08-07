@@ -25,7 +25,7 @@
 #define DART_CONFIGS_COMPENSATION_CONFIGS_HPP_
 
 #ifndef USEGRAD
-#define USEGRAD 1
+#define USEGRAD 0
 #define USENOWINGCOMPEN 0
 
 #define DOUBLESHOOT 0
@@ -43,7 +43,7 @@
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 
-static const float kGrad = 2.5f;               ///< 梯度测试补偿 (单位mm)
+static const float kGrad = 0.0f;               ///< 梯度测试补偿 (单位mm)
 static const float kNoWing = 50.0f; ///< 无控镖补偿 (单位mm)
 
 static const float kScrewHeightCompensation = 4.0f; ///< 皮筋疲劳补偿 (单位mm)
