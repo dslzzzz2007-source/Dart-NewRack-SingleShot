@@ -290,8 +290,8 @@ namespace dart
         static float shoot_wait;             ///< 比赛开始后的等待时间
 
         last_is_auto_shoot = is_auto_shoot;
-        is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
-                         (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
+        is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&(
+                         ( robot_dart_client_cmd_pkg_->dart_launch_opening_status() == hw_rfr::DartStationStatus::kStatusOpened)|| rcInner() || dart_comm_ptr_->isGreenlightDetected()));
 
         if (is_auto_shoot && !last_is_auto_shoot)
         {
