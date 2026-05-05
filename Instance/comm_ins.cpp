@@ -21,7 +21,7 @@
 /* Private types -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 dart::DartComm *unique_dart_comm = nullptr;
-dart::LaserComm *unique_laser_comm = nullptr;
+hw_dist_measure::STP23 *unique_laser_comm = nullptr;
 hw_comm::CanTxMgr *unique_can1_tx_mgr = nullptr;
 hw_comm::CanRxMgr *unique_can1_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rc_rx_mgr = nullptr;
@@ -38,13 +38,15 @@ dart::DartComm *CreateDartComm(void)
     return unique_dart_comm;
 }
 
-dart::LaserComm *CreateLaserComm(void)
+hw_dist_measure::STP23 *CreateLaserDistMeasure(void)
 {
     if (unique_laser_comm == nullptr) {
-        unique_laser_comm = dart::LaserComm::getInstance();
+        unique_laser_comm = new hw_dist_measure::STP23(0.1f, 100);
     }
     return unique_laser_comm;
 }
+
+hw_dist_measure::STP23 *CreateLaserComm(void) { return CreateLaserDistMeasure(); }
 
 hw_comm::CanRxMgr *CreateCan1RxMgr(void)
 {
@@ -88,7 +90,8 @@ hw_comm::UartRxMgr *CreateLaserRxMgr(void)
 {
     if (unique_laser_rx_mgr == nullptr) {
         unique_laser_rx_mgr = new hw_comm::UartRxMgr(laser_uart_ptr, hw_comm::UartRxMgr::EofType::kIdle,
-                                                     kLaserRxMax, kLaserRxMax);
+                                                     hw_dist_measure::STP23::kRxDataLen + 1,
+                                                     hw_dist_measure::STP23::kRxDataLen);
     }
     return unique_laser_rx_mgr;
 }

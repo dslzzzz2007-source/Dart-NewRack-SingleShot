@@ -35,6 +35,7 @@ namespace dart
     // static const float kBeltPullDownLength = -132.0f;
     static const float kBeltPullUpLength = -5.0f;
     static const float kBeltPullPeriod = 1.0f;
+    static const float kAutoShootDoorOpenDistanceMm = 300.0f;
     static float kBeltPullLength = kBeltPullUpLength;
 
     void MainFsm::update()
@@ -86,6 +87,9 @@ namespace dart
 
     void MainFsm::updateDartIdx()
     {
+        if (comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kCalcResults)){
+            dart_idx_ = kDartIdxDart1;
+        }
         last_dart_idx_ = dart_idx_;
         switch (working_mode_)
         {
@@ -288,10 +292,12 @@ namespace dart
         const float kWaitTime = 20.0f;       ///< 比赛开始20s后才能开始发射
         const float kSecondWaitTime = 50.0f; ///< 第一二发镖发射30s后才开始进行检测
         static float shoot_wait;             ///< 比赛开始后的等待时间
-
+        bool is_door_open_1 = laser_comm_ptr_->distance() > kAutoShootDoorOpenDistanceMm;
+        bool is_door_open_2 = ((robot_dart_client_cmd_pkg_->dart_launch_opening_status() == hw_rfr::DartStationStatus::kStatusOpened));
+        const bool is_door_open = laser_comm_ptr_->distance() > kAutoShootDoorOpenDistanceMm;
         last_is_auto_shoot = is_auto_shoot;
         is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
-                         (laser_comm_ptr_->isDoorOpen() || rcInner() || dart_comm_ptr_->isGreenlightDetected()));
+                         ( rcInner() || dart_comm_ptr_->isGreenlightDetected() ||  is_door_open_2));
 
         if (is_auto_shoot && !last_is_auto_shoot)
         {
@@ -340,7 +346,7 @@ namespace dart
         }
         else if (current_state == WorkState::kWorkStateResurrection)
         {
-            // 工程无复活模式，直接进入工作状态
+            // 无复活模式，直接进入工作状态
             resurrection_tick += kCtrlPeriod;
             if (resurrection_tick >= 1.5f) // 1s
             {

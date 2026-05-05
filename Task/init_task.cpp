@@ -97,7 +97,7 @@ static void MainFsmInit()
     main_fsm_ptr->registerBuzzer(CreateBuzzer());
     main_fsm_ptr->registerRc(CreateRc());
     main_fsm_ptr->registerDartComm(CreateDartComm());
-    main_fsm_ptr->registerLaserComm(CreateLaserComm());
+    main_fsm_ptr->registerLaserComm(CreateLaserDistMeasure());
     main_fsm_ptr->registerBeltFsm(CreateBeltFsm());
     main_fsm_ptr->registerScrewFsm(CreateScrewFsm());
     main_fsm_ptr->registerShootFsm(CreateShootFsm());
@@ -185,7 +185,7 @@ static void LaserInit()
 {
     HW_ASSERT(laser_mgr_ptr != nullptr, "Laser pointer is nullptr", laser_mgr_ptr);
 
-    laser_mgr_ptr->addReceiver(CreateLaserComm());
+    laser_mgr_ptr->addReceiver(CreateLaserDistMeasure());
     laser_mgr_ptr->startReceive();
 }
 

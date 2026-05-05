@@ -24,9 +24,9 @@
 #include "buzzer.hpp"
 #include "can.h"
 #include "dart_comm.hpp"
+#include "dist_measure.hpp"
 #include "fsm.hpp"
 #include "gpio.h"
-#include "laser_comm.hpp"
 #include "motor.hpp"
 #include "referee.hpp"
 #include "rfr_official_pkgs.hpp"
@@ -35,6 +35,7 @@
 #include "feed_fsm.hpp"
 
 namespace hw_buzzer = hello_world::buzzer;
+namespace hw_dist_measure = hello_world::dist_measure;
 namespace hw_motor = hello_world::motor;
 namespace hw_rc = hello_world::remote_control;
 namespace hw_comm = hello_world::comm;
@@ -111,7 +112,7 @@ namespace dart
     {
     public:
         typedef dart::DartComm DartComm;
-        typedef dart::LaserComm LaserComm;
+        typedef hw_dist_measure::STP23 LaserComm;
         typedef dart::MainCmd Cmd;
         typedef dart::BeltFsm BeltFsm;
         typedef dart::ScrewFsm ScrewFsm;
@@ -290,4 +291,4 @@ namespace dart
     /* Exported function prototypes ----------------------------------------------*/
 
 } // namespace dart
-#endif /* ENGINEER_CANOPY_ENGINEER_COMPONENTS_MAIN_FSM_HPP_ */
+#endif /* ENGINEER_CANOPY_ENGINEER_COMPONENTS_MAIN_FSM_HPP_ */  

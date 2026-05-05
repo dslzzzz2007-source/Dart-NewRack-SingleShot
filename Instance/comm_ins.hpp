@@ -22,7 +22,7 @@
 #include "can_rx_mgr.hpp"
 #include "can_tx_mgr.hpp"
 #include "dart_comm.hpp"
-#include "laser_comm.hpp"
+#include "dist_measure.hpp"
 #include "referee.hpp"
 #include "uart_rx_mgr.hpp"
 #include "uart_tx_mgr.hpp"
@@ -31,11 +31,13 @@
 /* Exported constants --------------------------------------------------------*/
 /* Exported types ------------------------------------------------------------*/
 namespace hw_comm = hello_world::comm;
+namespace hw_dist_measure = hello_world::dist_measure;
 namespace hw_rfr = hello_world::referee;
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
 dart::DartComm *CreateDartComm(void);
-dart::LaserComm *CreateLaserComm(void);
+hw_dist_measure::STP23 *CreateLaserDistMeasure(void);
+hw_dist_measure::STP23 *CreateLaserComm(void);
 hw_comm::CanRxMgr *CreateCan1RxMgr(void);
 hw_comm::CanTxMgr *CreateCan1TxMgr(void);
 hw_comm::UartRxMgr *CreateRcRxMgr(void);
