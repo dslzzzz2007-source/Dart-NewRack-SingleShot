@@ -63,7 +63,7 @@ namespace dart
         updateDartFeedData();
     }
 
-    void MainFsm::updateDartFeedData()
+    void MainFsm::updateDartFeedData() 
     {
         switch (working_mode_)
         {
@@ -292,11 +292,10 @@ namespace dart
         const float kWaitTime = 20.0f;       ///< 比赛开始20s后才能开始发射
         const float kSecondWaitTime = 50.0f; ///< 第一二发镖发射30s后才开始进行检测
         static float shoot_wait;             ///< 比赛开始后的等待时间
-        bool is_door_open_1 = laser_comm_ptr_->distance() > kAutoShootDoorOpenDistanceMm;
         bool is_door_open_2 = ((robot_dart_client_cmd_pkg_->dart_launch_opening_status() == hw_rfr::DartStationStatus::kStatusOpened));
         const bool is_door_open = laser_comm_ptr_->distance() > kAutoShootDoorOpenDistanceMm;
         last_is_auto_shoot = is_auto_shoot;
-        is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing)) &&
+        is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing) || COMP_TESTING) &&
                          ( rcInner() || dart_comm_ptr_->isGreenlightDetected() ||  is_door_open_2));
 
         if (is_auto_shoot && !last_is_auto_shoot)
@@ -527,9 +526,11 @@ namespace dart
             delay_cnt = 0;
             // is_start_shoot_ = false;
             HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_RESET);
+            HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_RESET);
             if (LEDON)
             {
                 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
+                HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_SET);
             }
             if (is_shoot_)
             {
@@ -576,6 +577,7 @@ namespace dart
             if (LED_cnt >= 0.9f)
             {
                 HAL_GPIO_WritePin(GPIOE, GPIO_PIN_5, GPIO_PIN_SET);
+                HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_SET);
             }
 
             if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_fsm_ptr_->isAtPos(cmd_.feed_cmd))
