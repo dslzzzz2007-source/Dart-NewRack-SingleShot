@@ -52,7 +52,6 @@ namespace dart
     {
         HAL_IWDG_Refresh(&hiwdg);
         work_tick_ = getCurrentTickMs();
-        laser_comm_ptr_->isOffline();
         updateIsShoot();
         updateDartData();
         updateRfrData();
@@ -107,6 +106,15 @@ namespace dart
                     if (working_step_ == kWorkingStepFinish)
                     {
                         dart_idx_ = kDartIdxDart2;
+                        if (is_rc_inner_shoot_)
+                        {
+                            rc_inner_shoot_cnt_++;
+                            if (rc_inner_shoot_cnt_ >= 2)
+                            {
+                                is_shoot_ = false;
+                                is_rc_inner_shoot_ = false;
+                            }
+                        }
                         if (!DOUBLESHOOT && !QUADSHOOT && !TRIPSHOOT)
                         {
                             is_shoot_ = false;
@@ -117,6 +125,15 @@ namespace dart
                     if (working_step_ == kWorkingStepFinish)
                     {
                         dart_idx_ = kDartIdxDart3;
+                        if (is_rc_inner_shoot_)
+                        {
+                            rc_inner_shoot_cnt_++;
+                            if (rc_inner_shoot_cnt_ >= 2)
+                            {
+                                is_shoot_ = false;
+                                is_rc_inner_shoot_ = false;
+                            }
+                        }
                         if (!QUADSHOOT && !TRIPSHOOT)
                         {
                             is_shoot_ = false;
@@ -127,6 +144,15 @@ namespace dart
                     if (working_step_ == kWorkingStepFinish)
                     {
                         dart_idx_ = kDartIdxDart4;
+                        if (is_rc_inner_shoot_)
+                        {
+                            rc_inner_shoot_cnt_++;
+                            if (rc_inner_shoot_cnt_ >= 2)
+                            {
+                                is_shoot_ = false;
+                                is_rc_inner_shoot_ = false;
+                            }
+                        }
                         if (!DOUBLESHOOT && !QUADSHOOT)
                         {
                             is_shoot_ = false;
@@ -139,6 +165,8 @@ namespace dart
                         dart_idx_ = kDartIdxDart1;
                         is_all_shoot = true;
                         is_shoot_ = false;
+                        is_rc_inner_shoot_ = false;
+                        rc_inner_shoot_cnt_ = 0;
                     }
                     break;
                 case kDartIdxDartNum:
@@ -210,6 +238,11 @@ namespace dart
             if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f)
             {
                 is_shoot_ = true;
+                if (rcInner())
+                {
+                    is_rc_inner_shoot_ = true;
+                    rc_inner_shoot_cnt_ = 0;
+                }
             }
             if (is_all_shoot)
             {
@@ -292,11 +325,28 @@ namespace dart
         const float kWaitTime = 20.0f;       ///< 比赛开始20s后才能开始发射
         const float kSecondWaitTime = 50.0f; ///< 第一二发镖发射30s后才开始进行检测
         static float shoot_wait;             ///< 比赛开始后的等待时间
+        const float kGreenlightDoorOpenDelay = 5.0f;
+        static float greenlight_detected_wait = 0.0f;
+        static bool is_door_open_3 = false;
         bool is_door_open_2 = ((robot_dart_client_cmd_pkg_->dart_launch_opening_status() == hw_rfr::DartStationStatus::kStatusOpened));
         const bool is_door_open = laser_comm_ptr_->distance() > kAutoShootDoorOpenDistanceMm;
+        const bool is_greenlight_detected = dart_comm_ptr_->isGreenlightDetected();
+        if (is_greenlight_detected)
+        {
+            greenlight_detected_wait += kCtrlPeriod;
+            if (greenlight_detected_wait >= kGreenlightDoorOpenDelay)
+            {
+                is_door_open_3 = true;
+            }
+        }
+        else
+        {
+            greenlight_detected_wait = 0.0f;
+            is_door_open_3 = false;
+        }
         last_is_auto_shoot = is_auto_shoot;
         is_auto_shoot = ((comp_status_pkg_->getData().game_progress == static_cast<uint8_t>(hw_rfr::CompStage::kOngoing) || COMP_TESTING) &&
-                         ( rcInner() || dart_comm_ptr_->isGreenlightDetected() ||  is_door_open_2));
+                         (is_door_open_2 || is_door_open_3));
 
         if (is_auto_shoot && !last_is_auto_shoot)
         {
