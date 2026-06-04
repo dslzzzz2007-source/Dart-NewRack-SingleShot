@@ -1,3 +1,11 @@
+/*
+ * @Author: miunoki 13567781025@163.com
+ * @Date: 2026-05-31 01:07:32
+ * @LastEditors: miunoki 13567781025@163.com
+ * @LastEditTime: 2026-06-04 01:44:34
+ * @FilePath: \Dart2025\Task\main_task.cpp
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 /**
  *******************************************************************************
  * @file      : main_task.cpp
@@ -14,7 +22,7 @@
  */
 /* Includes ------------------------------------------------------------------*/
 #include "main_task.hpp"
-
+ 
 #include "comm_task.hpp"
 #include "init_task.hpp"
 /* Private macro -------------------------------------------------------------*/

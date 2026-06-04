@@ -52,6 +52,7 @@ void CommTask()
 
     CreateCan1TxMgr()->setTransmitterNeedToTransmit(CreateMotorScrew());
 
+    CreateNucTxMgr()->startTransmit();
     CreateCan1TxMgr()->startTransmit();
 }
 //* Can Rx Task */
@@ -100,6 +101,13 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef* huart)
         CreateNucRxMgr()->errorCallback(huart);
     } else if (huart == laser_uart_ptr) {
         CreateLaserRxMgr()->errorCallback(huart);
+    }
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef* huart)
+{
+    if (huart == nuc_uart_ptr) {
+        CreateNucTxMgr()->txCpltCallback(huart);
     }
 }
 #else

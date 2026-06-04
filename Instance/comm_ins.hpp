@@ -1,3 +1,11 @@
+/*
+ * @Author: miunoki 13567781025@163.com
+ * @Date: 2026-05-31 01:07:32
+ * @LastEditors: miunoki 13567781025@163.com
+ * @LastEditTime: 2026-06-04 01:19:10
+ * @FilePath: \Dart2025\Instance\comm_ins.hpp
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+ */
 /**
  *******************************************************************************
  * @file      : comm_ins.hpp
@@ -43,5 +51,6 @@ hw_comm::CanTxMgr *CreateCan1TxMgr(void);
 hw_comm::UartRxMgr *CreateRcRxMgr(void);
 hw_comm::UartRxMgr *CreateRfrRxMgr(void);
 hw_comm::UartRxMgr *CreateNucRxMgr(void);
+hw_comm::UartTxMgr *CreateNucTxMgr(void);
 hw_comm::UartRxMgr *CreateLaserRxMgr(void);
-#endif /* ENGINEER_CANOPY_INSTANCE_COMM_INS_HPP_ */
+#endif /* ENGINEER_CANOPY_INSTANCE_COMM_INS_HPP_ */ 

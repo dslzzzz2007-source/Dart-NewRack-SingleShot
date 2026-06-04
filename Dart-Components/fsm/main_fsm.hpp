@@ -224,6 +224,8 @@ namespace dart
         void genFeedCmd();
         void genArmCmd();
         void genLaserCmd();
+        void setVisionCommData(void);
+        void sendVisionData(void);
 
         //* 手动控制 *//
 

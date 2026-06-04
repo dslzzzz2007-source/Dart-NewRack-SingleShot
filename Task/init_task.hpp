@@ -38,6 +38,7 @@ using hw_buzzer::Buzzer;
 using hw_comm::CanRxMgr;
 using hw_comm::CanTxMgr;
 using hw_comm::UartRxMgr;
+using hw_comm::UartTxMgr;
 using hw_motor::Motor;
 using hw_pid::MultiNodesPid;
 using hw_rc::DT7;

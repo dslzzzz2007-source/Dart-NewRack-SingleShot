@@ -81,13 +81,16 @@ add_library(stm32cubemx INTERFACE)
 target_include_directories(stm32cubemx INTERFACE ${MX_Include_Dirs})
 target_compile_definitions(stm32cubemx INTERFACE ${MX_Defines_Syms})
 
-if(TARGET ${CMAKE_PROJECT_NAME})
-    # Create STM32_Drivers library only when the parent target is available.
-    add_library(STM32_Drivers OBJECT)
-    target_sources(STM32_Drivers PRIVATE ${STM32_Drivers_Src})
-    target_link_libraries(STM32_Drivers PUBLIC stm32cubemx)
+# Create STM32_Drivers static library
+add_library(STM32_Drivers OBJECT)
+target_sources(STM32_Drivers PRIVATE ${STM32_Drivers_Src})
+target_link_libraries(STM32_Drivers PUBLIC stm32cubemx)
 
-    # Add STM32CubeMX generated application sources to the project
+
+# Add STM32CubeMX generated application sources to the project when the target
+# already exists. In this project the top-level CMakeLists creates Dart2025
+# after adding this subdirectory and collects Core/Src separately.
+if(TARGET ${CMAKE_PROJECT_NAME})
     target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${MX_Application_Src})
 
     # Link directories setup

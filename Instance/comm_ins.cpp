@@ -27,6 +27,7 @@ hw_comm::CanRxMgr *unique_can1_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rc_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_rfr_rx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_nuc_rx_mgr = nullptr;
+hw_comm::UartTxMgr *unique_nuc_tx_mgr = nullptr;
 hw_comm::UartRxMgr *unique_laser_rx_mgr = nullptr;
 /* External variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
@@ -85,6 +86,13 @@ hw_comm::UartRxMgr *CreateNucRxMgr(void)
                                                    kNucRxMax, kNucRxMax);
     }
     return unique_nuc_rx_mgr;
+}
+hw_comm::UartTxMgr *CreateNucTxMgr(void)
+{
+    if (unique_nuc_tx_mgr == nullptr) {
+        unique_nuc_tx_mgr = new hw_comm::UartTxMgr(nuc_uart_ptr, dart::DartComm::kTxDataLen);
+    }
+    return unique_nuc_tx_mgr;
 }
 hw_comm::UartRxMgr *CreateLaserRxMgr(void)
 {

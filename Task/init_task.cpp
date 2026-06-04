@@ -30,6 +30,7 @@ DT7 *rc_ptr = nullptr;
 CanTxMgr *can1_tx_mgr_ptr = nullptr;
 CanRxMgr *can1_rx_mgr_ptr = nullptr;
 UartRxMgr *rc_mgr_ptr = nullptr, *rfr_mgr_ptr = nullptr, *nuc_mgr_ptr = nullptr, *laser_mgr_ptr = nullptr;
+UartTxMgr *nuc_tx_mgr_ptr = nullptr;
 
 uint8_t rx_rc_buf[kRcRxBufLen] = {0};
 uint8_t rx_rfr_buffer[kRfrDmaRxMax] = {0};
@@ -86,7 +87,9 @@ static void PrivatePointerInit()
     rc_mgr_ptr = CreateRcRxMgr();
     rfr_mgr_ptr = CreateRfrRxMgr();
     nuc_mgr_ptr = CreateNucRxMgr();
+    nuc_tx_mgr_ptr = CreateNucTxMgr();
     laser_mgr_ptr = CreateLaserRxMgr();
+
 }
 
 static void MainFsmInit()
@@ -177,9 +180,12 @@ static void RcInit()
 static void NucInit()
 {
     HW_ASSERT(nuc_mgr_ptr != nullptr, "Nuc pointer is nullptr", nuc_mgr_ptr);
+    HW_ASSERT(nuc_tx_mgr_ptr != nullptr, "Nuc tx pointer is nullptr", nuc_tx_mgr_ptr);
 
     nuc_mgr_ptr->addReceiver(dart_comm_ptr);
     nuc_mgr_ptr->startReceive();
+
+    nuc_tx_mgr_ptr->addTransmitter(dart_comm_ptr);
 }
 static void LaserInit()
 {

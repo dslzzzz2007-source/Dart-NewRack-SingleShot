@@ -17,12 +17,14 @@
 #define HARDWARE_COMM_DART_COMM_HPP_
 
 /* Includes ------------------------------------------------------------------*/
+#include <cstddef>
 #include <cstdint>
 
 #include "DT7.hpp"
 #include "allocator.hpp"
 #include "assert.hpp"
 #include "base.hpp"
+#include "crc8.hpp"
 #include "offline_checker.hpp"
 #include "rfr_official_pkgs.hpp"
 #include "transmitter.hpp"
@@ -39,6 +41,7 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
 {
    public:
     typedef hello_world::OfflineChecker OfflineChecker;
+    static constexpr size_t kTxDataLen = 12;
 
     explicit DartComm(uint32_t offline_thres = 100) : oc_(offline_thres) {};
     ~DartComm() = default;
@@ -66,6 +69,14 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     float getTargetPitch(void) const { return target_pitch_; }
     bool isGreenlightDetected(void) const { return is_greenlight_detected_; }
 
+    void setRefereeData(uint8_t game_progress,
+                        uint8_t dart_launch_opening_status,
+                        uint16_t latest_launch_cmd_time,
+                        uint8_t dart_remaining_time,
+                        uint8_t last_hit_target,
+                        uint8_t recent_hit_count,
+                        uint8_t selected_hit_target);
+
    private:
     const uint32_t kRxID = 0x0;
     const uint32_t kTxID = 0x0;
@@ -73,15 +84,25 @@ class DartComm : public hw_comm::Transmitter, public hw_comm::Receiver
     uint8_t low_working_mode_ = 0;
     size_t len_ = 8;
     uint8_t encode_fail_cnt_ = 0;
-    uint8_t encode_success_cnt_ = 0;
+    uint32_t encode_success_cnt_ = 0;
     uint8_t decode_fail_cnt_ = 0;
-    uint8_t decode_success_cnt_ = 0;
+    uint32_t decode_success_cnt_ = 0;
     OfflineChecker oc_ = OfflineChecker(100);
     bool is_greenlight_detected_ = false;
     bool is_update_ = false;
     bool is_valid_ = false;
     float target_yaw_ = 0;
     float target_pitch_ = 0;
+
+    uint8_t tx_data_buffer_[kTxDataLen] = {0};
+    uint8_t game_progress_ = 0;
+    uint8_t dart_launch_opening_status_ = 1;
+    uint16_t latest_launch_cmd_time_ = 0;
+    uint8_t dart_remaining_time_ = 0;
+    uint8_t last_hit_target_ = 0;
+    uint8_t recent_hit_count_ = 0;
+    uint8_t selected_hit_target_ = 0;
+    hello_world::tools::crc8_check crc8_;
 };
 
 /* Exported variables --------------------------------------------------------*/

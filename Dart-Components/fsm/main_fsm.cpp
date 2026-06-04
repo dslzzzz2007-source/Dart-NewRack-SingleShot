@@ -384,6 +384,30 @@ namespace dart
     void MainFsm::updateRfrData()
     {
     }
+
+    void MainFsm::setVisionCommData(void)
+    {
+        HW_ASSERT(dart_comm_ptr_ != nullptr, "DartComm pointer is nullptr", dart_comm_ptr_);
+        HW_ASSERT(comp_status_pkg_ != nullptr, "CompStatusPackage pointer is nullptr", comp_status_pkg_);
+        HW_ASSERT(robot_dart_client_cmd_pkg_ != nullptr, "RobotDartClientCmdPackage pointer is nullptr", robot_dart_client_cmd_pkg_);
+        HW_ASSERT(team_dart_status_pkg_ != nullptr, "TeamDartStatusPackage pointer is nullptr", team_dart_status_pkg_);
+
+        dart_comm_ptr_->setRefereeData(
+            static_cast<uint8_t>(comp_status_pkg_->game_progress()),
+            static_cast<uint8_t>(robot_dart_client_cmd_pkg_->dart_launch_opening_status()),
+            robot_dart_client_cmd_pkg_->latest_launch_cmd_time(),
+            static_cast<uint8_t>(team_dart_status_pkg_->dart_remaining_time()),
+            static_cast<uint8_t>(team_dart_status_pkg_->last_hit_target()),
+            static_cast<uint8_t>(team_dart_status_pkg_->recent_hit_count()),
+            static_cast<uint8_t>(team_dart_status_pkg_->selected_hit_target()));
+    }
+
+    void MainFsm::sendVisionData(void)
+    {
+        HW_ASSERT(dart_comm_ptr_ != nullptr, "DartComm pointer is nullptr", dart_comm_ptr_);
+        dart_comm_ptr_->setNeedToTransmit();
+    }
+
     void MainFsm::updateWorkState()
     {
         static float resurrection_tick = 0;
@@ -1073,6 +1097,9 @@ namespace dart
         {
             runOnDead();
         }
+        setVisionCommData();
+            sendVisionData();
+        
     }
 
     void MainFsm::runOnDead()
@@ -1165,6 +1192,7 @@ namespace dart
     {
         HW_ASSERT(dart_comm_ptr != nullptr, "DartComm pointer is nullptr");
         dart_comm_ptr_ = dart_comm_ptr;
+
     }
     void MainFsm::registerRfr(Rfr *rfr_ptr)
     {
