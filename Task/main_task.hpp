@@ -20,11 +20,14 @@
 extern "C" {
 #endif
 /* Includes ------------------------------------------------------------------*/
+#include <stdint.h>
+
 void MainTaskInit();
 void MainTask();
 
 /* Exported macro ------------------------------------------------------------*/
 /* Exported types ------------------------------------------------------------*/
+extern volatile uint32_t main_task_run_count;
 #ifdef __cplusplus
 }
 #endif

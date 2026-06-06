@@ -19,6 +19,7 @@
 #include "basic_configs.hpp"
 #include "compensation_configs.hpp"
 #include "iwdg.h"
+#include "main_task.hpp"
 #include "oled_disp.hpp"
 namespace dart
 {
@@ -1098,7 +1099,12 @@ namespace dart
             runOnDead();
         }
         setVisionCommData();
+        static uint32_t last_vision_send_tick = 0;
+        if (main_task_run_count - last_vision_send_tick >= 5)
+        {
+            last_vision_send_tick = main_task_run_count;
             sendVisionData();
+        }
         
     }
 

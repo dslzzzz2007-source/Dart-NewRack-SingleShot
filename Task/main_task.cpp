@@ -2,7 +2,7 @@
  * @Author: miunoki 13567781025@163.com
  * @Date: 2026-05-31 01:07:32
  * @LastEditors: miunoki 13567781025@163.com
- * @LastEditTime: 2026-06-04 01:44:34
+ * @LastEditTime: 2026-06-04 19:11:26
  * @FilePath: \Dart2025\Task\main_task.cpp
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -47,13 +47,13 @@ void MainTaskInit()
     InitTask();
 }
 
-uint32_t main_task_run_count = 0;
+volatile uint32_t main_task_run_count = 0;
 // 定时器回调函数
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
 {
     if (htim == &htim3) {
         // 500hz
-        main_task_run_count++;
+        main_task_run_count = main_task_run_count + 1;
         MainTask();        
     } else if (htim == &htim2) {
         // OledDisp();
