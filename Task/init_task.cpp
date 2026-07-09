@@ -65,8 +65,8 @@ void InitTask(void)
     
     HAL_TIM_Base_Start(&htim2);
     HAL_TIM_Base_Start(&htim5);
-    HAL_TIM_Base_Start(&htim8);
-    
+    __HAL_TIM_SET_COMPARE(&htim8, TIM_CHANNEL_1, __HAL_TIM_GET_AUTORELOAD(&htim8));
+    HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);
 }
 
 static void PrivatePointerInit()
