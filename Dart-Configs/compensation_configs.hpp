@@ -2,7 +2,7 @@
  * @Author: distroyer of the world 3210101752@zju.edu.cn
  * @Date: 2024-07-27 01:24:52
  * @LastEditors: miunoki 13567781025@163.com
- * @LastEditTime: 2026-05-06 23:56:43
+ * @LastEditTime: 2026-08-02 03:15:56
  * @FilePath: \Dart2024\Dart-Configs\compensation_configs.hpp
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
  */
@@ -32,7 +32,7 @@
 #define TRIPSHOOT 0
 #define QUADSHOOT 1
 
-#define COMP_TESTING 1
+#define COMP_TESTING 0
 #define USECOMPEN 1
 #define LEDON 1
 #endif // !USEGRAD

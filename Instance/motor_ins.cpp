@@ -69,14 +69,16 @@ hw_motor::Motor *CreateMotorScrew() { return &unique_motor_screw; }
 hw_servo::Servo *CreateServoShoot()
 {
     if (unique_servo_shoot == nullptr) {
-        unique_servo_shoot = new hw_servo::Servo(&htim2, TIM_CHANNEL_3, kServoShoot, 0);
+        unique_servo_shoot = new hw_servo::Servo(&htim2, TIM_CHANNEL_3, kServoShoot);
+        unique_servo_shoot->setAngle(0);
     }
     return unique_servo_shoot;
 }
 hw_servo::Servo *CreateServoFeedH() //接A板的D
 {
     if (unique_servo_feed_lh == nullptr) {
-        unique_servo_feed_lh = new hw_servo::Servo(&htim5, TIM_CHANNEL_1, kServoFeed, kServoFeedhStuckAngle);
+        unique_servo_feed_lh = new hw_servo::Servo(&htim5, TIM_CHANNEL_1, kServoFeed);
+        unique_servo_feed_lh->setAngle(kServoFeedhStuckAngle);
     }
     return unique_servo_feed_lh;
 } //wtu
@@ -84,7 +86,8 @@ hw_servo::Servo *CreateServoFeedH() //接A板的D
 hw_servo::Servo *CreateServoFeedM() //接A板的C
 {
     if (unique_servo_feed_lm == nullptr) {
-        unique_servo_feed_lm = new hw_servo::Servo(&htim5, TIM_CHANNEL_2, kServoFeed, kServoFeedmStuckAngle);
+        unique_servo_feed_lm = new hw_servo::Servo(&htim5, TIM_CHANNEL_2, kServoFeed);
+        unique_servo_feed_lm->setAngle(kServoFeedmStuckAngle);
     }
     return unique_servo_feed_lm;
 } //wtu

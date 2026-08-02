@@ -46,6 +46,7 @@ const hw_servo::ServoInfo kServoShoot{
     .min_pulse_duration = 50,
     .max_pulse_duration = 250,
     .angle_range = 180.0f,
+    .angle_offset = -90.0f,
 };
 
 const hw_servo::ServoInfo kServoFeed{
@@ -53,6 +54,7 @@ const hw_servo::ServoInfo kServoFeed{
     .min_pulse_duration = 500,
     .max_pulse_duration = 2500,
     .angle_range = 180.0f,
+    .angle_offset = -90.0f,
 };
 #pragma endregion
 
