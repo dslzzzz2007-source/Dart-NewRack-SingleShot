@@ -27,4 +27,5 @@ namespace hw_buzzer = hello_world::buzzer;
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
 hw_buzzer::Buzzer* CreateBuzzer(void);
+void PlayAutoAimStartMusic(void);
 #endif /* ENGINEER_CANOPY_INSTANCE_BUZZER_INS_HPP_ */

@@ -17,14 +17,13 @@
 #define DART_INSTANCE_RC_INS_HPP_
 
 /* Includes ------------------------------------------------------------------*/
-#include "DT7.hpp"
+#include "rc_adapter.hpp"
 
-namespace hw_rc = hello_world::remote_control;
 /* Exported macro ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
 /* Exported types ------------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
-hw_rc::DT7* CreateRc(void);
+RcAdapter* CreateRc(void);
 
 #endif /* ENGINEER_CHASSIS_INSTANCE_RC_INS_HPP_ */

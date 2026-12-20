@@ -17,6 +17,7 @@
 
 #include "arm_configs.hpp"
 #include "basic_configs.hpp"
+#include "buzzer_ins.hpp"
 #include "compensation_configs.hpp"
 #include "iwdg.h"
 #include "main_task.hpp"
@@ -37,6 +38,8 @@ namespace dart
     static const float kBeltPullUpLength = -5.0f;
     static const float kBeltPullPeriod = 1.0f;
     static const float kAutoShootDoorOpenDistanceMm = 300.0f;
+    // 单发演示时供弹机构尚未安装；装回后改为 true 即恢复原有等待逻辑。
+    static constexpr bool kFeedHardwareInstalled = false;
     static float kBeltPullLength = kBeltPullUpLength;
 
     void MainFsm::update()
@@ -198,6 +201,9 @@ namespace dart
     {
         static float shoot_cnt = 0;
         static float auto_aim_cnt = 0;
+        static bool last_is_auto_aim = false;
+        static bool single_shot_armed = true;
+        bool trigger_requested = false;
 
         switch (working_mode_)
         {
@@ -256,6 +262,9 @@ namespace dart
             if (last_working_mode_ != kWorkingModeOneShoot)
             {
                 is_all_shoot = false;
+                is_shoot_ = false;
+                single_shot_armed = true;
+                shoot_cnt = 0;
             }
 
             /**
@@ -264,21 +273,27 @@ namespace dart
              * @retval       None
              * @note       人手动开始后不会松手，但是自动发射判断是一直为true即，is_shoot变为false后还会被置为true
              */
-            if (rcInner() || autoShoot())
-            {
-                shoot_cnt += kCtrlPeriod;
-                // auto_aim_cnt += kCtrlPeriod;
-            }
-            else
+            trigger_requested = rcInner() || autoShoot();
+            if (!trigger_requested)
             {
                 shoot_cnt = 0;
-                // auto_aim_cnt = 0;
+                if (!is_shoot_)
+                {
+                    single_shot_armed = true;
+                }
+            }
+            else if (single_shot_armed)
+            {
+                shoot_cnt += kCtrlPeriod;
             }
 
-            // 3.1s发射
-            if ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f)
+            // 每次内八只触发一发，回中后才允许下一发。
+            if (single_shot_armed &&
+                ((shoot_cnt > 1.0f && screw_fsm_ptr_->isAtPos(cmd_.screw_cmd)) || shoot_cnt > 2.1f))
             {
                 is_shoot_ = true;
+                single_shot_armed = false;
+                shoot_cnt = 0;
             }
             if (is_all_shoot)
             {
@@ -299,6 +314,11 @@ namespace dart
             is_shoot_ = false;
             break;
         }
+
+        if (is_auto_aim_ && !last_is_auto_aim) {
+            PlayAutoAimStartMusic();
+        }
+        last_is_auto_aim = is_auto_aim_;
 
         // 开始射击后，关闭自瞄
         // if (is_start_shoot_) {
@@ -557,9 +577,10 @@ namespace dart
             {
                 working_step_ = kWorkingStepReady;
             }
-            if (rcInner() && working_step_ == kWorkingStepFinish)
+            if (working_step_ == kWorkingStepFinish)
             {
                 working_step_ = kWorkingStepReady;
+                is_shoot_ = false;
                 shoot_cnt = 0;
             }
             break;
@@ -648,6 +669,7 @@ namespace dart
             }
             break;
         case kWorkingStepPullup:
+        {
             LED_cnt += kCtrlPeriod;
             if (LED_cnt >= 0.9f)
             {
@@ -655,11 +677,14 @@ namespace dart
                 HAL_GPIO_WritePin(GPIOC, GPIO_PIN_2, GPIO_PIN_SET);
             }
 
-            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_fsm_ptr_->isAtPos(cmd_.feed_cmd))
+            const bool feed_ready =
+                !kFeedHardwareInstalled || feed_fsm_ptr_->isAtPos(cmd_.feed_cmd);
+            if (belt_fsm_ptr_->isAtPos(cmd_.belt_cmd) && feed_ready)
             {
                 working_step_ = kWorkingStepShoot;
             }
             break;
+        }
 
         case kWorkingStepShoot:
             shoot_cnt += kCtrlPeriod;
@@ -671,7 +696,7 @@ namespace dart
             }
             break;
         case kWorkingStepFeedup:
-            if (feed_fsm_ptr_->isAtPos(cmd_.feed_cmd))
+            if (!kFeedHardwareInstalled || feed_fsm_ptr_->isAtPos(cmd_.feed_cmd))
             {
                 working_step_ = kWorkingStepFinish;
             }

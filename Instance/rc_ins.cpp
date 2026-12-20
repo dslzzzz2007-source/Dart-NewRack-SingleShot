@@ -18,14 +18,14 @@
 /* Private constants ---------------------------------------------------------*/
 /* Private types -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
-hw_rc::DT7* unique_rc_ptr = new hw_rc::DT7;
+RcAdapter* unique_rc_ptr = new RcAdapter;
 
 /* External variables --------------------------------------------------------*/
 /* Exported function prototypes ----------------------------------------------*/
-hw_rc::DT7* CreateRc(void)
+RcAdapter* CreateRc(void)
 {
     if (unique_rc_ptr == nullptr) {
-        unique_rc_ptr = new hw_rc::DT7;
+        unique_rc_ptr = new RcAdapter;
     }
     return unique_rc_ptr;
 }

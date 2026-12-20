@@ -41,13 +41,12 @@ using hw_comm::UartRxMgr;
 using hw_comm::UartTxMgr;
 using hw_motor::Motor;
 using hw_pid::MultiNodesPid;
-using hw_rc::DT7;
 using hw_rfr::Referee;
 // using hw_rfr::kRefereeMaxFrameLength;
 
 /* Private macro -------------------------------------------------------------*/
 /* Private constants ---------------------------------------------------------*/
-const uint8_t kRcRxBufLen = hw_rc::DT7::kRcRxDataLen_;
+const uint8_t kRcRxBufLen = hw_rc::ET08A::kRcRxDataLen_;
 /* Private types -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 /* External variables --------------------------------------------------------*/
@@ -55,7 +54,7 @@ extern MainFsm* main_fsm_ptr;
 extern Buzzer* buzzer_ptr;
 // extern RfrComm* rfr_comm_ptr;
 extern DartComm* dart_comm_ptr;
-extern DT7* rc_ptr;
+extern RcAdapter* rc_ptr;
 
 extern uint8_t rx_rfr_buffer[kRfrDmaRxMax];
 extern uint8_t rx_rc_buf[kRcRxBufLen];

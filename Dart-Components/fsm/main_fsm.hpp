@@ -19,7 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include <cstdint>
 
-#include "DT7.hpp"
+#include "rc_adapter.hpp"
 #include "belt_fsm.hpp"
 #include "buzzer.hpp"
 #include "can.h"
@@ -121,7 +121,7 @@ namespace dart
         typedef hw_rfr::Referee Rfr;
         typedef hw_buzzer::Buzzer Buzzer;
         typedef hw_motor::Motor Motor;
-        typedef hw_rc::DT7 DT7;
+        typedef RcAdapter DT7;
 
         enum WorkingMode : uint8_t
         {

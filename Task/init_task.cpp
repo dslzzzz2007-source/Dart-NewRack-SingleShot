@@ -26,7 +26,7 @@ ScrewFsm *screw_fsm_ptr = nullptr;
 ShootFsm *shoot_fsm_ptr = nullptr;
 FeedFsm *feed_fsm_ptr = nullptr;
 MainFsm *main_fsm_ptr = nullptr;
-DT7 *rc_ptr = nullptr;
+RcAdapter *rc_ptr = nullptr;
 CanTxMgr *can1_tx_mgr_ptr = nullptr;
 CanRxMgr *can1_rx_mgr_ptr = nullptr;
 UartRxMgr *rc_mgr_ptr = nullptr, *rfr_mgr_ptr = nullptr, *nuc_mgr_ptr = nullptr, *laser_mgr_ptr = nullptr;
