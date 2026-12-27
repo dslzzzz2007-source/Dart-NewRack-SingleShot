@@ -41,7 +41,8 @@ void SteppingMotor::ctrl()
     output_freq_ = (4200.0f - 500.0f) / (0.01 - 0.002) * (fabs(target_angle_) - 0.002) + 500;  // 线性关系，0.002rad->500hz,0.01rad->4200hz
     output_freq_ = hello_world::Bound(output_freq_, kMinOutputFreq, kMaxOutputFreq);           // 将输出频率限制在500-4200hz
     uint32_t auto_reload_value = __LL_TIM_CALC_ARR(84000000, 83, output_freq_);                // 根据希望的输出频率计算对应的arr值
-    __HAL_TIM_SET_AUTORELOAD(&htim4, auto_reload_value);                                       // 更改arr值
+    __HAL_TIM_SET_AUTORELOAD(htim_, auto_reload_value);        // 调整脉冲频率
+    __HAL_TIM_SET_COMPARE(htim_, tim_channel_, auto_reload_value / 2);  // 约 50% 占空比，避免驱动器漏计数
 
     if (is_at_pos_) {
         HAL_TIM_PWM_Stop(htim_, tim_channel_);

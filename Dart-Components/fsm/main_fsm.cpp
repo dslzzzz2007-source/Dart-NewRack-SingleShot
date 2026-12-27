@@ -33,8 +33,8 @@ namespace dart
 /* External functions prototypes---------------------------------------------------------*/
 #pragma region update functions
 
-    static const float kBeltPullDownLength = -835.0f;
-    // static const float kBeltPullDownLength = -132.0f;
+    // 新镖架实测行程约 678 mm，下行目标预留约 20 mm，避免闭环顶住机械下限。
+    static const float kBeltPullDownLength = -658.0f;
     static const float kBeltPullUpLength = -5.0f;
     static const float kBeltPullPeriod = 1.0f;
     static const float kAutoShootDoorOpenDistanceMm = 300.0f;
@@ -777,6 +777,15 @@ namespace dart
         float rc_rh = hello_world::IsInRange(rc_ptr_->rc_rh(), -kDeadZone, kDeadZone) ? 0.0 : rc_ptr_->rc_rh();
 
         float target_angle = 0;
+        cmd_.screw_cmd.yaw = 0.0f;
+
+        // 手动模式下 yaw 随右摇杆水平量连续输出，回中即停止。
+        const bool is_manual_yaw_mode =
+            working_mode_ == WorkingMode::kWorkingModeCompPreparation ||
+            working_mode_ == WorkingMode::kWorkingModeManual ||
+            working_mode_ == WorkingMode::kWorkingModeFeedTest;
+        const float manual_yaw_cmd =
+            is_manual_yaw_mode ? 2 * kCtrlPeriod * rc_rh : 0.0f;
 
         if (dart_comm_ptr_->isGreenlightDetected())
         {
@@ -785,7 +794,7 @@ namespace dart
         switch (working_mode_)
         {
         case WorkingMode::kWorkingModeCompPreparation:
-            cmd_.screw_cmd.yaw = 2 * kCtrlPeriod * rc_rh;
+            cmd_.screw_cmd.yaw = manual_yaw_cmd;
             cmd_.screw_cmd.height += rc_lv * kRc2Height;
             break;
 
@@ -800,7 +809,12 @@ namespace dart
             break;
 
         case WorkingMode::kWorkingModeManual:
+            cmd_.screw_cmd.yaw = manual_yaw_cmd;
             cmd_.screw_cmd.height += rc_lv * kRc2Height;
+            break;
+
+        case WorkingMode::kWorkingModeFeedTest:
+            cmd_.screw_cmd.yaw = manual_yaw_cmd;
             break;
 
         case WorkingMode::kWorkingModeComp:

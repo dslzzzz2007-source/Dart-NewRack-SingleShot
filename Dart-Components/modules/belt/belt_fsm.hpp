@@ -188,7 +188,7 @@ class BeltFsm : public dart::Fsm
     //* Belt参数 *//
     float kLength2Angle_ = 1.0 / 16.8f;  //
     const float kLengthMax_ = -0.1f;     ///< 最高抬升高度
-    const float kLengthMin_ = -850.0f;   ///< 最低抬升高度
+    const float kLengthMin_ = -678.0f;   ///< 新架实测 678 mm 行程对应的最小软限位
     float length_ = 0.0f;                ///< 当前抬升高度
     float target_length_ = 0.0f;         ///< 目标抬升高度
 
@@ -201,7 +201,7 @@ class BeltFsm : public dart::Fsm
     uint16_t kResetStuckTickThres_ = 30;  ///< 复位堵转时间阈值，单位 ms
     float kResetSpd_ = 8.0f;              ///< 复位速度，单位 rad/s
     /* 复位堵转速度百分比阈值，实际转速/期望转速小于该值并持续一段时间认为复位完成 */
-    float kResetStuckSpdPctThres_ = 0.1;
+    float kResetStuckSpdPctThres_ = 0.05f;  ///< 低于复位速度的 5% 才认为到顶，避免跳齿或瞬态减速误判
     uint16_t reset_handle_tick_[kMotorIdxNum] = {0};  ///< 复位处理时间，单位 ms
     uint16_t reset_stuck_tick_[kMotorIdxNum] = {0};   ///< 复位堵转时间，单位 ms
 

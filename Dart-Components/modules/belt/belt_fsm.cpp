@@ -17,6 +17,8 @@
 
 namespace dart
 {
+static constexpr float kBeltUpwardInputLimit = 10000.0f;   // 上行限扭，降低顶住时对机架的冲击
+static constexpr float kBeltDownwardInputLimit = 16000.0f; // 下行保持原有拉力
 /* Private macro -------------------------------------------------------------*/
 /* Private constants ---------------------------------------------------------*/
 /* Private types -------------------------------------------------------------*/
@@ -123,7 +125,7 @@ void BeltFsm::ctrl(void)
 
                     float compensation = (i == kMotorIdxBeltLhs) ? sync_compensation/2.0f : -sync_compensation/2.0f;
                     float motor_input = out_ls[0] + compensation;
-                    motor_input = hello_world::Bound(motor_input, -16000.0f, 16000.0f);
+                    motor_input = hello_world::Bound(motor_input, -kBeltUpwardInputLimit, kBeltDownwardInputLimit);
                     motors_[i]->setInput(motor_input);
                 }
             }
@@ -137,7 +139,8 @@ void BeltFsm::ctrl(void)
                     float out_ls[1] = {};
 
                     motor_pids_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
-                    motors_[i]->setInput(out_ls[0]);
+                    float reset_input = hello_world::Bound(out_ls[0], -kBeltUpwardInputLimit, kBeltDownwardInputLimit);
+                    motors_[i]->setInput(reset_input);
                 } else {
                     float ref_ls[1] = {kResetSpd_};
                     float fdb_ls[1] = {motors_[i]->vel()};
@@ -145,7 +148,8 @@ void BeltFsm::ctrl(void)
                     float out_ls[1] = {};
 
                     reset_pid_[i]->calc(ref_ls, fdb_ls, ffd_ls, out_ls);
-                    motors_[i]->setInput(out_ls[0]);
+                    float reset_input = hello_world::Bound(out_ls[0], -kBeltUpwardInputLimit, kBeltDownwardInputLimit);
+                    motors_[i]->setInput(reset_input);
                 }
             }
 
